@@ -1,0 +1,107 @@
+# Manual model promotion along the rings shadow -> canary line -> all lines, and rollback.
+# Runs in GitHub environment "model-release" (configure required reviewers = quality engineering + ML lead).
+# It changes ONE overlay file, opens a pull request (the change itself is reviewed and merged by a person) and writes
+# an audit note (artifact + PR body + Azure ML model tag). Flux applies the merged change on the edge clusters.
+name: ml-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [shadow, canary, all-lines, rollback-canary, rollback-all-lines]
+      model_version:
+        description: "Registered model version (for rollback: the version to go BACK to)"
+        type: string
+        required: true
+      reason:
+        description: "Why (goes into the audit note)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ml-release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: model-release
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      ACTION: ${{ inputs.action }}
+      VERSION: ${{ inputs.model_version }}
+      REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate input
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+$ ]] || { echo "::error::model_version must be a number"; exit 1; }
+      - name: Change the ring overlay
+        id: change
+        run: |
+          case "$ACTION" in
+            shadow)              f=infra/edge/k8s/overlays/line-l2/kustomization.yaml; cm=pg-model-shadow ;;
+            canary|rollback-canary)         f=infra/edge/k8s/overlays/line-l2/kustomization.yaml; cm=pg-model ;;
+            all-lines|rollback-all-lines)   f=infra/edge/k8s/overlays/line-l1/kustomization.yaml; cm=pg-model ;;
+            *) echo "::error::unknown action"; exit 1 ;;
+          esac
+          export CM="$cm"
+          expr='(.configMapGenerator[] | select(.name == strenv(CM)) | .literals[] | select(test("^PG_MODEL_VERSION=")))'
+          yq -i "${expr} = \"PG_MODEL_VERSION=\" + strenv(VERSION)" "$f"
+          git diff --exit-code --quiet "$f" && { echo "::error::no change: $cm already at $VERSION"; exit 1; }
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+          {
+            echo "# Model release audit note"
+            echo
+            echo "| field | value |"
+            echo "|---|---|"
+            echo "| action | $ACTION |"
+            echo "| model | panelguard-clf v$VERSION |"
+            echo "| overlay | $f ($cm) |"
+            echo "| requested by | $GITHUB_ACTOR |"
+            echo "| approved via | GitHub environment model-release, run $GITHUB_RUN_ID |"
+            echo "| time (UTC) | $(date -u +%Y-%m-%dT%H:%M:%SZ) |"
+            echo "| reason | $REASON |"
+          } > audit-note.md
+          cat audit-note.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the audit note
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-audit-${{ github.run_id }}
+          path: audit-note.md
+          retention-days: 400
+      - name: Azure login (OIDC) for the model-registry tag
+        if: vars.AZURE_CLIENT_ID != ''
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Tag the model version in Azure ML
+        if: vars.AZURE_CLIENT_ID != ''
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          WS: ${{ vars.AZURE_ML_WORKSPACE_NAME }}
+        run: |
+          az extension add --name ml --upgrade --yes
+          az ml model update --name panelguard-clf --version "$VERSION" -g "$RG" -w "$WS" \
+            --set "tags.ring_${ACTION//-/_}=$(date -u +%Y-%m-%dT%H:%M:%SZ)" "tags.release_run=$GITHUB_RUN_ID" \
+            || echo "::warning::could not tag the model (check AzureML Data Scientist on the workspace)"
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: release/${{ inputs.action }}-v${{ inputs.model_version }}-${{ github.run_id }}
+          title: "release(${{ inputs.action }}): panelguard-clf v${{ inputs.model_version }}"
+          commit-message: "release(${{ inputs.action }}): panelguard-clf v${{ inputs.model_version }}"
+          body-path: audit-note.md
+          add-paths: ${{ steps.change.outputs.file }}
+          labels: model-release, gitops

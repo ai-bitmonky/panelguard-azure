@@ -1,0 +1,6 @@
+# MCP server, investigation workflow, observability, skills, agent-to-agent, guardrails (Days 3-4).
+-r base.txt
+mcp>=2.3,<3                  # official MCP Python SDK (2.x renamed FastMCP to MCPServer)
+agent-framework-core>=1.26,<2  # Microsoft Agent Framework: graph workflows, checkpoints, approvals
+anyio>=4.4,<5                # MCP server time limits (also a dependency of mcp)
+jsonschema>=4.21,<5          # skill input/output schemas (Day 4 M2)

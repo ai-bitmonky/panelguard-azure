@@ -1,0 +1,196 @@
+{
+  "skill": "inspection-evidence-summary",
+  "owner": "qe.rahul",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-24",
+      "author": "ml.neha",
+      "summary": "First version - history, maintenance, telemetry and the effective crack criterion, with gaps."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-01",
+      "author": "ml.neha",
+      "summary": "Adds the false-reject comparison (last 3 days vs before) per shift and variant, and the trigger phrases 'false reject evidence' / 'facts about the false rejects'."
+    }
+  ],
+  "fingerprints": {
+    "1.0.0": "276745e5427e08c7",
+    "1.1.0": "fea5fa9b9ba5089e"
+  },
+  "change_1_0_0_to_1_1_0": {
+    "passed": true,
+    "from_version": "1.0.0",
+    "to_version": "1.1.0",
+    "reasons": [
+      "no regression; version and changelog OK"
+    ],
+    "diff": {
+      "regressions": [],
+      "fixes": [
+        "O02",
+        "T05"
+      ],
+      "still_failing": [],
+      "still_passing": [
+        "N01",
+        "N02",
+        "N03",
+        "N04",
+        "N05",
+        "N06",
+        "N07",
+        "N08",
+        "O01",
+        "O03",
+        "O04",
+        "O05",
+        "O06",
+        "O07",
+        "O08",
+        "O09",
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "new_cases": [],
+      "removed_cases": [],
+      "pass_before": 20,
+      "pass_after": 22,
+      "total_before": 22,
+      "total_after": 22
+    }
+  },
+  "planted_1_1_0_to_1_1_1": {
+    "passed": false,
+    "from_version": "1.1.0",
+    "to_version": "1.1.1",
+    "reasons": [
+      "regressed cases: ['O01', 'O03', 'O09']"
+    ],
+    "diff": {
+      "regressions": [
+        "O01",
+        "O03",
+        "O09"
+      ],
+      "fixes": [],
+      "still_failing": [],
+      "still_passing": [
+        "N01",
+        "N02",
+        "N03",
+        "N04",
+        "N05",
+        "N06",
+        "N07",
+        "N08",
+        "O02",
+        "O04",
+        "O05",
+        "O06",
+        "O07",
+        "O08",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "new_cases": [],
+      "removed_cases": [],
+      "pass_before": 22,
+      "pass_after": 19,
+      "total_before": 22,
+      "total_after": 22
+    }
+  },
+  "metrics": {
+    "1.0.0": {
+      "invocations": 9,
+      "success_rate": 0.667,
+      "by_status": {
+        "ok": 6,
+        "denied": 2,
+        "invalid_input": 1
+      },
+      "latency_ms_median": 14.409,
+      "latency_ms_max": 1279.423,
+      "tokens_total": 3364,
+      "cost_usd_total": 0.0,
+      "tool_calls_total": 26,
+      "evidence_score_mean": 1.0
+    },
+    "1.1.0": {
+      "invocations": 9,
+      "success_rate": 0.667,
+      "by_status": {
+        "ok": 6,
+        "denied": 2,
+        "invalid_input": 1
+      },
+      "latency_ms_median": 18.613,
+      "latency_ms_max": 21.288,
+      "tokens_total": 3364,
+      "cost_usd_total": 0.0,
+      "tool_calls_total": 32,
+      "evidence_score_mean": 1.0
+    }
+  },
+  "owner_review": {
+    "versions": [
+      {
+        "version": "1.0.0",
+        "status": "approved",
+        "author": "ml.neha",
+        "reviewed_by": "qe.rahul",
+        "fingerprint": "276745e5427e08c7",
+        "gate_passed": null
+      },
+      {
+        "version": "1.1.0",
+        "status": "approved",
+        "author": "ml.neha",
+        "reviewed_by": "qe.rahul",
+        "fingerprint": "fea5fa9b9ba5089e",
+        "gate_passed": true
+      },
+      {
+        "version": "1.1.1",
+        "status": "draft",
+        "author": "ml.neha",
+        "reviewed_by": null,
+        "fingerprint": "96058bd4444cc1dc",
+        "gate_passed": null
+      }
+    ],
+    "attempts": [
+      {
+        "version": "1.0.0",
+        "reviewer": "qe.rahul",
+        "decision": "approved",
+        "reason": "owner review passed"
+      },
+      {
+        "version": "1.1.0",
+        "reviewer": "ml.neha",
+        "decision": "refused",
+        "reason": "ml.neha is neither the owner (qe.rahul) nor a quality engineer"
+      },
+      {
+        "version": "1.1.0",
+        "reviewer": "qe.rahul",
+        "decision": "approved",
+        "reason": "owner review passed"
+      },
+      {
+        "version": "1.1.1",
+        "reviewer": "qe.rahul",
+        "decision": "refused",
+        "reason": "regression gate missing or failed"
+      }
+    ]
+  }
+}

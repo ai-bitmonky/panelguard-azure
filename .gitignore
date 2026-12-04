@@ -1,0 +1,41 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.traces/
+.audit/
+.state/
+.index/
+mlruns/
+registry/
+data/elpv/
+data/synth/
+*.egg-info/
+.venv/
+*.pt
+*.pth
+*.onnx
+!tests/**/fixtures/*.onnx
+wheelhouse/
+# Virtual environments (any common name)
+venv/
+env/
+.venv*/
+# Local settings and secrets: never commit
+.env
+.env.*
+!.env.example
+.azure/
+# Tool caches and OS files
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+# Day 2 lab runs (participants' own output folders)
+labs/day2/**/my_run/
+labs/day2/**/my_runs/
+# PDF build helpers (scripts/build_pdfs.py)
+node_modules/
+*.tmp.pdf

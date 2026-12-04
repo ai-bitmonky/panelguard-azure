@@ -1,0 +1,5 @@
+# Lab runs write here; never commit generated images, models or databases.
+**/lab_output/
+**/lab_output_mine/
+**/lab_output_work/
+**/lab_output_mine_work/

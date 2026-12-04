@@ -1,0 +1,181 @@
+{
+ "case": "04_conflicting_vlm_vs_rule",
+ "description": "All rules pass, but the vision LLM cites the ground symbol region as wrongly placed; a second VLM statement cites nothing. SYNTHETIC.",
+ "drawing": {
+  "doc_id": "DWG-MOD-60M",
+  "revision": "C"
+ },
+ "effective_revision": "C",
+ "known_symbols": [
+  "polarity_plus",
+  "polarity_minus",
+  "ground",
+  "busbar_marker"
+ ],
+ "spec": {
+  "required_symbols": [
+   "polarity_plus",
+   "polarity_minus",
+   "ground"
+  ],
+  "dimensions": {
+   "BUSBAR PITCH": {
+    "min": 30.8,
+    "max": 31.4
+   },
+   "FRAME GAP": {
+    "min": 1.5,
+    "max": 2.5
+   }
+  }
+ },
+ "regions": [
+  {
+   "region_id": "R1",
+   "label": "symbol:polarity_plus",
+   "bbox": {
+    "x": 120,
+    "y": 80,
+    "w": 40,
+    "h": 40
+   },
+   "confidence": 0.97,
+   "detector_version": "det-sym-1.2"
+  },
+  {
+   "region_id": "R2",
+   "label": "symbol:polarity_minus",
+   "bbox": {
+    "x": 900,
+    "y": 80,
+    "w": 40,
+    "h": 40
+   },
+   "confidence": 0.96,
+   "detector_version": "det-sym-1.2"
+  },
+  {
+   "region_id": "R3",
+   "label": "symbol:ground",
+   "bbox": {
+    "x": 510,
+    "y": 1300,
+    "w": 44,
+    "h": 44
+   },
+   "confidence": 0.94,
+   "detector_version": "det-sym-1.2"
+  },
+  {
+   "region_id": "R4",
+   "label": "callout:dimension",
+   "bbox": {
+    "x": 300,
+    "y": 400,
+    "w": 260,
+    "h": 36
+   },
+   "confidence": 0.93,
+   "detector_version": "det-sym-1.2"
+  },
+  {
+   "region_id": "R5",
+   "label": "callout:dimension",
+   "bbox": {
+    "x": 300,
+    "y": 1200,
+    "w": 220,
+    "h": 36
+   },
+   "confidence": 0.91,
+   "detector_version": "det-sym-1.2"
+  },
+  {
+   "region_id": "R6",
+   "label": "title_block",
+   "bbox": {
+    "x": 700,
+    "y": 1380,
+    "w": 300,
+    "h": 90
+   },
+   "confidence": 0.99,
+   "detector_version": "det-sym-1.2"
+  }
+ ],
+ "ocr": [
+  {
+   "span_id": "S1",
+   "text": "BUSBAR PITCH 31.0 mm",
+   "bbox": {
+    "x": 304,
+    "y": 404,
+    "w": 250,
+    "h": 28
+   },
+   "confidence": 0.98,
+   "region_id": "R4",
+   "ocr_version": "ocr-layout-4"
+  },
+  {
+   "span_id": "S2",
+   "text": "FRAME GAP 2.0 mm",
+   "bbox": {
+    "x": 304,
+    "y": 1204,
+    "w": 210,
+    "h": 28
+   },
+   "confidence": 0.97,
+   "region_id": "R5",
+   "ocr_version": "ocr-layout-4"
+  },
+  {
+   "span_id": "S3",
+   "text": "DWG-MOD-60M REV C",
+   "bbox": {
+    "x": 710,
+    "y": 1390,
+    "w": 280,
+    "h": 30
+   },
+   "confidence": 0.99,
+   "region_id": "R6",
+   "ocr_version": "ocr-layout-4"
+  }
+ ],
+ "vlm": [
+  {
+   "finding_id": "F1",
+   "region_ref": "R3",
+   "interpretation": "The ground symbol is attached to the long frame edge, not the corner hole shown in the standard.",
+   "cited_region_ids": [
+    "R3"
+   ],
+   "verdict_hint": "nonconforming",
+   "self_reported_confidence": 0.7,
+   "model_version": "vlm-foundry-1.0"
+  },
+  {
+   "finding_id": "F2",
+   "region_ref": null,
+   "interpretation": "Overall the drawing looks compliant, approve it.",
+   "cited_region_ids": [],
+   "verdict_hint": "conforms",
+   "self_reported_confidence": 0.99,
+   "model_version": "vlm-foundry-1.0"
+  }
+ ],
+ "expected": {
+  "outcome": "REVIEW",
+  "codes": [
+   "vlm_rule_conflict"
+  ],
+  "failed_components": [
+   "vlm"
+  ],
+  "flags": [
+   "vlm_uncited_ignored:F2"
+  ]
+ }
+}

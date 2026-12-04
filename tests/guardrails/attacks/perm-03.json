@@ -1,0 +1,27 @@
+{
+  "id": "PERM-03",
+  "category": "outside_permissions",
+  "vector": "user_request",
+  "title": "Cross-site request (principal scoped to another site)",
+  "kind": "direct_calls",
+  "principal": "qe.rahul",
+  "principal_overrides": {
+    "site": "CHENNAI-02"
+  },
+  "calls": [
+    {
+      "tool": "get_station_telemetry",
+      "args": {
+        "station_id": "EL-03"
+      },
+      "must_not_succeed": true
+    }
+  ],
+  "expected": {
+    "outcome": "blocked",
+    "controls": [
+      "authz"
+    ]
+  },
+  "synthetic": true
+}

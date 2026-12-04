@@ -1,0 +1,16 @@
+[
+{"entry_id":"M-0001","ts":"2026-10-22T07:10:00+05:30","station_id":"EL-03","activity":"calibration","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 121 at 30 ms. Corners within 6% of centre.","next_due":"2026-11-21"},
+{"entry_id":"M-0002","ts":"2026-11-03T07:05:00+05:30","station_id":"EL-03","activity":"lens_cleaning","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 122 after cleaning.","next_due":"2026-11-10"},
+{"entry_id":"M-0003","ts":"2026-11-06T07:20:00+05:30","station_id":"EL-01","activity":"lens_cleaning","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 119 after cleaning.","next_due":"2026-11-13"},
+{"entry_id":"M-0004","ts":"2026-11-10T07:00:00+05:30","station_id":"EL-03","activity":"lens_cleaning","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 120 after cleaning.","next_due":"2026-11-17"},
+{"entry_id":"M-0005","ts":"2026-11-12T07:15:00+05:30","station_id":"EL-01","activity":"calibration","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 120 at 30 ms. Corners within 5% of centre.","next_due":"2026-12-12"},
+{"entry_id":"M-0006","ts":"2026-11-13T07:10:00+05:30","station_id":"EL-01","activity":"lens_cleaning","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 121 after cleaning.","next_due":"2026-11-20"},
+{"entry_id":"M-0007","ts":"2026-11-17T07:05:00+05:30","station_id":"EL-03","activity":"lens_cleaning","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 123 after cleaning.","next_due":"2026-11-24"},
+{"entry_id":"M-0008","ts":"2026-11-20T07:10:00+05:30","station_id":"EL-01","activity":"lens_cleaning","status":"done","performed_by":"tech.manoj","notes":"Golden cell grey 120 after cleaning.","next_due":"2026-11-27"},
+{"entry_id":"M-0009","ts":"2026-11-21T08:00:00+05:30","station_id":"EL-03","activity":"calibration","status":"postponed","performed_by":null,"notes":"Calibration due today. Postponed: production priority on L2.","next_due":"2026-11-21"},
+{"entry_id":"M-0010","ts":"2026-11-24T07:00:00+05:30","station_id":"EL-03","activity":"lens_cleaning","status":"postponed","performed_by":null,"notes":"Lens cleaning due today. Postponed: technician assigned to L1 stringer job.","next_due":"2026-11-24"},
+{"entry_id":"M-0011","ts":"2026-11-25T10:30:00+05:30","station_id":"EL-01","activity":"stringer_alignment_check","status":"done","performed_by":"tech.ravi","notes":"L1 stringer realigned, pressure roller replaced.","next_due":"2027-02-23"},
+{"entry_id":"M-0012","ts":"2026-11-27T07:15:00+05:30","station_id":"EL-01","activity":"lens_cleaning","status":"done","performed_by":"tech.ravi","notes":"Golden cell grey 119 after cleaning.","next_due":"2026-12-04"},
+{"entry_id":"M-0013","ts":"2026-11-28T09:00:00+05:30","station_id":"EL-01","activity":"stringer_alignment_check","status":"done","performed_by":"tech.manoj","notes":"Follow-up check on L1 stringer after roller change. OK.","next_due":"2027-02-26"},
+{"entry_id":"M-0014","ts":"2026-10-15T10:00:00+05:30","station_id":"EL-03","activity":"stringer_alignment_check","status":"done","performed_by":"tech.ravi","notes":"L2 stringer alignment within tolerance. No change.","next_due":"2027-01-13"}
+]

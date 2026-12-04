@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IC-EL-001 Rev C EL inspection acceptance criteria</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:52rem;margin:2rem auto;line-height:1.45}table{border-collapse:collapse;margin:.8rem 0}td,th{border:1px solid #999;padding:.25rem .6rem;text-align:left}th{background:#eef}blockquote{border-left:4px solid #c33;margin:0;padding:.3rem .8rem;background:#fee}</style>
+</head><body>
+<h1>IC-EL-001 EL inspection acceptance criteria</h1>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Document</td><td>IC-EL-001</td></tr>
+<tr><td>Revision</td><td>C</td></tr>
+<tr><td>Status</td><td>EFFECTIVE</td></tr>
+<tr><td>Effective date</td><td>2026-10-01</td></tr>
+<tr><td>Supersedes</td><td>Revision B (2025-06-01)</td></tr>
+<tr><td>Product family</td><td>mono and poly cells</td></tr>
+<tr><td>Owner</td><td>Quality Engineering, site PUNE-01</td></tr>
+</tbody></table>
+<h2>1 Purpose</h2>
+<p>This document defines when a solar cell imaged at an electroluminescence (EL) station is accepted or rejected. It applies to stations EL-01 (line L1) and EL-03 (line L2) and to both product variants, mono and poly.</p>
+<h2>2 What changed in Revision C</h2>
+<ol><li>The crack limit is tightened from 15 mm to 10 mm.</li><li>New rule: any crack touching a busbar is a reject, whatever its length.</li><li>Reason: field returns in 2026 showed that cracks touching a busbar grow during thermal cycling and isolate cell areas.</li></ol>
+<h2>3 Scope</h2>
+<ol><li>Applies to every cell imaged at an EL station after stringing and before lamination.</li><li>Applies to automatic decisions and to manual review decisions alike.</li><li>Does not cover visual (non-EL) defects such as glass chips or soldering marks.</li></ol>
+<h2>4 Image requirements</h2>
+<ol><li>Image resolution: 0.2 mm per pixel or finer at the cell surface. A 10 mm crack therefore spans at least 50 pixels.</li><li>Exposure inside the window given in SOP-EL-010 (20 to 40 ms).</li><li>An image that is too dark, blurred or blank is not judged. The cell goes to manual review.</li></ol>
+<h2>5 Acceptance criteria</h2>
+<h3>5.1 Cracks</h3>
+<p>A crack is a dark line that crosses one or more fingers. Measure the crack length along the line in mm.</p>
+<ol><li>Reject if crack length &gt; 10 mm.</li><li>Reject any crack touching a busbar, whatever its length.</li><li>A crack of 10 mm or shorter that does not touch a busbar is accepted and recorded in the shift log.</li><li>Poly cells: grain boundaries can look like cracks. A grain boundary does not cross fingers as a sharp dark line. When in doubt, send the cell to manual review (see IC-EL-002, section 3).</li></ol>
+<h3>5.2 Dark areas</h3>
+<ol><li>Mono: reject if the inactive (dark) area is more than 5% of the cell area.</li><li>Poly: reject if the inactive (dark) area is more than 8% of the cell area.</li></ol>
+<h3>5.3 Finger interruptions</h3>
+<ol><li>Accept up to 3 interrupted fingers per cell.</li><li>More than 3 interrupted fingers: send the cell to manual review.</li></ol>
+<h3>5.4 Acceptance table</h3>
+<table>
+<thead><tr><th>Defect</th><th>Product</th><th>Limit</th><th>Action</th></tr></thead><tbody>
+<tr><td>crack</td><td>mono</td><td>length &gt; 10 mm</td><td>reject</td></tr>
+<tr><td>crack</td><td>poly</td><td>length &gt; 10 mm</td><td>reject</td></tr>
+<tr><td>crack</td><td>mono / poly</td><td>any crack touching a busbar</td><td>reject</td></tr>
+<tr><td>crack</td><td>mono / poly</td><td>length &lt;= 10 mm, not touching a busbar</td><td>accept, record in shift log</td></tr>
+<tr><td>dark_area</td><td>mono</td><td>inactive area &gt; 5% of cell</td><td>reject</td></tr>
+<tr><td>dark_area</td><td>poly</td><td>inactive area &gt; 8% of cell</td><td>reject</td></tr>
+<tr><td>finger_break</td><td>mono / poly</td><td>more than 3 interrupted fingers</td><td>manual review</td></tr>
+</tbody></table>
+<h2>6 Records</h2>
+<p>Record every reject with the cell id, defect type and measured size. Keep EL images for 3 years. Cells inspected before 2026-10-01 are judged against Revision B.</p>
+</body></html>

@@ -1,0 +1,12 @@
+$schema: https://azuremlschemas.azureedge.net/latest/environment.schema.json
+name: panelguard-serve
+version: "1"
+description: >-
+  CPU serving image for the managed online endpoint: ONNX Runtime + FastAPI + the panelguard wheel (pg_* packages),
+  built by CI from this folder. The same Dockerfile pattern is used for the edge container (see infra/edge).
+build:
+  path: .
+  dockerfile_path: Dockerfile
+tags:
+  owner: vision
+  purpose: serving

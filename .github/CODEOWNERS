@@ -1,0 +1,12 @@
+# Replace the placeholder teams with the client's GitHub teams before enabling "Require review from Code Owners".
+*                         @your-org/panelguard-maintainers
+/infra/                   @your-org/platform-engineering
+/docker/                  @your-org/platform-engineering
+/.github/workflows/       @your-org/platform-engineering
+/infra/edge/              @your-org/platform-engineering @your-org/ot-engineering
+/ml/                      @your-org/ml-engineering
+/src/pg_vision/           @your-org/ml-engineering
+/src/pg_inference/        @your-org/ml-engineering @your-org/ot-engineering
+/src/pg_common/authz.py   @your-org/security
+/src/pg_agents/guardrails/ @your-org/security
+/docs/governance/         @your-org/quality-engineering @your-org/security

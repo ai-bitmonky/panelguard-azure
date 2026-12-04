@@ -1,0 +1,179 @@
+# Application pipeline: build images IN ACR (az acr build: the runner never pulls from Docker Hub), roll out the
+# Container Apps through the same Bicep deployment (so ports, probes and identities stay declarative), and open a
+# GitOps pull request that bumps the edge image tag in infra/edge/k8s/overlays/dev.
+# OIDC only. Environment variables needed: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP,
+# optional PG_BASE_IMAGE (= <acr>.azurecr.io/base/python:3.12 after infra/scripts/import-base-images.sh).
+name: apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "docker/**"
+      - "requirements/**"
+      - "data/world/**"
+      - ".github/workflows/apps.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-${{ inputs.environment || 'dev' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment || 'dev' }}
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: true
+      matrix:
+        service: [inference, console, rag, agents, mcp]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: az acr build
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          BASE_IMAGE: ${{ vars.PG_BASE_IMAGE }}
+          SERVICE: ${{ matrix.service }}
+          TAG: ${{ github.sha }}
+          AGENT_POOL: ${{ vars.PG_ACR_AGENT_POOL }}
+        run: |
+          ACR="$(az acr list --resource-group "$RG" --query '[0].name' -o tsv)"
+          args=(--registry "$ACR" --image "panelguard/${SERVICE}:${TAG}" --file "docker/Dockerfile.${SERVICE}")
+          if [ -n "$BASE_IMAGE" ]; then args+=(--build-arg "BASE_IMAGE=${BASE_IMAGE}"); fi
+          # A registry with public network access disabled needs a dedicated ACR Tasks agent pool in the VNet.
+          if [ -n "$AGENT_POOL" ]; then args+=(--agent-pool "$AGENT_POOL"); fi
+          az acr build "${args[@]}" .
+
+  deploy-cloud:
+    name: roll out Container Apps
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.environment || 'dev' }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_ENV_NAME: ${{ inputs.environment || 'dev' }}
+      PG_DEPLOY_PRINCIPAL_ID: ${{ vars.PG_DEPLOY_PRINCIPAL_ID }}
+      PG_HUB_DNS_ZONE_IDS: ${{ vars.PG_HUB_DNS_ZONE_IDS || '{}' }}
+      PG_CHAT_MODEL_NAME: ${{ vars.PG_CHAT_MODEL_NAME }}
+      PG_CHAT_MODEL_VERSION: ${{ vars.PG_CHAT_MODEL_VERSION }}
+      PG_EMBED_MODEL_NAME: ${{ vars.PG_EMBED_MODEL_NAME }}
+      PG_EMBED_MODEL_VERSION: ${{ vars.PG_EMBED_MODEL_VERSION }}
+      PG_POSTGRES_ADMIN_OBJECT_ID: ${{ vars.PG_POSTGRES_ADMIN_OBJECT_ID }}
+      PG_POSTGRES_ADMIN_NAME: ${{ vars.PG_POSTGRES_ADMIN_NAME }}
+      PG_PLACEHOLDER_IMAGE: ${{ vars.PG_PLACEHOLDER_IMAGE }}
+      PG_DEPLOY_CONTAINER_APPS: ${{ vars.PG_DEPLOY_CONTAINER_APPS }}
+      PG_DEPLOY_FOUNDRY: ${{ vars.PG_DEPLOY_FOUNDRY }}
+      PG_DEPLOY_SEARCH: ${{ vars.PG_DEPLOY_SEARCH }}
+      PG_DEPLOY_ML: ${{ vars.PG_DEPLOY_ML }}
+      PG_DEPLOY_POSTGRES: ${{ vars.PG_DEPLOY_POSTGRES }}
+      PG_DEPLOY_EVENTHUBS: ${{ vars.PG_DEPLOY_EVENTHUBS }}
+      PG_DEPLOY_APIM: ${{ vars.PG_DEPLOY_APIM }}
+      PG_DEPLOY_FUNCTIONS_MCP: ${{ vars.PG_DEPLOY_FUNCTIONS_MCP }}
+      PG_MCP_AUTH_CLIENT_ID: ${{ vars.PG_MCP_AUTH_CLIENT_ID }}
+      PG_APP_AUTH_CLIENT_ID: ${{ vars.PG_APP_AUTH_CLIENT_ID }}
+      PG_APP_AUTH_ISSUER: ${{ vars.PG_APP_AUTH_ISSUER }}
+      PG_ENABLE_BUILT_IN_AUTH: ${{ vars.PG_ENABLE_BUILT_IN_AUTH }}
+      PG_APIM_PUBLISHER_EMAIL: ${{ vars.PG_APIM_PUBLISHER_EMAIL }}
+      PG_MONITORING_PNA: ${{ vars.PG_MONITORING_PNA }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy new revisions (Bicep, containerImages parameter)
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          ENV_NAME: ${{ inputs.environment || 'dev' }}
+          TAG: ${{ github.sha }}
+        run: |
+          for v in $(env | grep -E '^PG_[A-Z_]+=$' | cut -d= -f1); do unset "$v"; done
+          az bicep install
+          LOGIN="$(az acr list --resource-group "$RG" --query '[0].loginServer' -o tsv)"
+          PG_CONTAINER_IMAGES="$(jq -nc --arg r "$LOGIN" --arg t "$TAG" \
+            '{console: "\($r)/panelguard/console:\($t)", rag: "\($r)/panelguard/rag:\($t)",
+              agents: "\($r)/panelguard/agents:\($t)", mcp: "\($r)/panelguard/mcp:\($t)"}')"
+          export PG_CONTAINER_IMAGES
+          az deployment group create --resource-group "$RG" --name "apps-${ENV_NAME}-${GITHUB_RUN_ID}" \
+            --template-file infra/main.bicep --parameters "infra/main.parameters.${ENV_NAME}.bicepparam" \
+            --query properties.outputs.SERVICE_APPS.value -o table
+      - name: Smoke test (public dev environments only)
+        if: (inputs.environment || 'dev') == 'dev'
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          fqdn="$(az containerapp show -g "$RG" -n pg-rag-api --query properties.configuration.ingress.fqdn -o tsv)"
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${fqdn}/healthz"; then echo; echo "rag api healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::pg-rag-api /healthz did not answer within 300 s (scale-from-zero or the app is not ready)"
+
+  edge-gitops-pr:
+    name: edge GitOps PR (dev overlay)
+    needs: build
+    if: (inputs.environment || 'dev') == 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dev
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Bump image tags in overlays/dev
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          TAG: ${{ github.sha }}
+        run: |
+          LOGIN="$(az acr list --resource-group "$RG" --query '[0].loginServer' -o tsv)"
+          export LOGIN
+          f=infra/edge/k8s/overlays/dev/kustomization.yaml
+          yq -i '(.images[] | select(.name == "panelguard/inference")).newName = strenv(LOGIN) + "/panelguard/inference"' "$f"
+          yq -i '(.images[] | select(.name == "panelguard/console")).newName = strenv(LOGIN) + "/panelguard/console"' "$f"
+          yq -i '(.images[] | select(.name == "panelguard/*")).newTag = strenv(TAG)' "$f"
+          git diff --stat
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: edge/dev-images-${{ github.sha }}
+          title: "edge(dev): images ${{ github.sha }}"
+          commit-message: "edge(dev): bump inference + console images to ${{ github.sha }}"
+          body: |
+            Automated GitOps change from the apps workflow (run ${{ github.run_id }}).
+            Only the dev overlay changes. Canary and all-lines rings are promoted with the ml-release workflow.
+            Merge = Flux rolls the dev edge cluster. Revert = roll back.
+          labels: gitops, edge

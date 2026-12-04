@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# Azure Developer CLI: "azd up" = provision infra/main.bicep (resource-group scope, parameters from
+# infra/main.parameters.json) + build the four cloud images in ACR (remoteBuild: no local Docker, no Docker Hub
+# pull on the developer machine) + roll them out to the Container Apps tagged azd-service-name=<service>.
+# Intended for a DEV subscription. Production goes through .github/workflows/infra.yml and apps.yml.
+name: panelguard-azure
+metadata:
+  template: panelguard-azure@0.1.0
+infra:
+  provider: bicep
+  path: infra
+  module: main
+services:
+  console:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: docker/Dockerfile.console
+      context: .
+      remoteBuild: true
+  rag:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: docker/Dockerfile.rag
+      context: .
+      remoteBuild: true
+  agents:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: docker/Dockerfile.agents
+      context: .
+      remoteBuild: true
+  mcp:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: docker/Dockerfile.mcp
+      context: .
+      remoteBuild: true
+pipeline:
+  provider: github

@@ -1,0 +1,113 @@
+# Train -> evaluate -> calibrate -> release gate -> register, as ONE Azure ML pipeline job
+# (ml/pipelines/train_eval_register.yml, see ml/README.md). The gate step inside the pipeline fails the
+# job when the candidate does not meet ml/release_limits.yaml, so a failed gate = a red workflow and no registration.
+# This workflow submits, waits, and publishes the evaluation report as an artifact and as the job summary.
+name: ml-train
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Azure ML workspace environment"
+        type: choice
+        options: [dev, prod]
+        default: dev
+      pipeline_file:
+        description: "Pipeline YAML"
+        type: string
+        default: ml/pipelines/train_eval_register.yml
+      timeout_minutes:
+        description: "How long to wait for the pipeline (minutes)"
+        type: number
+        default: 240
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ml-train-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      WS: ${{ vars.AZURE_ML_WORKSPACE_NAME }}
+      PIPELINE: ${{ inputs.pipeline_file }}
+      WAIT_MIN: ${{ inputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Install the Azure ML CLI extension
+        run: az extension add --name ml --upgrade --yes
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build the panelguard wheel and register the serving environment
+        # ml/environments/serve/Dockerfile installs the wheel (pg_* packages), so it must be in the build context
+        # before `az ml environment create`. The wheel is built from this commit; the environment version is the run id.
+        run: |
+          python -m pip install --upgrade build
+          python -m build --wheel --outdir dist .
+          cp dist/panelguard-*.whl ml/environments/serve/
+          WS="${WS:-$(az ml workspace list -g "$RG" --query '[0].name' -o tsv)}"
+          az ml environment create --file ml/environments/serve/environment.yml \
+            --resource-group "$RG" --workspace-name "$WS" --set version="$GITHUB_RUN_ID"
+      - name: Submit pipeline
+        id: submit
+        run: |
+          test -f "$PIPELINE" || { echo "::error::$PIPELINE not found (see ml/README.md)"; exit 1; }
+          WS="${WS:-$(az ml workspace list -g "$RG" --query '[0].name' -o tsv)}"
+          echo "ws=$WS" >> "$GITHUB_OUTPUT"
+          job="$(az ml job create --file "$PIPELINE" --resource-group "$RG" --workspace-name "$WS" \
+                 --set tags.git_sha="$GITHUB_SHA" tags.github_run="$GITHUB_RUN_ID" --query name -o tsv)"
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          echo "Submitted Azure ML pipeline job: \`$job\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Wait for completion
+        env:
+          JOB: ${{ steps.submit.outputs.job }}
+          WSN: ${{ steps.submit.outputs.ws }}
+        run: |
+          deadline=$(( $(date +%s) + WAIT_MIN * 60 ))
+          while :; do
+            status="$(az ml job show -n "$JOB" -g "$RG" -w "$WSN" --query status -o tsv)"
+            echo "$(date -u +%H:%M:%S) $status"
+            case "$status" in
+              Completed) break ;;
+              Failed|Canceled|NotResponding) echo "::error::pipeline $status (a failed release gate also ends here)"; exit 1 ;;
+            esac
+            if [ "$(date +%s)" -ge "$deadline" ]; then echo "::error::timed out waiting for $JOB"; exit 1; fi
+            sleep 60
+          done
+      - name: Download outputs
+        if: always() && steps.submit.outputs.job != ''
+        env:
+          JOB: ${{ steps.submit.outputs.job }}
+          WSN: ${{ steps.submit.outputs.ws }}
+        run: |
+          mkdir -p ml-out
+          az ml job download -n "$JOB" -g "$RG" -w "$WSN" --all --download-path ml-out || echo "::warning::download failed"
+          report="$(find ml-out -name 'evaluation_report.md' | head -n 1)"
+          if [ -n "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; else echo "No evaluation_report.md found." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Publish evaluation artefacts
+        if: always() && steps.submit.outputs.job != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: ml-evaluation-${{ github.run_id }}
+          path: |
+            ml-out/**/evaluation_report.*
+            ml-out/**/*gate*.json
+            ml-out/**/model_card*
+          if-no-files-found: warn
+          retention-days: 90

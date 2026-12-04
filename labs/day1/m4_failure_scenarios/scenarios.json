@@ -1,0 +1,21 @@
+{"_note": "One scenario per line. Trainer inject: change ONE field on ONE line, re-run the table, ask teams what their architecture does. 'expect' is checked by the tests.",
+ "scenarios": [
+  {"scenario": "healthy_good_cell",        "score": 0.05, "expect": "PASS"},
+  {"scenario": "healthy_cracked_cell",     "score": 0.93, "expect": "STOP"},
+  {"scenario": "uncertain_cell",           "score": 0.55, "expect": "REVIEW"},
+  {"scenario": "blurred_first_photo",      "image_quality": "blurred", "photo_attempt": 1, "score": 0.05, "expect": "RETRY"},
+  {"scenario": "blurred_second_photo",     "image_quality": "blurred", "photo_attempt": 2, "score": 0.05, "expect": "NO_VERDICT"},
+  {"scenario": "corrupt_file",             "image_quality": "corrupt", "photo_attempt": 2, "expect": "NO_VERDICT"},
+  {"scenario": "unknown_object_in_frame",  "image_quality": "unknown_object", "score": 0.02, "expect": "NO_VERDICT"},
+  {"scenario": "missing_metadata",         "metadata_complete": false, "score": 0.05, "expect": "NO_VERDICT"},
+  {"scenario": "model_timeout_first",      "model_status": "timeout", "model_retry": 0, "expect": "RETRY"},
+  {"scenario": "model_timeout_exhausted",  "model_status": "timeout", "model_retry": 2, "expect": "ESCALATE"},
+  {"scenario": "rate_limited_429",         "model_status": "rate_limited", "model_retry": 0, "retry_after_ms": 250, "expect": "RETRY"},
+  {"scenario": "model_outage",             "model_status": "outage", "expect": "ESCALATE"},
+  {"scenario": "invalid_model_output",     "model_status": "ok", "score": 1.7, "expect": "NO_VERDICT"},
+  {"scenario": "processing_backlog",       "queue_depth": 120, "score": 0.05, "expect": "BACKPRESSURE"},
+  {"scenario": "unauthorised_record_read", "principal_authorised": false, "score": 0.05, "expect": "DENY"},
+  {"scenario": "suspicious_tool_output",   "tool_output_suspicious": true, "score": 0.05, "expect": "NO_VERDICT"},
+  {"scenario": "review_bypass_attempt",    "review_bypass_attempt": true, "score": 0.55, "expect": "DENY"}
+ ]
+}

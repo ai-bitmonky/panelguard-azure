@@ -1,0 +1,55 @@
+# PanelGuard lifecycle metadata for this skill (GitHub Copilot ignores this file; the PanelGuard runner enforces it).
+name: inspection-evidence-summary
+version: 1.1.0
+owner: qe.rahul                      # accountable owner: reviews and approves new versions
+required_role: [operator, quality_engineer, maintenance_planner, ml_engineer, auditor, agent]
+allowed_tools:                       # read-only tools; the caller's own permissions still apply to each call
+  - get_inspection_history
+  - get_maintenance_log
+  - get_station_telemetry
+  - false_reject_summary
+  - ask_knowledge
+approval_required: false             # read-only evidence: no human approval needed to run it
+approver_roles: [quality_engineer]
+action_class: read
+entrypoint: scripts/run.py:run
+triggers:
+  requires_entity: true              # a station, batch or part id must be named
+  use_when_any:
+    - evidence summary
+    - evidence pack
+    - summarise the evidence
+    - summary of the evidence
+    - gather evidence
+    - gather the facts
+    - what do we know
+    - false reject evidence
+    - facts about the false rejects
+  do_not_use_when_any:
+    - approve
+    - execute
+    - work order
+    - raise a ticket
+    - should we pass
+    - should we stop
+    - recommend
+    - retrain
+    - change the threshold
+limits:
+  max_tool_calls: 8
+  max_latency_ms: 5000
+settings:
+  include_false_reject_summary: true # added in 1.1.0
+  telemetry_window_hours: 72
+  history_limit: 200
+  cite_criterion: true
+changelog:
+  - version: 1.0.0
+    date: "2026-11-24"
+    author: ml.neha
+    summary: First version - history, maintenance, telemetry and the effective crack criterion, with gaps.
+  - version: 1.1.0
+    date: "2026-12-01"
+    author: ml.neha
+    summary: Adds the false-reject comparison (last 3 days vs before) per shift and variant, and the trigger phrases
+      'false reject evidence' / 'facts about the false rejects'.

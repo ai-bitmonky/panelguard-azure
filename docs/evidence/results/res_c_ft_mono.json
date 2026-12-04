@@ -1,0 +1,125 @@
+{
+ "name": "C2. Fine-tuned pretrained resnet18d (224 px) \u2014 mono only",
+ "n_val": 234,
+ "n_test": 209,
+ "defects_val": 81,
+ "defects_test": 69,
+ "auc_val": 0.9369,
+ "auc_test": 0.9212,
+ "test_at_0.5": {
+  "cut": 0.5,
+  "n": 209,
+  "tp": 53,
+  "fn": 16,
+  "fp": 22,
+  "tn": 118,
+  "accuracy": 0.8182,
+  "accuracy_ci95": [
+   0.7603,
+   0.8646
+  ],
+  "recall": 0.7681,
+  "recall_ci95": [
+   0.656,
+   0.8519
+  ],
+  "false_alarm_rate": 0.1571,
+  "precision": 0.7067
+ },
+ "test_at_best_accuracy_cut(val)": {
+  "cut": 0.5403,
+  "n": 209,
+  "tp": 53,
+  "fn": 16,
+  "fp": 17,
+  "tn": 123,
+  "accuracy": 0.8421,
+  "accuracy_ci95": [
+   0.7866,
+   0.8853
+  ],
+  "recall": 0.7681,
+  "recall_ci95": [
+   0.656,
+   0.8519
+  ],
+  "false_alarm_rate": 0.1214,
+  "precision": 0.7571
+ },
+ "val_at_95recall_cut": {
+  "cut": 0.2896,
+  "n": 234,
+  "tp": 77,
+  "fn": 4,
+  "fp": 49,
+  "tn": 104,
+  "accuracy": 0.7735,
+  "accuracy_ci95": [
+   0.7157,
+   0.8225
+  ],
+  "recall": 0.9506,
+  "recall_ci95": [
+   0.8798,
+   0.9806
+  ],
+  "false_alarm_rate": 0.3203,
+  "precision": 0.6111
+ },
+ "test_at_95recall_cut(val)": {
+  "cut": 0.2896,
+  "n": 209,
+  "tp": 63,
+  "fn": 6,
+  "fp": 42,
+  "tn": 98,
+  "accuracy": 0.7703,
+  "accuracy_ci95": [
+   0.7087,
+   0.8222
+  ],
+  "recall": 0.913,
+  "recall_ci95": [
+   0.823,
+   0.9595
+  ],
+  "false_alarm_rate": 0.3,
+  "precision": 0.6
+ },
+ "val_lanes": {
+  "low": 0.2896,
+  "high": 0.7904,
+  "auto_pass_share": 0.4615,
+  "person_share": 0.2949,
+  "auto_stop_share": 0.2436,
+  "automation_rate": 0.7051,
+  "defects": 81,
+  "defects_auto_passed": 4,
+  "defect_escape_rate_auto": 0.0494,
+  "escape_ci95": [
+   0.0194,
+   0.1202
+  ],
+  "auto_stop_precision": 0.9649,
+  "auto_decision_accuracy": 0.9636,
+  "system_accuracy_perfect_person": 0.9744
+ },
+ "test_lanes(val gates)": {
+  "low": 0.2896,
+  "high": 0.7904,
+  "auto_pass_share": 0.4976,
+  "person_share": 0.2823,
+  "auto_stop_share": 0.2201,
+  "automation_rate": 0.7177,
+  "defects": 69,
+  "defects_auto_passed": 6,
+  "defect_escape_rate_auto": 0.087,
+  "escape_ci95": [
+   0.0405,
+   0.177
+  ],
+  "auto_stop_precision": 0.9565,
+  "auto_decision_accuracy": 0.9467,
+  "system_accuracy_perfect_person": 0.9617
+ }
+}

@@ -1,0 +1,11 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: pg-inspect
+description: >-
+  Cloud scoring for PanelGuard: non-line-speed scoring, shadow tests of candidates (mirrored traffic) and
+  re-scoring of audit samples. Line-speed decisions run at the edge (ONNX Runtime container on Arc-enabled K8s).
+auth_mode: aad_token              # Entra ID tokens only: no keys
+public_network_access: disabled   # reach it through the workspace private endpoint
+identity:
+  type: system_assigned
+tags:
+  owner: vision

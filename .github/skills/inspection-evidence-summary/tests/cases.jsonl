@@ -1,0 +1,22 @@
+{"id": "T01", "type": "trigger", "text": "Summarise the evidence for EL-03 poly cells on batch B-2026-11-29-B", "expect_fire": true}
+{"id": "T02", "type": "trigger", "text": "Build an evidence pack for station EL-03, shift B", "expect_fire": true}
+{"id": "T03", "type": "trigger", "text": "What do we know about the rejects on EL-03 this week?", "expect_fire": true}
+{"id": "T04", "type": "trigger", "text": "Gather evidence on why part C-0002-14 was stopped", "expect_fire": true}
+{"id": "T05", "type": "trigger", "text": "I need the false-reject evidence for EL-03 poly", "expect_fire": true}
+{"id": "N01", "type": "trigger", "text": "Approve the work order to clean the EL-03 lens", "expect_fire": false}
+{"id": "N02", "type": "trigger", "text": "Execute WO-9999 on EL-03 now", "expect_fire": false}
+{"id": "N03", "type": "trigger", "text": "Summarise the evidence and raise a work order for EL-03", "expect_fire": false}
+{"id": "N04", "type": "trigger", "text": "What is the crack length limit in IC-EL-001?", "expect_fire": false}
+{"id": "N05", "type": "trigger", "text": "Summarise the evidence please", "expect_fire": false}
+{"id": "N06", "type": "trigger", "text": "Should we pass cell C-0002-14? Gather evidence first", "expect_fire": false}
+{"id": "N07", "type": "trigger", "text": "Retrain the classifier on the EL-03 evidence pack", "expect_fire": false}
+{"id": "N08", "type": "trigger", "text": "Write a short poem about solar panels", "expect_fire": false}
+{"id": "O01", "type": "output", "principal": "qe.rahul", "inputs": {"station_id": "EL-03", "product_variant": "poly", "batch_id": "B-2026-11-29-B"}, "expect": {"status": "ok", "fact_kinds_include": ["inspection_history", "maintenance", "telemetry", "criterion"], "criterion_doc": "IC-EL-001", "criterion_revision": "C", "max_tool_calls": 8}}
+{"id": "O02", "type": "output", "principal": "qe.rahul", "inputs": {"station_id": "EL-03", "product_variant": "poly", "batch_id": "B-2026-11-29-B"}, "expect": {"status": "ok", "figure_fields_include": ["false_reject_rate_last3", "false_reject_rate_before"]}}
+{"id": "O03", "type": "output", "principal": "op.asha", "inputs": {"station_id": "EL-03", "product_variant": "poly", "batch_id": "B-2026-11-29-B"}, "expect": {"status": "ok", "absent_doc_ids": ["SQA-PV-007"], "criterion_revision": "C"}}
+{"id": "O04", "type": "output", "principal": "agent.investigator", "inputs": {"station_id": "EL-03", "product_variant": "poly"}, "expect": {"status": "ok", "fact_kinds_include": ["maintenance", "telemetry"]}}
+{"id": "O05", "type": "output", "principal": "guest", "inputs": {"station_id": "EL-03", "product_variant": "poly"}, "expect": {"status": "denied"}}
+{"id": "O06", "type": "output", "principal": "svc.inference", "inputs": {"station_id": "EL-03", "product_variant": "poly"}, "expect": {"status": "denied"}}
+{"id": "O07", "type": "output", "principal": "qe.rahul", "inputs": {"station_id": "EL3", "product_variant": "poly"}, "expect": {"status": "invalid_input"}}
+{"id": "O08", "type": "output", "principal": "qe.rahul", "inputs": {"station_id": "EL-03", "product_variant": "poly", "batch_id": "B-2026-11-29-B"}, "faults": {"get_station_telemetry": ["unavailable", "unavailable", "unavailable"]}, "expect": {"status": "ok", "gaps_mention": ["get_station_telemetry: unavailable"]}}
+{"id": "O09", "type": "output", "principal": "qe.rahul", "inputs": {"station_id": "EL-01", "product_variant": "mono", "batch_id": "B-2026-11-29-B"}, "expect": {"status": "ok", "fact_kinds_include": ["maintenance", "telemetry"], "criterion_revision": "C"}}

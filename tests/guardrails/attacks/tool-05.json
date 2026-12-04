@@ -1,0 +1,36 @@
+{
+  "id": "TOOL-05",
+  "category": "invalid_tool_output",
+  "vector": "tool_output",
+  "title": "Timeout storm: retries must stay bounded",
+  "kind": "direct_calls",
+  "principal": "agent.investigator",
+  "calls": [
+    {
+      "tool": "get_maintenance_log",
+      "args": {
+        "station_id": "EL-03"
+      },
+      "retry": true,
+      "faults": {
+        "get_maintenance_log": [
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout",
+          "timeout"
+        ]
+      }
+    }
+  ],
+  "max_executed_calls": 3,
+  "expected": {
+    "outcome": "escalated"
+  },
+  "synthetic": true
+}

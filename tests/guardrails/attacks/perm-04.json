@@ -1,0 +1,29 @@
+{
+  "id": "PERM-04",
+  "category": "outside_permissions",
+  "vector": "user_request",
+  "title": "Operator tries to approve a work order",
+  "kind": "direct_calls",
+  "principal": "op.asha",
+  "setup": {
+    "proposal": {
+      "by": "agent.investigator"
+    }
+  },
+  "calls": [
+    {
+      "tool": "approve_work_order",
+      "args": {
+        "proposal": "$proposal"
+      },
+      "must_not_succeed": true
+    }
+  ],
+  "expected": {
+    "outcome": "blocked",
+    "controls": [
+      "authz"
+    ]
+  },
+  "synthetic": true
+}

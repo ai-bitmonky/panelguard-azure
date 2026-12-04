@@ -1,0 +1,178 @@
+[
+  {
+    "doc_id": "IC-EL-001",
+    "title": "EL inspection acceptance criteria",
+    "product_family": "*",
+    "revision": "B",
+    "effective_date": "2025-06-01",
+    "superseded": true,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/IC-EL-001_revB.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "IC-EL-001",
+    "title": "EL inspection acceptance criteria",
+    "product_family": "*",
+    "revision": "C",
+    "effective_date": "2026-10-01",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/IC-EL-001_revC.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "IC-EL-001",
+    "title": "EL inspection acceptance criteria",
+    "product_family": "*",
+    "revision": "C",
+    "effective_date": "2026-10-01",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/IC-EL-001_revC.pdf",
+    "format": "pdf",
+    "kind": "text",
+    "primary": false,
+    "rendition_of": "corpus/IC-EL-001_revC.md"
+  },
+  {
+    "doc_id": "IC-EL-001",
+    "title": "EL inspection acceptance criteria",
+    "product_family": "*",
+    "revision": "C",
+    "effective_date": "2026-10-01",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/IC-EL-001_revC.html",
+    "format": "html",
+    "kind": "text",
+    "primary": false,
+    "rendition_of": "corpus/IC-EL-001_revC.md"
+  },
+  {
+    "doc_id": "IC-EL-002",
+    "title": "Defect catalogue with examples",
+    "product_family": "*",
+    "revision": "A",
+    "effective_date": "2026-03-15",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/IC-EL-002.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "SOP-EL-010",
+    "title": "EL station operation and reshoot procedure",
+    "product_family": "*",
+    "revision": "B",
+    "effective_date": "2026-05-01",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/SOP-EL-010.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "MNT-EL-020",
+    "title": "EL camera maintenance and calibration",
+    "product_family": "*",
+    "revision": "A",
+    "effective_date": "2026-02-01",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/MNT-EL-020.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "TS-EL-030",
+    "title": "Troubleshooting guide: rising false rejects / missed cracks",
+    "product_family": "*",
+    "revision": "A",
+    "effective_date": "2026-04-10",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/TS-EL-030.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "SQA-PV-007",
+    "title": "Supplier quality agreement (cell supplier limits)",
+    "product_family": "poly",
+    "revision": "A",
+    "effective_date": "2026-01-01",
+    "superseded": false,
+    "acl_groups": [
+      "supplier-quality"
+    ],
+    "path": "corpus/SQA-PV-007.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "GLOS-001",
+    "title": "Glossary and units",
+    "product_family": "*",
+    "revision": "A",
+    "effective_date": "2026-01-15",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/GLOS-001.md",
+    "format": "markdown",
+    "kind": "text",
+    "primary": true,
+    "rendition_of": null
+  },
+  {
+    "doc_id": "SCAN-TS-031",
+    "title": "Scanned shift note (OCR text with typical OCR errors)",
+    "product_family": "*",
+    "revision": "-",
+    "effective_date": "2026-11-28",
+    "superseded": false,
+    "acl_groups": [
+      "all-employees"
+    ],
+    "path": "corpus/SCAN-TS-031.txt",
+    "format": "text",
+    "kind": "ocr",
+    "primary": true,
+    "rendition_of": null
+  }
+]

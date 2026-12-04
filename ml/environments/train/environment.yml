@@ -1,0 +1,12 @@
+$schema: https://azuremlschemas.azureedge.net/latest/environment.schema.json
+name: panelguard-train
+version: "1"
+description: >-
+  PyTorch + timm + ONNX training environment for pg_vision (GPU). Built from the Dockerfile in this folder.
+  In a locked-down workspace, mirror the base image into your Azure Container Registry first and change FROM.
+build:
+  path: .
+  dockerfile_path: Dockerfile
+tags:
+  owner: vision
+  purpose: training

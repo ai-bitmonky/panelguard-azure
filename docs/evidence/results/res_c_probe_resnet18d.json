@@ -1,0 +1,125 @@
+{
+ "name": "C1. Frozen pretrained resnet18d (300 px) + logistic regression (C=0.01)",
+ "n_val": 525,
+ "n_test": 525,
+ "defects_val": 165,
+ "defects_test": 164,
+ "auc_val": 0.8944,
+ "auc_test": 0.8924,
+ "test_at_0.5": {
+  "cut": 0.5,
+  "n": 525,
+  "tp": 122,
+  "fn": 42,
+  "fp": 58,
+  "tn": 303,
+  "accuracy": 0.8095,
+  "accuracy_ci95": [
+   0.7737,
+   0.8408
+  ],
+  "recall": 0.7439,
+  "recall_ci95": [
+   0.6721,
+   0.8046
+  ],
+  "false_alarm_rate": 0.1607,
+  "precision": 0.6778
+ },
+ "test_at_best_accuracy_cut(val)": {
+  "cut": 0.5744,
+  "n": 525,
+  "tp": 113,
+  "fn": 51,
+  "fp": 46,
+  "tn": 315,
+  "accuracy": 0.8152,
+  "accuracy_ci95": [
+   0.7798,
+   0.8461
+  ],
+  "recall": 0.689,
+  "recall_ci95": [
+   0.6145,
+   0.7549
+  ],
+  "false_alarm_rate": 0.1274,
+  "precision": 0.7107
+ },
+ "val_at_95recall_cut": {
+  "cut": 0.1862,
+  "n": 525,
+  "tp": 157,
+  "fn": 8,
+  "fp": 174,
+  "tn": 186,
+  "accuracy": 0.6533,
+  "accuracy_ci95": [
+   0.6116,
+   0.6928
+  ],
+  "recall": 0.9515,
+  "recall_ci95": [
+   0.9073,
+   0.9752
+  ],
+  "false_alarm_rate": 0.4833,
+  "precision": 0.4743
+ },
+ "test_at_95recall_cut(val)": {
+  "cut": 0.1862,
+  "n": 525,
+  "tp": 157,
+  "fn": 7,
+  "fp": 190,
+  "tn": 171,
+  "accuracy": 0.6248,
+  "accuracy_ci95": [
+   0.5826,
+   0.6651
+  ],
+  "recall": 0.9573,
+  "recall_ci95": [
+   0.9145,
+   0.9792
+  ],
+  "false_alarm_rate": 0.5263,
+  "precision": 0.4524
+ },
+ "val_lanes": {
+  "low": 0.1862,
+  "high": 0.8538,
+  "auto_pass_share": 0.3695,
+  "person_share": 0.4686,
+  "auto_stop_share": 0.1619,
+  "automation_rate": 0.5314,
+  "defects": 165,
+  "defects_auto_passed": 8,
+  "defect_escape_rate_auto": 0.0485,
+  "escape_ci95": [
+   0.0248,
+   0.0927
+  ],
+  "auto_stop_precision": 0.9529,
+  "auto_decision_accuracy": 0.957,
+  "system_accuracy_perfect_person": 0.9771
+ },
+ "test_lanes(val gates)": {
+  "low": 0.1862,
+  "high": 0.8538,
+  "auto_pass_share": 0.339,
+  "person_share": 0.5124,
+  "auto_stop_share": 0.1486,
+  "automation_rate": 0.4876,
+  "defects": 164,
+  "defects_auto_passed": 7,
+  "defect_escape_rate_auto": 0.0427,
+  "escape_ci95": [
+   0.0208,
+   0.0855
+  ],
+  "auto_stop_precision": 0.9103,
+  "auto_decision_accuracy": 0.9453,
+  "system_accuracy_perfect_person": 0.9733
+ }
+}

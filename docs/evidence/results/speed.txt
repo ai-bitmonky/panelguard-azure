@@ -1,0 +1,1 @@
+inference incl. flip-TTA: 66 ms per image on 2 CPU threads

@@ -1,0 +1,15 @@
+# Release limits for pg_vision.gates.release_gate. Owned by quality engineering; changed only by pull request
+# with QE approval (CODEOWNERS). Values below are TEACHING DEFAULTS, not agreed project limits: the client and the
+# line set the real ones (defect escape, false rejects and latency from the cost of a miss and the takt time).
+version: "2026-12-teaching"
+limits:
+  min_auto_decision_accuracy: 0.95          # accuracy of decisions the machine takes alone (point estimate)
+  min_auto_decision_accuracy_lower95: 0.90  # Wilson 95 % lower bound of the same
+  max_defect_escape_upper95: 0.10           # Wilson 95 % upper bound of defects auto-passed / all defects
+  max_false_reject_rate: 0.15               # good cells stopped at the single cut-off
+  max_review_rate: 0.40                     # share of cells sent to a person (staffing limit)
+  min_slice_recall: 0.80                    # weakest product variant with >= 5 test defects
+  max_ece: 0.10                             # calibration error after calibration
+  max_latency_p95_ms: 200.0                 # end-to-end service p95 on the target hardware
+  max_regression: 0.01                      # allowed loss vs the production baseline
+  min_test_defects: 30                      # fewer test defects -> cannot decide anything

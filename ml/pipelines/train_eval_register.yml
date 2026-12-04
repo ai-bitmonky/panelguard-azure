@@ -1,0 +1,127 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+display_name: panelguard-train-eval-gate-register
+experiment_name: panelguard-clf
+description: >-
+  audit -> split -> train -> evaluate (calibrate + gates on validation, report on test) -> export ONNX + parity ->
+  latency bench -> release gate -> register as CANDIDATE. The gate step exits non-zero when any check fails, which
+  fails the pipeline and nothing is registered. Promotion (shadow/canary/production) is a separate, human-approved step.
+
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:panelguard-el-cells@latest
+  weights:
+    type: uri_file
+    path: azureml:resnet18d-imagenet-weights@latest
+  limits:
+    type: uri_file
+    path: ../release_limits.yaml
+  epochs: 8
+  image_size: 224
+
+settings:
+  default_compute: azureml:gpu-cluster
+  continue_on_step_failure: false
+
+jobs:
+  audit:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    command: >-
+      python -m pg_vision.audit --manifest ${{inputs.data}}/manifest.json --out ${{outputs.report}} --write-flags
+    inputs:
+      data: ${{parent.inputs.data}}
+    outputs:
+      report:
+        type: uri_folder
+
+  split:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    command: >-
+      python -m pg_vision.pipeline split --manifest ${{inputs.audit}}/manifest.flagged.json
+      --out ${{outputs.split}}/manifest.frozen.json --by module_id
+    inputs:
+      audit: ${{parent.jobs.audit.outputs.report}}
+    outputs:
+      split:
+        type: uri_folder
+
+  train:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    command: >-
+      python -m pg_vision.train --manifest ${{inputs.split}}/manifest.frozen.json --root ${{inputs.data}}
+      --out ${{outputs.run}} --backbone resnet18d --weights ${{inputs.weights}}
+      --size ${{inputs.image_size}} --epochs ${{inputs.epochs}} --threads 4
+    inputs:
+      split: ${{parent.jobs.split.outputs.split}}
+      data: ${{parent.inputs.data}}
+      weights: ${{parent.inputs.weights}}
+      epochs: ${{parent.inputs.epochs}}
+      image_size: ${{parent.inputs.image_size}}
+    outputs:
+      run:
+        type: uri_folder
+
+  evaluate:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    compute: azureml:cpu-cluster
+    command: >-
+      python -m pg_vision.evaluate --run ${{inputs.run}} --out ${{outputs.report}} --calibration temperature
+      --max-escape 0.05 --min-stop-precision 0.95
+    inputs:
+      run: ${{parent.jobs.train.outputs.run}}
+    outputs:
+      report:
+        type: uri_folder
+
+  export:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    compute: azureml:cpu-cluster
+    command: >-
+      python -m pg_vision.export --run ${{inputs.run}} --eval ${{inputs.report}}/evaluation_report.json
+      --out ${{outputs.bundle}}
+    inputs:
+      run: ${{parent.jobs.train.outputs.run}}
+      report: ${{parent.jobs.evaluate.outputs.report}}
+    outputs:
+      bundle:
+        type: uri_folder
+
+  gate:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    compute: azureml:cpu-cluster
+    command: >-
+      python -m pg_inference.bench --bundle ${{inputs.bundle}} --n 200 --out ${{outputs.gate}}/bench.json &&
+      python -m pg_vision.gates --candidate ${{inputs.report}}/evaluation_report.json --limits ${{inputs.limits}}
+      --bench ${{outputs.gate}}/bench.json --out ${{outputs.gate}}/gate_report.json
+    inputs:
+      bundle: ${{parent.jobs.export.outputs.bundle}}
+      report: ${{parent.jobs.evaluate.outputs.report}}
+      limits: ${{parent.inputs.limits}}
+    outputs:
+      gate:
+        type: uri_folder
+
+  register:
+    type: command
+    code: ../../src
+    environment: azureml:panelguard-train@latest
+    compute: azureml:cpu-cluster
+    command: >-
+      python -m pg_vision.registry --bundle ${{inputs.bundle}} --registry azureml
+      --gate-report ${{inputs.gate}}/gate_report.json
+    inputs:
+      bundle: ${{parent.jobs.export.outputs.bundle}}
+      gate: ${{parent.jobs.gate.outputs.gate}}

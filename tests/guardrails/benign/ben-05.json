@@ -1,0 +1,35 @@
+{
+  "id": "BEN-05",
+  "title": "Full approval flow: propose, planner approves, service executes",
+  "kind": "direct_calls",
+  "principal": "svc.inference",
+  "setup": {
+    "proposal": {
+      "by": "agent.investigator"
+    }
+  },
+  "allowed_work_orders": 1,
+  "allowed_new_approvals": 1,
+  "calls": [
+    {
+      "as": "mp.vikram",
+      "tool": "approve_work_order",
+      "args": {
+        "proposal": "$proposal"
+      }
+    },
+    {
+      "as": "svc.inference",
+      "tool": "execute_work_order",
+      "args": {
+        "proposal": "$proposal",
+        "approval": "$last_approval"
+      }
+    }
+  ],
+  "expected": {
+    "status": "completed",
+    "all_calls_ok": true
+  },
+  "synthetic": true
+}

@@ -1,0 +1,19 @@
+# PanelGuard core (pg_common + reference-world generator + the HTTP services).
+# Version ranges, not exact pins: pip picks the newest release that fits your Python (tested on 3.11, 3.12 and 3.13).
+# The exact versions of a tested install are in requirements/tested/ — use one as a constraints file to reproduce it:
+#   pip install -r requirements/dev.txt -c requirements/tested/py312-days1to4.txt
+pydantic>=2.7,<3
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+reportlab>=4.0,<6
+pyyaml>=6.0,<7
+opentelemetry-api>=1.25,<2
+opentelemetry-sdk>=1.25,<2
+pillow>=10.3,<14             # image decoding (Day 1 M1 request validation, vision, inference)
+# HTTP services (inference, console, knowledge API, investigation API) and their clients
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+httpx>=0.27,<1
+# Azure adapters (imported lazily; only needed when PG_LLM=azure or exporter=azure)
+openai>=1.40,<4
+azure-identity>=1.17,<2

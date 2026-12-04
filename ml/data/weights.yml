@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: resnet18d-imagenet-weights
+version: "1"
+type: uri_file
+description: >-
+  timm resnet18d.ra2_in1k ImageNet weights (Apache-2.0), uploaded once from
+  https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/resnet18d_ra2-48a79e06.pth
+  so training jobs never download from the internet.
+path: ./resnet18d_ra2-48a79e06.pth

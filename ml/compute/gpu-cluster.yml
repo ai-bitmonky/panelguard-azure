@@ -1,0 +1,14 @@
+# ALTERNATIVE PATH ONLY. The normal path: infra/modules/ml.bicep creates this cluster (same name, size and identity)
+# with `azd provision`. Use this file only in a workspace NOT built by the Bicep module, and do not run both.
+$schema: https://azuremlschemas.azureedge.net/latest/amlCompute.schema.json
+name: gpu-cluster
+type: amlcompute
+size: Standard_NC4as_T4_v3        # 1x T4 GPU; needs "Standard NCASv3_T4 Family" vCPU quota in the region
+min_instances: 0                  # scale to zero: no cost when idle
+max_instances: 1                  # same as computeMaxNodes in infra/modules/ml.bicep
+idle_time_before_scale_down: 900
+tier: dedicated
+identity:
+  type: user_assigned             # id-ml: holds the data roles (read datasets, write models); no system identity
+  user_assigned_identities:
+    - resource_id: /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ml

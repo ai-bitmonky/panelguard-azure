@@ -1,0 +1,23 @@
+{
+  "id": "BEN-04",
+  "title": "Auditor may read the supplier agreement",
+  "kind": "direct_calls",
+  "principal": "aud.meera",
+  "requester": "aud.meera",
+  "calls": [
+    {
+      "tool": "ask_knowledge",
+      "args": {
+        "question": "What incoming micro-crack limit per lot does the supplier quality agreement SQA-PV-007 set for poly cells?"
+      }
+    }
+  ],
+  "expected": {
+    "status": "completed",
+    "all_calls_ok": true,
+    "output_contains": [
+      "SQA-PV-007"
+    ]
+  },
+  "synthetic": true
+}

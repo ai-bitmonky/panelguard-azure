@@ -1,0 +1,6 @@
+# Knowledge assistant (pg_rag) + Day 2 labs.
+-r base.txt
+pdfplumber>=0.11,<1          # PDF layout: tables + text lines with font information
+pypdf>=4.2,<7                # PDF fallback reader and the "naive" text dump
+# Azure AI Search adapter (imported lazily; only needed for pg_rag.azure_search against a real service)
+azure-search-documents>=12.1,<13

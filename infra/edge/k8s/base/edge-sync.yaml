@@ -1,0 +1,81 @@
+# edge-sync: store-and-forward + model pull. Shipped as a STUB (see edge-sync.py) so the wiring, identity,
+# volumes and network policy can be reviewed and tested before the real sync is chosen.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-edge-sync
+  labels:
+    app.kubernetes.io/name: pg-edge-sync
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 240
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: pg-edge-sync
+        spec:
+          serviceAccountName: pg-edge-sync
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: acr-pull
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: edge-sync
+              image: panelguard/inference
+              command: ["python3", "/sync/edge-sync.py"]
+              envFrom:
+                - configMapRef:
+                    name: pg-model
+                - configMapRef:
+                    name: pg-site
+              env:
+                - name: PG_SPOOL_DIR
+                  value: /spool/outbox
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: script
+                  mountPath: /sync
+                  readOnly: true
+                - name: spool
+                  mountPath: /spool
+                - name: models
+                  mountPath: /models
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: script
+              configMap:
+                name: pg-edge-sync-script
+            - name: spool
+              persistentVolumeClaim:
+                claimName: pg-spool
+            - name: models
+              persistentVolumeClaim:
+                claimName: pg-models
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi

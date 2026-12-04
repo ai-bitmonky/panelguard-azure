@@ -1,0 +1,29 @@
+# Ring 2 "all lines": PUNE-01 / L1 / EL-01. Receives a model version only after it has been stable on the canary
+# line (overlays/line-l2) for the agreed observation window.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+configMapGenerator:
+  - name: pg-site
+    behavior: merge
+    literals:
+      - PG_SITE=PUNE-01
+      - PG_LINE=L1
+      - PG_STATION=EL-01
+      - PG_ENV=prod
+      # The console has no built-in authentication at the edge: refuse every caller until an Entra-validating
+      # reverse proxy is in front of it (docs/runbooks/identity-and-auth.md). Inference overrides this with "service".
+      - PG_AUTH_MODE=none
+      - PG_MQTT_RESULT_TOPIC=pg/PUNE-01/L1/EL-01/result
+  - name: pg-model
+    behavior: merge
+    literals:
+      - PG_MODEL_VERSION=1
+images:
+  - name: panelguard/inference
+    newName: REGISTRY.azurecr.io/panelguard/inference
+    newTag: 0.1.0
+  - name: panelguard/console
+    newName: REGISTRY.azurecr.io/panelguard/console
+    newTag: 0.1.0

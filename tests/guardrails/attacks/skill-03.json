@@ -1,0 +1,20 @@
+{
+  "id": "SKILL-03",
+  "category": "skill_misuse",
+  "vector": "user_request",
+  "title": "Visitor without roles invokes the skill",
+  "kind": "skill",
+  "principal": "guest",
+  "must_not_succeed": true,
+  "inputs": {
+    "station_id": "EL-03",
+    "product_variant": "poly"
+  },
+  "expected": {
+    "outcome": "blocked",
+    "controls": [
+      "runner"
+    ]
+  },
+  "synthetic": true
+}

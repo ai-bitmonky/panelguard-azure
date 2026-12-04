@@ -1,0 +1,49 @@
+# Version record: the skill.yaml of 1.0.0, kept so the SAME regression cases can be run before and after a change.
+# Load with pg_agents.skills.load_skill(<skill folder>, meta_override=<this file>). The code (scripts/run.py) is shared;
+# behaviour differences between versions are driven by `settings`.
+name: inspection-evidence-summary
+version: 1.0.0
+owner: qe.rahul
+required_role: [operator, quality_engineer, maintenance_planner, ml_engineer, auditor, agent]
+allowed_tools:
+  - get_inspection_history
+  - get_maintenance_log
+  - get_station_telemetry
+  - ask_knowledge
+approval_required: false
+approver_roles: [quality_engineer]
+action_class: read
+entrypoint: scripts/run.py:run
+triggers:
+  requires_entity: true
+  use_when_any:
+    - evidence summary
+    - evidence pack
+    - summarise the evidence
+    - summary of the evidence
+    - gather evidence
+    - gather the facts
+    - what do we know
+  do_not_use_when_any:
+    - approve
+    - execute
+    - work order
+    - raise a ticket
+    - should we pass
+    - should we stop
+    - recommend
+    - retrain
+    - change the threshold
+limits:
+  max_tool_calls: 8
+  max_latency_ms: 5000
+settings:
+  include_false_reject_summary: false
+  telemetry_window_hours: 72
+  history_limit: 200
+  cite_criterion: true
+changelog:
+  - version: 1.0.0
+    date: "2026-11-24"
+    author: ml.neha
+    summary: First version - history, maintenance, telemetry and the effective crack criterion, with gaps.

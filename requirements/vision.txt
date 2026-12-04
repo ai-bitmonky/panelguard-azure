@@ -1,0 +1,14 @@
+# Vision, inference service, console, MLOps (Day 5).
+# On Linux, pip installs the CUDA build of torch from PyPI (large download). For a CPU-only laptop you can install the
+# smaller CPU build first:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# On a GPU training node install the CUDA build that matches the driver (see ml/environments/train).
+-r base.txt
+torch>=2.4,<3
+torchvision>=0.19,<1
+timm>=1.0.9,<2
+onnx>=1.16,<2
+onnxruntime>=1.18,<2
+onnxscript>=0.2,<1
+scipy>=1.11,<2
+imagehash>=4.3,<5
+mlflow-skinny>=2.14,<4

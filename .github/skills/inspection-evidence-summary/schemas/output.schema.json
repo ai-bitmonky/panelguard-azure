@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inspection-evidence-summary output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skill", "version", "station_id", "product_variant", "facts", "figures", "criterion", "gaps", "summary_text"],
+  "properties": {
+    "skill": {"const": "inspection-evidence-summary"},
+    "version": {"type": "string"},
+    "station_id": {"type": "string", "pattern": "^EL-\\d{2}$"},
+    "product_variant": {"enum": ["mono", "poly"]},
+    "batch_id": {"type": ["string", "null"]},
+    "part_id": {"type": ["string", "null"]},
+    "shift": {"enum": ["A", "B", "C"]},
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "summary", "source", "ref", "trusted"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["inspection_result", "criterion", "inspection_history", "maintenance", "telemetry"]},
+          "summary": {"type": "string", "minLength": 1, "maxLength": 400},
+          "source": {"type": "string", "minLength": 1},
+          "ref": {"type": "string"},
+          "trusted": {"type": "boolean"}
+        }
+      }
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "label", "value", "unit", "source", "fact_id"],
+        "properties": {
+          "field": {"type": "string"}, "label": {"type": "string"}, "value": {"type": "number"},
+          "unit": {"type": "string"}, "source": {"type": "string"}, "fact_id": {"type": "string"}
+        }
+      }
+    },
+    "criterion": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["doc_id", "revision", "section", "chunk_id", "quote"],
+          "properties": {
+            "doc_id": {"type": "string"}, "revision": {"type": "string"}, "section": {"type": "string"},
+            "chunk_id": {"type": "string"}, "quote": {"type": "string", "maxLength": 600},
+            "effective_date": {"type": ["string", "null"]}
+          }
+        }
+      ]
+    },
+    "gaps": {"type": "array", "items": {"type": "string"}},
+    "untrusted_flags": {"type": "array", "items": {"type": "string"}},
+    "summary_text": {"type": "string", "maxLength": 2500}
+  }
+}

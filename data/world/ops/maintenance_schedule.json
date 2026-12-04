@@ -1,0 +1,8 @@
+[
+{"station_id":"EL-01","activity":"calibration","interval_days":30},
+{"station_id":"EL-01","activity":"lens_cleaning","interval_days":7},
+{"station_id":"EL-01","activity":"stringer_alignment_check","interval_days":90},
+{"station_id":"EL-03","activity":"calibration","interval_days":30},
+{"station_id":"EL-03","activity":"lens_cleaning","interval_days":7},
+{"station_id":"EL-03","activity":"stringer_alignment_check","interval_days":90}
+]

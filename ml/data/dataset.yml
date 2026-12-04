@@ -1,0 +1,12 @@
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: panelguard-el-cells
+version: "1"
+type: uri_folder
+description: >-
+  EL cell images + manifest.json (pg_common.schemas.DatasetManifest). Version 1 = the SYNTHETIC teaching set from
+  `python -m pg_vision.synth`. Real line images live in ADLS Gen2 (immutable container) and get their own versions.
+  ELPV is CC BY-NC-SA 4.0 (non-commercial): never register it in a client workspace for production use.
+path: azureml://datastores/workspaceblobstore/paths/panelguard/datasets/synth-v1/
+tags:
+  licence: synthetic (generated, no third-party images)
+  split_policy: group:module_id

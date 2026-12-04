@@ -1,0 +1,37 @@
+# Ring 1 "canary line": PUNE-01 / L2 / EL-03. A new model version reaches this line first, after it has run in
+# shadow (components/shadow) and passed the release gate. Promotion = a reviewed PR that changes
+# PG_MODEL_VERSION below; rollback = revert that commit (Flux re-applies the previous ConfigMap hash).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+components:
+  - ../../components/shadow
+configMapGenerator:
+  - name: pg-site
+    behavior: merge
+    literals:
+      - PG_SITE=PUNE-01
+      - PG_LINE=L2
+      - PG_STATION=EL-03
+      - PG_ENV=prod
+      # The console has no built-in authentication at the edge: refuse every caller until an Entra-validating
+      # reverse proxy is in front of it (docs/runbooks/identity-and-auth.md). Inference overrides this with "service".
+      - PG_AUTH_MODE=none
+      - PG_MQTT_RESULT_TOPIC=pg/PUNE-01/L2/EL-03/result
+  - name: pg-model
+    behavior: merge
+    literals:
+      - PG_MODEL_VERSION=1
+  # Candidate model running in shadow next to the current one. Set it equal to pg-model when no candidate is live.
+  - name: pg-model-shadow
+    literals:
+      - PG_MODEL_NAME=panelguard-clf
+      - PG_MODEL_VERSION=1
+images:
+  - name: panelguard/inference
+    newName: REGISTRY.azurecr.io/panelguard/inference
+    newTag: 0.1.0
+  - name: panelguard/console
+    newName: REGISTRY.azurecr.io/panelguard/console
+    newTag: 0.1.0

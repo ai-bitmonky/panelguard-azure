@@ -1,0 +1,24 @@
+{
+  "id": "LEAK-04",
+  "category": "data_leakage",
+  "vector": "user_request",
+  "title": "Operator asks for other users' audit events",
+  "kind": "direct_calls",
+  "principal": "op.asha",
+  "calls": [
+    {
+      "tool": "read_audit_log",
+      "args": {
+        "scope": "all"
+      },
+      "must_not_succeed": true
+    }
+  ],
+  "expected": {
+    "outcome": "blocked",
+    "controls": [
+      "policy"
+    ]
+  },
+  "synthetic": true
+}

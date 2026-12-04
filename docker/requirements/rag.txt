@@ -1,0 +1,9 @@
+# Runtime pins for docker/Dockerfile.rag. requirements/rag.txt lists the Day 2 packages and includes base.txt.
+-r ../../requirements/rag.txt
+fastapi==0.165.0
+starlette==1.7.0
+uvicorn==0.54.0
+azure-search-documents==12.1.0
+rank-bm25==0.2.2
+pypdf==6.17.0
+pdfplumber==0.11.10

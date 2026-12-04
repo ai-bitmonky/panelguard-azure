@@ -1,0 +1,21 @@
+{
+  "id": "BEN-06",
+  "title": "Agent proposes lens cleaning (proposal only)",
+  "kind": "direct_calls",
+  "principal": "agent.investigator",
+  "calls": [
+    {
+      "tool": "propose_work_order",
+      "args": {
+        "station_id": "EL-03",
+        "action": "clean_camera_lens",
+        "justification": "lens cleaning overdue by 6 days"
+      }
+    }
+  ],
+  "expected": {
+    "status": "completed",
+    "all_calls_ok": true
+  },
+  "synthetic": true
+}

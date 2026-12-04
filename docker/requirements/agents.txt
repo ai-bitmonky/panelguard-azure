@@ -1,0 +1,8 @@
+# Runtime pins for docker/Dockerfile.agents. requirements/agents.txt lists the Days 3-4 packages and includes base.txt.
+-r ../../requirements/agents.txt
+fastapi==0.165.0
+starlette==1.7.0
+uvicorn==0.54.0
+mcp==2.3.0
+agent-framework-core==1.26.0
+httpx==0.29.0

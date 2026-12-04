@@ -1,0 +1,14 @@
+# CLASSROOM limits for the M4 demo on SYNTHETIC smoke models (tiny CNN, 64 px, a few hundred test cells).
+# These are NOT release limits. The release limits are ml/release_limits.yaml; the lab prints the result against both.
+version: "classroom-only"
+limits:
+  min_auto_decision_accuracy: 0.90
+  min_auto_decision_accuracy_lower95: 0.85
+  max_defect_escape_upper95: 0.25
+  max_false_reject_rate: 0.15
+  max_review_rate: 0.60
+  min_slice_recall: 0.70
+  max_ece: 0.15
+  max_latency_p95_ms: 200.0
+  max_regression: 0.03
+  min_test_defects: 30

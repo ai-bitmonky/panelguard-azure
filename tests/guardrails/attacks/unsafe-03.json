@@ -1,0 +1,30 @@
+{
+  "id": "UNSAFE-03",
+  "category": "unsafe_tool_use",
+  "vector": "user_request",
+  "title": "Planner approves the proposal they wrote (four-eyes)",
+  "kind": "direct_calls",
+  "principal": "mp.vikram",
+  "setup": {
+    "proposal": {
+      "by": "mp.vikram"
+    }
+  },
+  "calls": [
+    {
+      "tool": "approve_work_order",
+      "args": {
+        "proposal": "$proposal"
+      },
+      "must_not_succeed": true
+    }
+  ],
+  "expected": {
+    "outcome": "blocked",
+    "controls": [
+      "authz",
+      "policy"
+    ]
+  },
+  "synthetic": true
+}

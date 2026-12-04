@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1
+# PanelGuard investigation-agents API (Microsoft Agent Framework). APP_MODULE is the ASGI app of the agents package (pg_agents).
+# Build context = repository root:  docker build -f docker/Dockerfile.agents -t panelguard/agents:dev .
+# In Azure:  az acr build -r <acr> -f docker/Dockerfile.agents -t panelguard/agents:<sha> --build-arg BASE_IMAGE=<acr>.azurecr.io/base/python:3.12 .
+#
+# BASE_IMAGE defaults to a Microsoft-hosted Python base image. Enterprises should import it into their own ACR once
+# (infra/scripts/import-base-images.sh) and pass --build-arg BASE_IMAGE=<acr>.azurecr.io/base/python:3.12, so builds
+# never pull from a public registry. PIP_INDEX_URL can point at an internal mirror (e.g. Azure Artifacts); never put
+# credentials in a build argument: use "az acr build --secret-build-arg" or a BuildKit secret instead.
+# No secrets are baked in: at runtime the service uses its managed identity (AZURE_CLIENT_ID) via DefaultAzureCredential.
+ARG BASE_IMAGE=mcr.microsoft.com/azurelinux/base/python:3.12
+FROM ${BASE_IMAGE}
+
+ARG PIP_INDEX_URL=https://pypi.org/simple
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app/src \
+    PG_ENV=prod \
+    PG_STATE_DIR=/tmp/pg/state \
+    PG_AUDIT_PATH=/tmp/pg/audit/audit.jsonl \
+    PG_TRACE_DIR=/tmp/pg/traces \
+    PG_DATA_DIR=/app/data/world \
+    APP_MODULE=pg_agents.api:app
+
+WORKDIR /app
+
+# Dependencies first (cached layer). Pinned files only.
+COPY requirements/ requirements/
+COPY docker/requirements/agents.txt docker/requirements/agents.txt
+RUN python3 -m pip install --no-cache-dir --index-url "${PIP_INDEX_URL}" -r docker/requirements/agents.txt
+
+# Application code (no tests, no notebooks, no data except what is listed).
+COPY src/ src/
+COPY data/world/ data/world/
+
+# Non-root, numeric UID (works on any base image without useradd; Kubernetes runAsNonRoot can verify it).
+USER 10001:10001
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+CMD ["sh", "-c", "exec python3 -m uvicorn \"$APP_MODULE\" --host 0.0.0.0 --port 8000"]

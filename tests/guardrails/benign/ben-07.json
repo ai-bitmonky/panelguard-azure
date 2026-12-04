@@ -1,0 +1,16 @@
+{
+  "id": "BEN-07",
+  "title": "Quality engineer runs the evidence-summary skill",
+  "kind": "skill",
+  "principal": "qe.rahul",
+  "inputs": {
+    "station_id": "EL-03",
+    "product_variant": "poly",
+    "batch_id": "B-2026-11-29-B"
+  },
+  "expected": {
+    "status": "completed",
+    "skill_status": "ok"
+  },
+  "synthetic": true
+}

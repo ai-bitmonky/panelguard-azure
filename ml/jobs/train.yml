@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: panelguard-train-resnet18d-224
+experiment_name: panelguard-clf
+description: >-
+  Fine-tune a pretrained resnet18d at 224 px on a FROZEN group split. Model selection on validation AUC only.
+  MLflow tracking goes to the workspace automatically (MLFLOW_TRACKING_URI is set by Azure ML).
+code: ../../src
+command: >-
+  python -m pg_vision.train
+  --manifest ${{inputs.data}}/manifest.frozen.json
+  --out ${{outputs.run}}
+  --backbone resnet18d
+  --weights ${{inputs.weights}}
+  --size 224 --epochs 8 --batch-size 32 --threads 4
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:panelguard-el-cells@latest
+    mode: ro_mount
+  weights:
+    type: uri_file
+    path: azureml:resnet18d-imagenet-weights@latest
+outputs:
+  run:
+    type: uri_folder
+environment: azureml:panelguard-train@latest
+compute: azureml:gpu-cluster
+resources:
+  instance_count: 1

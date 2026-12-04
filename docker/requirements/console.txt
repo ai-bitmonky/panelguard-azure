@@ -1,0 +1,7 @@
+# Runtime pins for docker/Dockerfile.console.
+-r ../../requirements/base.txt
+fastapi==0.165.0
+starlette==1.7.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+pillow==13.0.0

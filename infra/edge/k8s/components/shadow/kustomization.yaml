@@ -1,0 +1,8 @@
+# Shadow ring: a second inference Deployment that scores the same images with the CANDIDATE model version.
+# Its results go to the spool (for offline comparison) and are never sent to the PLC or the operator.
+# The overlay that includes this component must generate ConfigMap "pg-model-shadow" (PG_MODEL_NAME,
+# PG_MODEL_VERSION = the candidate), see overlays/line-l2.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - shadow.yaml

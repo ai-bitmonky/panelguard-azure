@@ -1,0 +1,188 @@
+{
+  "S1": [
+    {
+      "message_id": "msg-a15a18dc8f",
+      "correlation_id": "corr-21fcff98bbc5",
+      "sender": "investigation-agent",
+      "recipient": "knowledge-agent",
+      "kind": "task",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "ok",
+      "sim_time_s": 0.17,
+      "payload_tokens": 25,
+      "context_refs": [
+        "case:CASE-S1"
+      ]
+    },
+    {
+      "message_id": "msg-026487faee",
+      "correlation_id": "corr-21fcff98bbc5",
+      "sender": "knowledge-agent",
+      "recipient": "investigation-agent",
+      "kind": "result",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "reply",
+      "sim_time_s": 0.49,
+      "payload_tokens": 203,
+      "context_refs": [
+        "report:msg-a15a18dc8f"
+      ]
+    }
+  ],
+  "S2": [
+    {
+      "message_id": "msg-d801fad044",
+      "correlation_id": "corr-3902918a86c2",
+      "sender": "investigation-agent",
+      "recipient": "knowledge-agent",
+      "kind": "task",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "ok",
+      "sim_time_s": 0.17,
+      "payload_tokens": 31,
+      "context_refs": [
+        "case:CASE-S2"
+      ]
+    },
+    {
+      "message_id": "msg-9bcab18925",
+      "correlation_id": "corr-3902918a86c2",
+      "sender": "knowledge-agent",
+      "recipient": "investigation-agent",
+      "kind": "result",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "reply",
+      "sim_time_s": 0.79,
+      "payload_tokens": 227,
+      "context_refs": [
+        "report:msg-d801fad044"
+      ]
+    }
+  ],
+  "S3": [
+    {
+      "message_id": "msg-d1e849a78a",
+      "correlation_id": "corr-884b9244d9d0",
+      "sender": "investigation-agent",
+      "recipient": "knowledge-agent",
+      "kind": "task",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "ok",
+      "sim_time_s": 0.17,
+      "payload_tokens": 25,
+      "context_refs": [
+        "case:CASE-S3"
+      ]
+    },
+    {
+      "message_id": "msg-8633aa9cc8",
+      "correlation_id": "corr-884b9244d9d0",
+      "sender": "knowledge-agent",
+      "recipient": "investigation-agent",
+      "kind": "error",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "timeout: deadline passed at t=2.17s: work needed 5.00s more",
+      "sim_time_s": 2.19,
+      "payload_tokens": 26,
+      "context_refs": []
+    },
+    {
+      "message_id": "msg-bcaf7fde50",
+      "correlation_id": "corr-884b9244d9d0",
+      "sender": "investigation-agent",
+      "recipient": "knowledge-agent",
+      "kind": "task",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "ok",
+      "sim_time_s": 2.21,
+      "payload_tokens": 25,
+      "context_refs": [
+        "case:CASE-S3"
+      ]
+    },
+    {
+      "message_id": "msg-350a0f458c",
+      "correlation_id": "corr-884b9244d9d0",
+      "sender": "knowledge-agent",
+      "recipient": "investigation-agent",
+      "kind": "error",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "timeout: deadline passed at t=4.21s: work needed 5.00s more",
+      "sim_time_s": 4.23,
+      "payload_tokens": 26,
+      "context_refs": []
+    }
+  ],
+  "S4": [
+    {
+      "message_id": "msg-79e2eacc44",
+      "correlation_id": "corr-385269bc8bc6",
+      "sender": "investigation-agent",
+      "recipient": "knowledge-agent",
+      "kind": "task",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "ok",
+      "sim_time_s": 0.17,
+      "payload_tokens": 37,
+      "context_refs": [
+        "case:CASE-S4"
+      ]
+    },
+    {
+      "message_id": "msg-7ad42dd0f8",
+      "correlation_id": "corr-385269bc8bc6",
+      "sender": "knowledge-agent",
+      "recipient": "investigation-agent",
+      "kind": "result",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "reply",
+      "sim_time_s": 0.49,
+      "payload_tokens": 35,
+      "context_refs": [
+        "report:msg-79e2eacc44"
+      ]
+    }
+  ],
+  "S5": [
+    {
+      "message_id": "msg-2035d1fb51",
+      "correlation_id": "corr-a57004e0c153",
+      "sender": "investigation-agent",
+      "recipient": "knowledge-agent",
+      "kind": "task",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "ok",
+      "sim_time_s": 0.17,
+      "payload_tokens": 25,
+      "context_refs": [
+        "case:CASE-S5"
+      ]
+    },
+    {
+      "message_id": "msg-32b050d6bf",
+      "correlation_id": "corr-a57004e0c153",
+      "sender": "knowledge-agent",
+      "recipient": "investigation-agent",
+      "kind": "result",
+      "task": "answer_criteria_question",
+      "status": "delivered",
+      "reason": "reply",
+      "sim_time_s": 0.49,
+      "payload_tokens": 237,
+      "context_refs": [
+        "report:msg-2035d1fb51"
+      ]
+    }
+  ]
+}

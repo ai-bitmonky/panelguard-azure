@@ -1,0 +1,26 @@
+# Conda spec used by the Dockerfile (and usable alone: `conda env create -f conda.yaml`).
+# Versions = what the builders tested on CPU. On the GPU image, install the CUDA build of torch that matches the driver.
+name: panelguard-train
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - torch==2.15.0
+      - torchvision
+      - timm==1.0.31
+      - onnx==1.23.2
+      - onnxruntime==1.29.0
+      - onnxscript==0.7.2
+      - numpy==2.5.3
+      - scipy
+      - scikit-learn==1.9.1
+      - pillow
+      - imagehash==4.3.2
+      - pydantic==2.13.5
+      - pyyaml==6.0.3
+      - mlflow-skinny==3.18.0
+      - azureml-mlflow
+      - fastapi==0.165.0
+      - httpx==0.29.0

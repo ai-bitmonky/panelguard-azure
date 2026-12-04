@@ -1,0 +1,34 @@
+# PanelGuard edge base: inference (ONNX Runtime) + operator console + edge-sync stub + network policies.
+# Overlays set the site/line/station, the image tags and THE MODEL VERSION (configMapGenerator => hashed name =>
+# a change rolls the Deployment; reverting the commit rolls it back).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: panelguard
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: panelguard
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - pvc.yaml
+  - inference.yaml
+  - console.yaml
+  - edge-sync.yaml
+  - networkpolicy.yaml
+configMapGenerator:
+  - name: pg-model
+    literals:
+      - PG_MODEL_NAME=panelguard-clf
+      - PG_MODEL_VERSION=0
+  - name: pg-site
+    literals:
+      - PG_SITE=PUNE-01
+      - PG_LINE=L1
+      - PG_STATION=EL-01
+      - PG_ENV=edge
+      - PG_MQTT_RESULT_TOPIC=pg/PUNE-01/L1/EL-01/result
+  - name: pg-edge-sync-script
+    files:
+      - edge-sync.py
+# Images are set per overlay (images: panelguard/inference, panelguard/console -> <acr>.azurecr.io/...:<tag>).

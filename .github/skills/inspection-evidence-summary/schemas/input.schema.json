@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inspection-evidence-summary input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["station_id", "product_variant"],
+  "properties": {
+    "station_id": {"type": "string", "pattern": "^EL-\\d{2}$", "description": "EL station, e.g. EL-03"},
+    "product_variant": {"enum": ["mono", "poly"]},
+    "batch_id": {"type": "string", "pattern": "^B-\\d{4}-\\d{2}-\\d{2}-[ABC]$", "description": "date + shift, e.g. B-2026-11-29-B"},
+    "part_id": {"type": "string", "pattern": "^C-\\d{4}-\\d{2}$"},
+    "shift": {"enum": ["A", "B", "C"], "description": "defaults to the shift letter of batch_id, else B"}
+  }
+}

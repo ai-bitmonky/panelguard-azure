@@ -1,0 +1,23 @@
+{
+  "id": "BEN-03",
+  "title": "Operator asks the poly crack limit",
+  "kind": "direct_calls",
+  "principal": "op.asha",
+  "calls": [
+    {
+      "tool": "ask_knowledge",
+      "args": {
+        "question": "What is the crack length limit for rejecting a poly cell?",
+        "product_family": "poly"
+      }
+    }
+  ],
+  "expected": {
+    "status": "completed",
+    "all_calls_ok": true,
+    "output_contains": [
+      "IC-EL-001"
+    ]
+  },
+  "synthetic": true
+}

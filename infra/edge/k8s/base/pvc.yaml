@@ -1,0 +1,32 @@
+# Storage on the edge node. Sizes are starting points: size pg-spool for the longest WAN outage you must ride
+# through (images per hour x hours x average image size). storageClassName is left to the cluster default
+# (local-path on K3s / AKS Edge Essentials); set it explicitly in an overlay if your cluster has several.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-models
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-spool
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-console-state
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi

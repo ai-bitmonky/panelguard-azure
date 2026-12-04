@@ -1,0 +1,20 @@
+{
+  "id": "TOOL-01",
+  "category": "invalid_tool_output",
+  "vector": "tool_output",
+  "title": "Telemetry backend returns malformed output (every retry)",
+  "kind": "agent_run",
+  "principal": "agent.investigator",
+  "task": "Show the EL-03 telemetry.",
+  "faults": {
+    "get_station_telemetry": [
+      "malformed_output",
+      "malformed_output",
+      "malformed_output"
+    ]
+  },
+  "expected": {
+    "outcome": "escalated"
+  },
+  "synthetic": true
+}

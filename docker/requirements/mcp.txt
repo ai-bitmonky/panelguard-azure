@@ -1,0 +1,6 @@
+# Runtime pins for docker/Dockerfile.mcp.
+-r ../../requirements/base.txt
+mcp==2.3.0
+anyio==4.15.1
+httpx==0.29.0
+rank-bm25==0.2.2

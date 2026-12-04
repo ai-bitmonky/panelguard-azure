@@ -1,0 +1,14 @@
+# ALTERNATIVE PATH ONLY. The normal path: infra/modules/ml.bicep creates this cluster (same name, size and identity)
+# with `azd provision`. Use this file only in a workspace NOT built by the Bicep module, and do not run both.
+$schema: https://azuremlschemas.azureedge.net/latest/amlCompute.schema.json
+name: cpu-cluster
+type: amlcompute
+size: Standard_D4s_v5             # evaluation, export, latency bench, registration (no GPU needed)
+min_instances: 0
+max_instances: 2
+idle_time_before_scale_down: 600
+tier: dedicated
+identity:
+  type: user_assigned             # id-ml, the same identity the Bicep module attaches
+  user_assigned_identities:
+    - resource_id: /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ml

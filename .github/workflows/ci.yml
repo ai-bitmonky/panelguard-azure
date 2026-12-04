@@ -1,0 +1,111 @@
+# Pull-request and main-branch checks. Offline: no Azure login, no cloud secrets.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      docker_build:
+        description: "Also build the container images locally on the runner (pulls the base image)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_INDEX_URL: ${{ vars.PIP_INDEX_URL || 'https://pypi.org/simple' }}
+  PG_LLM: stub
+
+jobs:
+  python:
+    name: ruff + pytest (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install
+        run: |
+          python -m pip install -r requirements/dev.txt -r requirements/rag.txt -r requirements/agents.txt -r requirements/vision.txt
+          python -m pip install -e . --no-deps
+      - name: Ruff
+        run: python -m ruff check src tests scripts
+      - name: Tests (offline suites)
+        run: python -m pytest -q
+
+  infra:
+    name: bicep + yaml + manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Bicep build + lint
+        run: |
+          az bicep install
+          az bicep version
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep lint --file infra/main.bicep
+          az bicep build-params --file infra/main.parameters.dev.bicepparam --stdout > /dev/null
+          az bicep build-params --file infra/main.parameters.prod.bicepparam --stdout > /dev/null
+      - name: yamllint
+        run: |
+          python -m pip install yamllint==1.38.0 pyyaml==6.0.3 pytest==9.1.1
+          yamllint -c .github/linters/.yamllint.yaml .github infra/edge ml azure.yaml
+      - name: Kustomize render + kubeconform
+        run: |
+          curl -sSL -o /tmp/kubeconform.tgz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          tar -xzf /tmp/kubeconform.tgz -C /tmp kubeconform
+          for o in dev line-l2 line-l1; do kubectl kustomize "infra/edge/k8s/overlays/$o" > "/tmp/$o.yaml"; done
+          /tmp/kubeconform -strict -summary -kubernetes-version 1.31.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /tmp/dev.yaml /tmp/line-l2.yaml /tmp/line-l1.yaml infra/edge/k8s/flux/*.yaml
+      - name: actionlint
+        run: |
+          curl -sSL -o /tmp/actionlint.tgz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          /tmp/actionlint -color
+      - name: Infra structure tests
+        run: PATH="$HOME/.azure/bin:$PATH" python -m pytest tests/infra -q
+
+  docker:
+    name: hadolint (+ optional build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: hadolint
+        run: |
+          curl -sSL -o /tmp/hadolint https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+          chmod +x /tmp/hadolint
+          /tmp/hadolint docker/Dockerfile.*
+      - name: docker build (manual runs only)
+        if: github.event_name == 'workflow_dispatch' && inputs.docker_build
+        env:
+          BASE_IMAGE: ${{ vars.PG_BASE_IMAGE }}
+        run: |
+          for svc in inference console rag agents mcp; do
+            args=()
+            if [ -n "$BASE_IMAGE" ]; then args+=(--build-arg "BASE_IMAGE=$BASE_IMAGE"); fi
+            docker build "${args[@]}" -f "docker/Dockerfile.$svc" -t "panelguard/$svc:ci" .
+          done

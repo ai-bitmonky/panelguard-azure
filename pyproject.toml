@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panelguard"
+version = "0.1.0"
+description = "PanelGuard Inspection Platform on Azure: reference application and bootcamp labs (EL solar-cell inspection, RAG, agents, MLOps)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - training use" }
+dependencies = []  # pinned sets live in requirements/*.txt
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pg_*"]
+namespaces = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+asyncio_mode = "auto"
+testpaths = ["tests", "labs"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "UP007", "UP045"]  # Optional[...] kept for readability and to match schemas.py

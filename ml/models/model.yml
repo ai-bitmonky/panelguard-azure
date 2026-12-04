@@ -1,0 +1,10 @@
+$schema: https://azuremlschemas.azureedge.net/latest/model.schema.json
+name: panelguard-clf
+version: "1"
+type: custom_model
+path: ../../bundles/m2
+description: >-
+  ONNX model bundle (model.onnx + record.json + golden.npz) produced by `python -m pg_vision.export`.
+  record.json carries preprocessing, calibration, per-variant gates and the evaluation metrics.
+tags:
+  stage: candidate

@@ -1,0 +1,12 @@
+[
+{"key":"first_day","value":"2026-11-20"},
+{"key":"generator","value":"scripts/build_world.py"},
+{"key":"last_day","value":"2026-11-29"},
+{"key":"model","value":"panelguard-clf:3"},
+{"key":"policy_version","value":"policy-1"},
+{"key":"reference_now","value":"2026-11-30T06:00:00+05:30"},
+{"key":"seed","value":"7"},
+{"key":"site","value":"PUNE-01"},
+{"key":"thresholds","value":"{\"mono\": [0.25, 0.8], \"poly\": [0.25, 0.8]}"},
+{"key":"timezone","value":"Asia/Kolkata (+05:30)"}
+]

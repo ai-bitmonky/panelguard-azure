@@ -1,0 +1,150 @@
+# Infrastructure pipeline (Bicep, resource-group scope). OIDC only: no client secret, no stored cloud credential.
+#   pull_request -> what-if, posted as a PR comment (dev identity, federated subject repo:<org>/<repo>:pull_request)
+#   push to main -> deploy to dev            (GitHub environment "dev")
+#   manual run   -> deploy to dev or prod    (GitHub environment "prod" has required reviewers)
+# GitHub *environment variables* (identifiers, not secrets): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# AZURE_RESOURCE_GROUP, PG_DEPLOY_PRINCIPAL_ID, plus optional PG_* parameter overrides (see docs/runbooks/github-oidc-setup.md).
+name: infra
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.event_name == 'pull_request' && github.ref || inputs.environment || 'dev' }}
+  cancel-in-progress: false
+
+jobs:
+  what-if:
+    name: what-if (PR)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      AZURE_ENV_NAME: dev
+      PG_DEPLOY_PRINCIPAL_ID: ${{ vars.PG_DEPLOY_PRINCIPAL_ID }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: what-if
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          az bicep install
+          PG_CONTAINER_IMAGES="$(infra/scripts/current-images.sh "$RG")"
+          export PG_CONTAINER_IMAGES
+          az deployment group what-if --resource-group "$RG" \
+            --template-file infra/main.bicep --parameters infra/main.parameters.dev.bicepparam \
+            --no-pretty-print --result-format ResourceIdOnly > whatif.json
+          {
+            echo "### Bicep what-if (dev)"
+            echo
+            echo '```json'
+            head -c 60000 whatif.json
+            echo
+            echo '```'
+          } > whatif.md
+          cat whatif.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body-file whatif.md
+
+  deploy:
+    name: deploy (${{ inputs.environment || 'dev' }})
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: ${{ inputs.environment || 'dev' }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_ENV_NAME: ${{ inputs.environment || 'dev' }}
+      PG_DEPLOY_PRINCIPAL_ID: ${{ vars.PG_DEPLOY_PRINCIPAL_ID }}
+      PG_TAG_OWNER: ${{ vars.PG_TAG_OWNER }}
+      PG_TAG_COST_CENTER: ${{ vars.PG_TAG_COST_CENTER }}
+      PG_HUB_DNS_ZONE_IDS: ${{ vars.PG_HUB_DNS_ZONE_IDS || '{}' }}
+      PG_VNET_PREFIX: ${{ vars.PG_VNET_PREFIX }}
+      PG_CHAT_MODEL_NAME: ${{ vars.PG_CHAT_MODEL_NAME }}
+      PG_CHAT_MODEL_VERSION: ${{ vars.PG_CHAT_MODEL_VERSION }}
+      PG_CHAT_DEPLOYMENT_TYPE: ${{ vars.PG_CHAT_DEPLOYMENT_TYPE }}
+      PG_CHAT_CAPACITY: ${{ vars.PG_CHAT_CAPACITY }}
+      PG_EMBED_MODEL_NAME: ${{ vars.PG_EMBED_MODEL_NAME }}
+      PG_EMBED_MODEL_VERSION: ${{ vars.PG_EMBED_MODEL_VERSION }}
+      PG_EMBED_DEPLOYMENT_TYPE: ${{ vars.PG_EMBED_DEPLOYMENT_TYPE }}
+      PG_EMBED_CAPACITY: ${{ vars.PG_EMBED_CAPACITY }}
+      PG_POSTGRES_ADMIN_OBJECT_ID: ${{ vars.PG_POSTGRES_ADMIN_OBJECT_ID }}
+      PG_POSTGRES_ADMIN_NAME: ${{ vars.PG_POSTGRES_ADMIN_NAME }}
+      PG_PLACEHOLDER_IMAGE: ${{ vars.PG_PLACEHOLDER_IMAGE }}
+      PG_DEPLOY_CONTAINER_APPS: ${{ vars.PG_DEPLOY_CONTAINER_APPS }}
+      PG_DEPLOY_FOUNDRY: ${{ vars.PG_DEPLOY_FOUNDRY }}
+      PG_DEPLOY_SEARCH: ${{ vars.PG_DEPLOY_SEARCH }}
+      PG_DEPLOY_ML: ${{ vars.PG_DEPLOY_ML }}
+      PG_DEPLOY_POSTGRES: ${{ vars.PG_DEPLOY_POSTGRES }}
+      PG_DEPLOY_EVENTHUBS: ${{ vars.PG_DEPLOY_EVENTHUBS }}
+      PG_DEPLOY_APIM: ${{ vars.PG_DEPLOY_APIM }}
+      PG_DEPLOY_FUNCTIONS_MCP: ${{ vars.PG_DEPLOY_FUNCTIONS_MCP }}
+      PG_MCP_AUTH_CLIENT_ID: ${{ vars.PG_MCP_AUTH_CLIENT_ID }}
+      PG_APP_AUTH_CLIENT_ID: ${{ vars.PG_APP_AUTH_CLIENT_ID }}
+      PG_APP_AUTH_ISSUER: ${{ vars.PG_APP_AUTH_ISSUER }}
+      PG_ENABLE_BUILT_IN_AUTH: ${{ vars.PG_ENABLE_BUILT_IN_AUTH }}
+      PG_APIM_PUBLISHER_EMAIL: ${{ vars.PG_APIM_PUBLISHER_EMAIL }}
+      PG_MONITORING_PNA: ${{ vars.PG_MONITORING_PNA }}
+      PG_ML_VM_SIZE: ${{ vars.PG_ML_VM_SIZE }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: what-if, then deploy
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          ENV_NAME: ${{ inputs.environment || 'dev' }}
+        run: |
+          # Unset empty PG_* overrides so readEnvironmentVariable() falls back to the parameter-file defaults.
+          for v in $(env | grep -E '^PG_[A-Z_]+=$' | cut -d= -f1); do unset "$v"; done
+          az bicep install
+          PG_CONTAINER_IMAGES="$(infra/scripts/current-images.sh "$RG")"
+          export PG_CONTAINER_IMAGES
+          name="panelguard-${ENV_NAME}-${GITHUB_RUN_ID}"
+          az deployment group what-if --resource-group "$RG" --name "$name" \
+            --template-file infra/main.bicep --parameters "infra/main.parameters.${ENV_NAME}.bicepparam"
+          az deployment group create --resource-group "$RG" --name "$name" \
+            --template-file infra/main.bicep --parameters "infra/main.parameters.${ENV_NAME}.bicepparam" \
+            --query properties.outputs -o json > outputs.json
+          {
+            echo "| output | value |"
+            echo "|---|---|"
+            jq -r 'to_entries[] | select(.value.type == "String") | "| \(.key) | \(.value.value) |"' outputs.json
+          } >> "$GITHUB_STEP_SUMMARY"

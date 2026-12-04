@@ -1,0 +1,36 @@
+# One Flux Kustomization per cluster/ring. Each edge cluster applies exactly ONE of these (its own ring).
+# Ring order for a model or image change: shadow (candidate runs beside the current model on the canary line)
+# -> canary line (overlays/line-l2) -> all lines (overlays/line-l1). Every step is a reviewed pull request.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: panelguard-line-l2
+  namespace: flux-system
+spec:
+  interval: 5m
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: panelguard
+  path: ./infra/edge/k8s/overlays/line-l2
+  prune: true
+  wait: true
+  targetNamespace: panelguard
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: panelguard-line-l1
+  namespace: flux-system
+spec:
+  interval: 5m
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: panelguard
+  path: ./infra/edge/k8s/overlays/line-l1
+  prune: true
+  wait: true
+  targetNamespace: panelguard

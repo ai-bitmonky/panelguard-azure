@@ -1,0 +1,121 @@
+# Default deny (ingress + egress) for the namespace, then only the flows PanelGuard needs.
+# Adjust the namespace / CIDR selectors to the site's OT network design (see infra/edge/README.md).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# Every pod may resolve DNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# Inference accepts calls from the console and from the line integration (Azure IoT Operations namespace).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: inference-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pg-inference
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: pg-console
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: azure-iot-operations
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# Inference publishes results to the Azure IoT Operations MQTT broker (TLS listener 18883 by default).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: inference-egress-mqtt
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pg-inference
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: azure-iot-operations
+      ports:
+        - protocol: TCP
+          port: 18883
+---
+# Console: reachable from the operator network via the cluster ingress; calls inference.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: console-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pg-console
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: console-egress-inference
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pg-console
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: pg-inference
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# edge-sync is the only workload that talks to the cloud (HTTPS 443, through the site proxy if there is one).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: edge-sync-egress-https
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pg-edge-sync
+  policyTypes: ["Egress"]
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 443

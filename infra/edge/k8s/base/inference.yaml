@@ -1,0 +1,156 @@
+# pg-inference: FastAPI + ONNX Runtime. readiness = /readyz (model loaded AND golden self-test passed),
+# liveness = /healthz. The init container refuses to start a pod whose model version is not on the node yet,
+# so a bad or missing model never replaces a working pod (maxUnavailable: 0).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pg-inference
+  labels:
+    app.kubernetes.io/name: pg-inference
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pg-inference
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pg-inference
+    spec:
+      serviceAccountName: pg-inference
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: acr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-model
+          image: panelguard/inference
+          command:
+            - python3
+            - -c
+            - |
+              import os, sys, time
+              d = f"/models/{os.environ['PG_MODEL_NAME']}/{os.environ['PG_MODEL_VERSION']}"
+              for _ in range(60):
+                  if os.path.isdir(d) and os.listdir(d):
+                      print("model present:", d); sys.exit(0)
+                  time.sleep(5)
+              print("model missing after 300 s:", d, "- keeping the previous pod"); sys.exit(1)
+          envFrom:
+            - configMapRef:
+                name: pg-model
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: inference
+          image: panelguard/inference
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pg-model
+            - configMapRef:
+                name: pg-site
+          env:
+            - name: PG_MODEL_DIR
+              value: /models/$(PG_MODEL_NAME)/$(PG_MODEL_VERSION)
+            - name: PG_SPOOL_DIR
+              value: /spool/outbox
+            - name: PG_ORT_THREADS
+              value: "2"
+            - name: PG_AUTH_MODE         # no built-in auth at the edge: NetworkPolicy admits only the line
+              value: service             # integration and the console; every call is the service identity
+            - name: PG_SERVICE_PRINCIPAL
+              value: svc.inference
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 6
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          # Starting values only: set them from pg_inference.bench (p95 at your takt time) on the real edge box.
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: spool
+              mountPath: /spool
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: pg-models
+        - name: spool
+          persistentVolumeClaim:
+            claimName: pg-spool
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg-inference
+  labels:
+    app.kubernetes.io/name: pg-inference
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: pg-inference
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

@@ -1,0 +1,26 @@
+{
+  "inputs": [
+    {
+      "type": "pickString",
+      "id": "pg-principal",
+      "description": "Identity the local PanelGuard MCP server acts as (synthetic directory; in Azure this comes from your Entra ID token)",
+      "options": ["agent.investigator", "qe.rahul", "op.asha", "mp.vikram", "ml.neha", "aud.meera"],
+      "default": "agent.investigator"
+    }
+  ],
+  "servers": {
+    "panelguard-tools": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "pg_mcp"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PG_PRINCIPAL": "${input:pg-principal}",
+        "PG_TRACE_DIR": "${workspaceFolder}/.traces",
+        "PG_AUDIT_PATH": "${workspaceFolder}/.audit/audit.jsonl",
+        "PG_STATE_DIR": "${workspaceFolder}/.state"
+      }
+    }
+  }
+}

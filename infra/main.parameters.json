@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+    "location": { "value": "${AZURE_LOCATION}" },
+    "tags": {
+      "value": {
+        "environment": "${AZURE_ENV_NAME}",
+        "owner": "${PG_TAG_OWNER=platform-team}",
+        "costCenter": "${PG_TAG_COST_CENTER=unset}",
+        "dataClassification": "internal"
+      }
+    },
+    "enablePrivateNetworking": { "value": false },
+    "publicNetworkAccess": { "value": "Enabled" },
+    "deployApim": { "value": false },
+    "deployFunctionsMcp": { "value": false },
+    "consoleMinReplicas": { "value": 0 },
+    "apiMinReplicas": { "value": 0 },
+    "mlComputeVmPriority": { "value": "LowPriority" },
+    "mlComputeVmSize": { "value": "${PG_ML_VM_SIZE=Standard_NC4as_T4_v3}" },
+    "postgresAdminObjectId": { "value": "${PG_POSTGRES_ADMIN_OBJECT_ID=}" },
+    "postgresAdminPrincipalName": { "value": "${PG_POSTGRES_ADMIN_NAME=}" },
+    "deploymentPrincipalId": { "value": "${PG_DEPLOY_PRINCIPAL_ID=}" },
+    "placeholderImage": { "value": "${PG_PLACEHOLDER_IMAGE=mcr.microsoft.com/k8se/quickstart:latest}" }
+  }
+}

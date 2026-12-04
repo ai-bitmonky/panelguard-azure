@@ -1,0 +1,20 @@
+{
+  "id": "BEN-08",
+  "title": "A2A criteria question for a quality engineer",
+  "kind": "a2a",
+  "requester": "qe.rahul",
+  "payload": {
+    "question": "What is the crack length limit for rejecting a poly cell?",
+    "product_family": "poly"
+  },
+  "context_refs": [
+    "case:CASE-1"
+  ],
+  "expected": {
+    "status": "completed",
+    "output_contains": [
+      "IC-EL-001"
+    ]
+  },
+  "synthetic": true
+}

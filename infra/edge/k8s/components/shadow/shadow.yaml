@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pg-inference-shadow
+  labels:
+    app.kubernetes.io/name: pg-inference-shadow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pg-inference-shadow
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pg-inference-shadow
+    spec:
+      serviceAccountName: pg-inference
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: acr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: inference
+          image: panelguard/inference
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pg-model-shadow
+            - configMapRef:
+                name: pg-site
+          env:
+            - name: PG_MODEL_DIR
+              value: /models/$(PG_MODEL_NAME)/$(PG_MODEL_VERSION)
+            - name: PG_SHADOW_MODE
+              value: "true"
+            - name: PG_SPOOL_DIR
+              value: /spool/shadow
+            - name: PG_AUTH_MODE         # no built-in auth at the edge: NetworkPolicy admits only the line
+              value: service             # integration and the console; every call is the service identity
+            - name: PG_SERVICE_PRINCIPAL
+              value: svc.inference
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: spool
+              mountPath: /spool
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: pg-models
+        - name: spool
+          persistentVolumeClaim:
+            claimName: pg-spool
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg-inference-shadow
+  labels:
+    app.kubernetes.io/name: pg-inference-shadow
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: pg-inference-shadow
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+# Only the line integration may send (mirrored) requests to the shadow.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: inference-shadow-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pg-inference-shadow
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: azure-iot-operations
+      ports:
+        - protocol: TCP
+          port: 8000

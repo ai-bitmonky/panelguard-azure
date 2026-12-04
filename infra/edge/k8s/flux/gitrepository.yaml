@@ -1,0 +1,15 @@
+# Flux source for Azure Arc GitOps. On Arc-enabled Kubernetes you normally create this with
+#   az k8s-configuration flux create ... (see infra/edge/README.md); this file shows the equivalent objects.
+# Authentication: a GitHub App or deploy key stored as a Kubernetes secret by the platform team (never in git).
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: panelguard
+  namespace: flux-system
+spec:
+  interval: 2m
+  url: https://github.com/ORG/panelguard-azure
+  ref:
+    branch: main
+  secretRef:
+    name: panelguard-git-auth

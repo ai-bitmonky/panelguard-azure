@@ -1,0 +1,4 @@
+[
+{"station_id":"EL-01","site":"PUNE-01","line":"L1","camera":"EL-CAM-1024 (synthetic)","variants":"mono"},
+{"station_id":"EL-03","site":"PUNE-01","line":"L2","camera":"EL-CAM-1024 (synthetic)","variants":"mono,poly"}
+]

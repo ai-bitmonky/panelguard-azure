@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PanelGuard review console</title>
+<style>
+  :root { --bg:#f4f5f2; --ink:#1d2326; --muted:#5d6669; --card:#fff; --line:#d9ddd6;
+          --pass:#1f7a4d; --stop:#b3261e; --review:#a26a00; --nov:#5b3fa0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; background:var(--ink); color:#fff; }
+  header h1 { font-size:17px; margin:0; font-weight:600; letter-spacing:.2px; }
+  .badge { padding:3px 9px; border-radius:12px; background:#ffffff22; font-size:13px; }
+  header label { margin-left:auto; font-size:13px; }
+  header select { font:inherit; padding:2px 4px; }
+  main { display:grid; grid-template-columns: minmax(380px, 1fr) 360px; gap:16px; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  #photo { width:100%; max-width:560px; aspect-ratio:1; object-fit:contain; background:#111; border-radius:6px;
+           image-rendering: pixelated; display:block; margin:auto; }
+  .lane { display:inline-block; padding:2px 10px; border-radius:4px; color:#fff; font-weight:600; font-size:13px; }
+  .lane.review { background:var(--review); } .lane.no_verdict { background:var(--nov); }
+  .lane.pass { background:var(--pass); } .lane.stop { background:var(--stop); }
+  .facts { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:12px 0; font-size:14px; }
+  .facts dt { color:var(--muted); }
+  .facts dd { margin:0; font-variant-numeric: tabular-nums; }
+  .buttons { display:flex; gap:10px; margin-top:10px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:6px; padding:12px 18px; cursor:pointer; color:#fff; }
+  button.pass { background:var(--pass); flex:1; } button.stop { background:var(--stop); flex:1; }
+  button:disabled { opacity:.4; cursor:default; }
+  .types { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .types label { border:1px solid var(--line); border-radius:4px; padding:3px 8px; font-size:13px; cursor:pointer; }
+  .kbd { font-size:12px; color:var(--muted); margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align:right; padding:3px 4px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .counts { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
+  .counts div { border-radius:6px; padding:6px; color:#fff; text-align:center; }
+  .counts b { display:block; font-size:20px; }
+  #queue li { cursor:pointer; padding:3px 0; } #queue li.sel { font-weight:700; }
+  #msg { min-height:20px; color:var(--muted); font-size:13px; }
+  .empty { color:var(--muted); text-align:center; padding:60px 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>PanelGuard &middot; review console</h1>
+  <span class="badge" id="model">model: ?</span>
+  <span class="badge" id="open">open: ?</span>
+  <label>Reviewer (dev identity)
+    <select id="who"><option>op.asha</option><option>qe.rahul</option><option>aud.meera</option></select>
+  </label>
+</header>
+<main>
+  <section class="card" id="review">
+    <div id="empty" class="empty">No open review tasks.</div>
+    <div id="task" hidden>
+      <img id="photo" alt="EL photo of the cell under review">
+      <dl class="facts">
+        <dt>Lane</dt><dd><span id="lane" class="lane"></span></dd>
+        <dt>Part</dt><dd id="part"></dd>
+        <dt>Station</dt><dd id="station"></dd>
+        <dt>Variant</dt><dd id="variant"></dd>
+        <dt>Score</dt><dd id="score"></dd>
+        <dt>Why a person</dt><dd id="reason"></dd>
+      </dl>
+      <div class="types" id="types">
+        <label><input type="radio" name="dt" value="crack" checked> crack</label>
+        <label><input type="radio" name="dt" value="dark_area"> dark area</label>
+        <label><input type="radio" name="dt" value="finger_break"> finger break</label>
+        <label><input type="radio" name="dt" value="other"> other</label>
+      </div>
+      <div class="buttons">
+        <button class="pass" id="bpass">PASS (P)</button>
+        <button class="stop" id="bstop">STOP (S)</button>
+      </div>
+      <div class="kbd">Keyboard: P = pass, S = stop, 1-4 = defect type, J/K = next/previous task.</div>
+      <div id="msg"></div>
+    </div>
+  </section>
+  <aside>
+    <section class="card">
+      <h2>Lanes this shift</h2>
+      <div class="counts">
+        <div style="background:var(--pass)"><b id="c_pass">0</b>pass</div>
+        <div style="background:var(--review)"><b id="c_review">0</b>review</div>
+        <div style="background:var(--stop)"><b id="c_stop">0</b>stop</div>
+        <div style="background:var(--nov)"><b id="c_no_verdict">0</b>no verdict</div>
+      </div>
+      <table><thead><tr><th>block</th><th>pass</th><th>review</th><th>stop</th><th>no verdict</th></tr></thead>
+        <tbody id="blocks"></tbody></table>
+      <p id="reviews" style="font-size:13px;color:var(--muted)"></p>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h2>Queue</h2>
+      <ol id="queue" style="margin:0;padding-left:20px;font-size:13px"></ol>
+    </section>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [], idx = 0, shownAt = 0;
+const hdr = () => ({ "X-PG-Principal": $("who").value, "Content-Type": "application/json" });
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: hdr() });
+  if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r;
+}
+
+async function loadImage(taskId) {
+  const r = await fetch(`/v1/review/${taskId}/image`, { headers: hdr() });
+  $("photo").src = r.ok ? URL.createObjectURL(await r.blob()) : "";
+}
+
+function show() {
+  const has = items.length > 0;
+  $("empty").hidden = has; $("task").hidden = !has;
+  [...$("queue").children].forEach((li, i) => li.classList.toggle("sel", i === idx));
+  if (!has) return;
+  const it = items[idx], t = it.task;
+  $("lane").textContent = it.lane === "no_verdict" ? "NO VERDICT" : "REVIEW";
+  $("lane").className = "lane " + it.lane;
+  $("part").textContent = t.part_id; $("station").textContent = t.station_id;
+  $("variant").textContent = it.product_variant || "?";
+  $("score").textContent = t.score == null ? "none (no usable score)" : t.score.toFixed(3);
+  $("reason").textContent = t.lane_reason;
+  $("msg").textContent = "";
+  loadImage(t.task_id); shownAt = performance.now();
+}
+
+async function refresh() {
+  try {
+    const q = await api("/v1/review/queue?limit=50");
+    items = q.items; idx = Math.min(idx, Math.max(0, items.length - 1));
+    $("open").textContent = "open: " + q.open;
+    $("queue").innerHTML = items.map((it) => `<li>${it.task.part_id} &middot; ${it.lane} &middot; ${it.task.score == null ? "-" : it.task.score.toFixed(2)}</li>`).join("");
+    [...$("queue").children].forEach((li, i) => li.onclick = () => { idx = i; show(); });
+    show();
+    const s = await api("/v1/shift/summary");
+    for (const k of ["pass", "review", "stop", "no_verdict"]) $("c_" + k).textContent = s.lanes[k] ?? 0;
+    $("blocks").innerHTML = s.blocks.map((b) => `<tr><td>${b.block}</td><td>${b.pass}</td><td>${b.review}</td><td>${b.stop}</td><td>${b.no_verdict}</td></tr>`).join("");
+    $("reviews").textContent = `Reviews done ${s.reviews.done} (pass ${s.reviews.human_pass}, stop ${s.reviews.human_stop}); open ${s.reviews.open}; median ${s.reviews.median_seconds ?? "-"} s per review.`;
+    const versions = Object.keys(s.model_versions || {});
+    $("model").textContent = "model: " + (s.active_model_version || versions[versions.length - 1] || "?");
+  } catch (e) { $("msg").textContent = "Could not load: " + e.message; }
+}
+
+async function decide(decision) {
+  if (!items.length) return;
+  const t = items[idx].task;
+  const dt = document.querySelector("input[name=dt]:checked")?.value;
+  const body = { decision, seconds_spent: Math.round((performance.now() - shownAt) / 100) / 10 };
+  if (decision === "stop") body.defect_type = dt;
+  try {
+    await api(`/v1/review/${t.task_id}:decide`, { method: "POST", body: JSON.stringify(body) });
+    $("msg").textContent = `${t.part_id}: ${decision.toUpperCase()} saved as a label.`;
+    await refresh();
+  } catch (e) { $("msg").textContent = "Not saved: " + e.message; }
+}
+
+$("bpass").onclick = () => decide("pass");
+$("bstop").onclick = () => decide("stop");
+$("who").onchange = refresh;
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  const k = e.key.toLowerCase();
+  if (k === "p") decide("pass");
+  else if (k === "s") decide("stop");
+  else if (k === "j") { idx = Math.min(items.length - 1, idx + 1); show(); }
+  else if (k === "k") { idx = Math.max(0, idx - 1); show(); }
+  else if ("1234".includes(k) && k) { document.querySelectorAll("input[name=dt]")[+k - 1].checked = true; }
+});
+refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>
