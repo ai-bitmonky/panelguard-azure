@@ -43,7 +43,7 @@ jobs:
       matrix:
         service: [inference, console, rag, agents, mcp]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v3
         with:
@@ -100,7 +100,7 @@ jobs:
       PG_APIM_PUBLISHER_EMAIL: ${{ vars.PG_APIM_PUBLISHER_EMAIL }}
       PG_MONITORING_PNA: ${{ vars.PG_MONITORING_PNA }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v3
         with:
@@ -147,7 +147,7 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v3
         with:
