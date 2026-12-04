@@ -6,7 +6,7 @@ attrs==26.1.0
 azure-core==1.41.0
 azure-identity==1.27.1
 azure-search-documents==12.1.0
-cachetools==7.3.6
+cachetools==8.0.4
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
