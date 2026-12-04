@@ -45,7 +45,7 @@ jobs:
       AZURE_ENV_NAME: dev
       PG_DEPLOY_PRINCIPAL_ID: ${{ vars.PG_DEPLOY_PRINCIPAL_ID }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v3
         with:
@@ -120,7 +120,7 @@ jobs:
       PG_MONITORING_PNA: ${{ vars.PG_MONITORING_PNA }}
       PG_ML_VM_SIZE: ${{ vars.PG_ML_VM_SIZE }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v3
         with:
