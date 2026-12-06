@@ -1,0 +1,147 @@
+{
+  "id": "46_rescore_saved_checkpoints",
+  "title": "Re-score the saved checkpoints on the revised validation set",
+  "short": "Re-score the saved checkpoints",
+  "minutes": "7 to 9",
+  "part": "Validation fails",
+  "order": 46,
+  "summary": "Training saved 20 checkpoints: 4 learning rates x 5 update counts. You score the six revised validation panels with one saved checkpoint (w = 1.98, b = -6.79), add up their losses, and choose the checkpoint with the lowest validation loss sum from the table of all 20. Validation only scores: it never changes w and b.",
+  "terms": [
+    "Checkpoint: a saved state of the model, here the values of w and b after a number of updates.",
+    "Validation loss sum S: the losses of all validation panels added up. Lower is better.",
+    "Loss of one panel: -ln(1 - p) for label 0, and -ln(p) for label 1.",
+    "Frozen: the values of w and b do not change while the panels are scored."
+  ],
+  "predict": {
+    "question": "P201 and P202 (accepted) and P204 and P205 (damaged) all have f = 3. The saved checkpoint has w = 1.98 and b = -6.79. Which probabilities does it give these four panels?",
+    "options": [
+      {
+        "id": "different",
+        "text": "Four different values, because the readings are different."
+      },
+      {
+        "id": "same",
+        "text": "One value for all four."
+      },
+      {
+        "id": "by_label",
+        "text": "A low value for the accepted panels and a high value for the damaged ones."
+      }
+    ],
+    "answer": "same",
+    "result": "All four panels get p = 0.2994. The model receives only f = 3, so z = 1.98 x 3 - 6.79 = -0.85 for each of them. The checkpoint does not see the labels when it scores."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "rescore",
+      "title": "Step 1. Score the validation panels with a frozen checkpoint",
+      "spec": "Write `rescore(w, b, panels)`.\n- Inputs: the saved weight `w`, the saved bias `b`, and the list of panel dicts.\n- Return the list of probabilities, one per panel, in order. For each panel: f = `feature(readings)`, z = w * f + b, p = `probability(z)`. Do not round.\n- Do not change w or b. Use the parameters, not SAVED_W and SAVED_B.\n- Expected with w = 1.98, b = -6.79: P203 (f = 2) about `0.0557`, the four panels with f = 3 about `0.2994`, P206 (f = 4) about `0.7558`.",
+      "hints": [
+        "One line is enough: a list comprehension over the panels.",
+        "The label is not used to score. It is used only in the loss of Step 2."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Re-score the saved checkpoints\"). Write only Step 1.\n\nContext: A one-feature model scores panels: f = mean of the readings, z = w * f + b, p = 1 / (1 + exp(-z)). Training saved 20 checkpoints. Each one is now scored on six validation panels P201 to P206 (label 0 = accepted, 1 = damaged). Scoring never changes w and b. The given functions are feature(readings) and probability(z). Step 1 scores the six validation panels with one saved checkpoint.\n\nThe file already has these lines (outside Step 1):\n```python\nimport math\n\ndef feature(readings):\n    \"\"\"Return the mean of the readings, as a float.\"\"\"\n\ndef probability(z):\n    \"\"\"Return the probability p = 1 / (1 + exp(-z)), not rounded.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef rescore(w, b, panels):\n    \"\"\"Return the list of probabilities p of the panels, in order, for the frozen model (w, b).\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `rescore(w, b, panels)`.\n- Inputs: the saved weight `w`, the saved bias `b`, and the list of panel dicts.\n- Return the list of probabilities, one per panel, in order. For each panel: f = `feature(readings)`, z = w * f + b, p = `probability(z)`. Do not round.\n- Do not change w or b. Use the parameters, not SAVED_W and SAVED_B.\n- Expected with w = 1.98, b = -6.79: P203 (f = 2) about `0.0557`, the four panels with f = 3 about `0.2994`, P206 (f = 4) about `0.7558`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "validation_loss_sum",
+      "title": "Step 2. The validation loss sum S",
+      "spec": "Write `validation_loss_sum(probs, labels)`.\n- Inputs: the list of probabilities from Step 1 and the list of labels, in the same order.\n- The loss of one panel is `-ln(1 - p)` for label 0 and `-ln(p)` for label 1. Use `math.log`.\n- Return the SUM S of all losses, not the mean. The table of the 20 checkpoints compares sums.\n- Expected for the six panels with w = 1.98, b = -6.79: S = `3.460724` (rounded to 6 decimals).",
+      "hints": [
+        "`math.log` is the natural logarithm ln.",
+        "zip(probs, labels) gives the pairs (p, y). Add the loss of each pair to a total."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Re-score the saved checkpoints\"). Write only Step 2.\n\nContext: A one-feature model scores panels: f = mean of the readings, z = w * f + b, p = 1 / (1 + exp(-z)). Training saved 20 checkpoints. Each one is now scored on six validation panels P201 to P206 (label 0 = accepted, 1 = damaged). Scoring never changes w and b. The given functions are feature(readings) and probability(z). Step 2 adds up the losses of the validation panels.\n\nThe file already has these lines (outside Step 2):\n```python\nimport math\n\ndef feature(readings):\n    \"\"\"Return the mean of the readings, as a float.\"\"\"\n\ndef probability(z):\n    \"\"\"Return the probability p = 1 / (1 + exp(-z)), not rounded.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef validation_loss_sum(probs, labels):\n    \"\"\"Return S, the SUM of the panel losses: -ln(1 - p) for label 0, -ln(p) for label 1.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `validation_loss_sum(probs, labels)`.\n- Inputs: the list of probabilities from Step 1 and the list of labels, in the same order.\n- The loss of one panel is `-ln(1 - p)` for label 0 and `-ln(p)` for label 1. Use `math.log`.\n- Return the SUM S of all losses, not the mean. The table of the 20 checkpoints compares sums.\n- Expected for the six panels with w = 1.98, b = -6.79: S = `3.460724` (rounded to 6 decimals).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "best_checkpoint",
+      "title": "Step 3. Choose the checkpoint with the lowest S",
+      "spec": "Write `best_checkpoint(table)`.\n- Input: a dict (learning rate, updates) -> S, like LOSS_TABLE.\n- Return the key with the lowest S. Lower is better.\n- Declared tie rule: when two keys have the same S, return the one with fewer updates (the second number of the key).\n- Expected for LOSS_TABLE: `(1.0, 100)`.",
+      "hints": [
+        "`min(table, key=...)` returns the key with the smallest value of the key function.",
+        "Use a key function that returns the pair (S, updates): Python compares S first, then updates."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Re-score the saved checkpoints\"). Write only Step 3.\n\nContext: A one-feature model scores panels: f = mean of the readings, z = w * f + b, p = 1 / (1 + exp(-z)). Training saved 20 checkpoints. Each one is now scored on six validation panels P201 to P206 (label 0 = accepted, 1 = damaged). Scoring never changes w and b. The given functions are feature(readings) and probability(z). Step 3 chooses one checkpoint from the table of validation loss sums.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef best_checkpoint(table):\n    \"\"\"Return the key (rate, updates) with the lowest S. On a tie, the key with fewer updates.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `best_checkpoint(table)`.\n- Input: a dict (learning rate, updates) -> S, like LOSS_TABLE.\n- Return the key with the lowest S. Lower is better.\n- Declared tie rule: when two keys have the same S, return the one with fewer updates (the second number of the key).\n- Expected for LOSS_TABLE: `(1.0, 100)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: P203 has p = 0.0557, the four f = 3 panels have p = 0.2994, P206 has p = 0.7558, and S = 3.460724. Part 2 marks the lowest sum: learning rate 1.00, update 100, S = 3.461. This is the same checkpoint that you scored.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "log",
+      "question": "Click the line in your code that computes the loss of one panel.",
+      "wrong": "Not this line. Look in Step 2 for the line that uses math.log.",
+      "explain": "The loss uses the label: -ln(p) for a damaged panel and -ln(1 - p) for an accepted panel. This is the only place in the card where the label is used."
+    },
+    {
+      "type": "choice",
+      "question": "Does scoring the validation panels change w and b?",
+      "options": [
+        "Yes. Each validation panel gives one gradient update.",
+        "No. Validation only scores the frozen checkpoint. Training changed w and b before.",
+        "Yes, but only for the best checkpoint.",
+        "No, because the learning rate is 0 on validation panels."
+      ],
+      "answer": 1,
+      "explain": "Your functions read w and b and never assign new values to them. A validation set that changes the model would become a second training set."
+    },
+    {
+      "type": "choice",
+      "question": "Checkpoint (1.00, 100) has the lowest S. Does this show that a cutoff exists that gives recall 100% and FP <= 1?",
+      "options": [
+        "Yes. The lowest loss is always good enough.",
+        "No. The lowest S chooses a candidate. The release gate is a separate check.",
+        "Yes, when S is below 4.",
+        "No, because S must be 0."
+      ],
+      "answer": 1,
+      "explain": "S ranks the checkpoints against each other. The gate asks a different question: do the actions at one cutoff meet the targets? The next card checks it."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Compare its S with the table entry of the same checkpoint.",
+    "line_text": "return total / len(probs)",
+    "wrong_line": "Not this line. Compare each function with its docstring. Look at the word SUM.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The probabilities of the panels.",
+      "It returns the mean loss 0.577, but the table of the 20 checkpoints holds sums. Mean and sum cannot be compared.",
+      "The best checkpoint is chosen with the highest loss.",
+      "The labels are swapped."
+    ],
+    "answer": 1,
+    "explain": "The docstring and the table use the SUM S = 3.461. The code divides by the number of panels and prints 0.577. Compared with the sums in the table, this checkpoint would look far better than it is. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Score a different pair (w, b) by hand: in the given numbers, set `SAVED_B = -7.50`. Then run the program again.",
+    "find": "^SAVED_B = -6\\.79",
+    "replace": "SAVED_B = -7.50",
+    "restore_find": "^SAVED_B = -7\\.50",
+    "restore_replace": "SAVED_B = -6.79",
+    "question": "Compare the two outputs. What changed in Part 1?",
+    "options": [
+      "Only the p of the damaged panels.",
+      "All p are lower. The four f = 3 panels still share one p (0.1736), and S rises to about 4.42.",
+      "The four f = 3 panels now get different p values.",
+      "Nothing, because b is not used in the score."
+    ],
+    "answer": 1,
+    "explain": "A lower bias lowers every score by the same amount. The four panels with f = 3 still get one shared p, because no choice of w and b can separate equal inputs. The table in Part 2 does not change: it holds the 20 saved checkpoints, and this pair is not one of them."
+  },
+  "explain": {
+    "prompt": "What does the validation loss sum S decide, and what does it not decide? Answer in one sentence.",
+    "model_answer": "S ranks the saved checkpoints on the validation panels and chooses the one with the lowest loss, but it does not change w and b and it does not show that any cutoff meets the release targets.",
+    "self_check": [
+      "I said that S compares the saved checkpoints and the lowest S is chosen.",
+      "I said that validation does not change w and b.",
+      "I said that the gate (recall and FP at a cutoff) is a separate check."
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "id": "45_same_mean_collision",
+  "title": "Different averages can still hide the difference: the collision at f = 3",
+  "short": "Same mean, different labels",
+  "minutes": "6 to 8",
+  "part": "Validation fails",
+  "order": 45,
+  "summary": "The revised validation set has six panels P201 to P206 with the means 2, 3 and 4. You group the panels by their feature f, count the labels in each group, and find the f values that hold both labels. Four panels share f = 3: two accepted and two damaged. A model that sees only f must treat them alike.",
+  "terms": [
+    "Feature f: the mean of the two readings, f = (s1 + s2) / 2.",
+    "Label y: the inspector's answer. 0 = accepted, 1 = damaged.",
+    "Collision: panels with the same input value but different labels.",
+    "Gate: the release targets. Here recall = 100% and false positives FP <= 1, both together."
+  ],
+  "predict": {
+    "question": "In the revised validation set, the means are 2, 3 and 4. P201 (2, 4) is accepted and P204 (1, 5) is damaged. Can a model that sees only f give P201 and P204 different decisions?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes, because the means are not all the same now."
+      },
+      {
+        "id": "no",
+        "text": "No."
+      }
+    ],
+    "answer": "no",
+    "result": "No. P201 and P204 both have f = 3.0. The model sees f, not the panel id, so the same f gives the same score and the same decision. Four panels share f = 3: two accepted and two damaged."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "group_by_feature",
+      "title": "Step 1. Group the panels by f",
+      "spec": "Write `group_by_feature(panels)`.\n- Input: a list of panel dicts with the keys `\"id\"`, `\"readings\"` and `\"label\"`.\n- Return a dict. Key: the feature f of a panel, from the given function `feature(readings)`. Value: the list of the ids of all panels with this f, in the order of the input list.\n- Expected for PANELS: `{3.0: ['P201', 'P202', 'P204', 'P205'], 2.0: ['P203'], 4.0: ['P206']}`.",
+      "hints": [
+        "Start with an empty dict. For each panel, compute f, then append the id to the list for f.",
+        "`groups.setdefault(f, [])` returns the list for f and creates an empty one when f is new."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same mean, different labels\"). Write only Step 1.\n\nContext: Six validation panels P201 to P206. Each panel has two readings (s1, s2) and an inspector label y (0 = accepted, 1 = damaged). The model sees only the feature f = (s1 + s2) / 2, not the panel id. The given function feature(readings) returns f as a float. Step 1 groups the panels by the only value that the model sees: f.\n\nThe file already has these lines (outside Step 1):\n```python\nPANELS = [{\"id\": \"P201\", \"readings\": (2, 4), \"label\": 0}, ...]  # six panels\n\ndef feature(readings):\n    \"\"\"Return the mean of the readings, as a float.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef group_by_feature(panels):\n    \"\"\"Return a dict: feature value f -> list of the panel ids with this f, in the order of the panels.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `group_by_feature(panels)`.\n- Input: a list of panel dicts with the keys `\"id\"`, `\"readings\"` and `\"label\"`.\n- Return a dict. Key: the feature f of a panel, from the given function `feature(readings)`. Value: the list of the ids of all panels with this f, in the order of the input list.\n- Expected for PANELS: `{3.0: ['P201', 'P202', 'P204', 'P205'], 2.0: ['P203'], 4.0: ['P206']}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "label_counts",
+      "title": "Step 2. Count the labels in each f group",
+      "spec": "Write `label_counts(panels)`.\n- Return a dict. Key: the feature f. Value: a tuple `(accepted, damaged)`: the number of panels with this f and label 0, and the number with this f and label 1.\n- Expected for PANELS: `{3.0: (2, 2), 2.0: (1, 0), 4.0: (0, 1)}`.",
+      "hints": [
+        "Get the counts so far for f with `counts.get(f, (0, 0))`, add 1 to one of them, store the pair.",
+        "Label 0 = accepted, label 1 = damaged. The first number of the pair is the accepted count."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same mean, different labels\"). Write only Step 2.\n\nContext: Six validation panels P201 to P206. Each panel has two readings (s1, s2) and an inspector label y (0 = accepted, 1 = damaged). The model sees only the feature f = (s1 + s2) / 2, not the panel id. The given function feature(readings) returns f as a float. Step 2 counts the inspector labels inside each f group.\n\nThe file already has these lines (outside Step 2):\n```python\nPANELS = [{\"id\": \"P201\", \"readings\": (2, 4), \"label\": 0}, ...]  # six panels\n\ndef feature(readings):\n    \"\"\"Return the mean of the readings, as a float.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef label_counts(panels):\n    \"\"\"Return a dict: feature value f -> (number of accepted panels, number of damaged panels).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `label_counts(panels)`.\n- Return a dict. Key: the feature f. Value: a tuple `(accepted, damaged)`: the number of panels with this f and label 0, and the number with this f and label 1.\n- Expected for PANELS: `{3.0: (2, 2), 2.0: (1, 0), 4.0: (0, 1)}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "colliding_features",
+      "title": "Step 3. Find the f values with both labels",
+      "spec": "Write `colliding_features(counts)`.\n- Input: a dict like the one from Step 2: f -> (accepted, damaged).\n- Return the sorted list of the f values that have at least one accepted panel AND at least one damaged panel.\n- Expected for the counts of PANELS: `[3.0]`. For `{5.0: (1, 1), 1.0: (3, 0)}`: `[5.0]`.",
+      "hints": [
+        "\"At least one\" means the count is greater than 0.",
+        "Loop over `counts.items()`. Each item is `(f, (accepted, damaged))`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same mean, different labels\"). Write only Step 3.\n\nContext: Six validation panels P201 to P206. Each panel has two readings (s1, s2) and an inspector label y (0 = accepted, 1 = damaged). The model sees only the feature f = (s1 + s2) / 2, not the panel id. The given function feature(readings) returns f as a float. Step 3 finds the collisions: f values that hold both labels.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef colliding_features(counts):\n    \"\"\"Return the sorted list of the f values that have at least one accepted AND at least one damaged panel.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `colliding_features(counts)`.\n- Input: a dict like the one from Step 2: f -> (accepted, damaged).\n- Return the sorted list of the f values that have at least one accepted panel AND at least one damaged panel.\n- Expected for the counts of PANELS: `[3.0]`. For `{5.0: (1, 1), 1.0: (3, 0)}`: `[5.0]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: the group f = 3.0 has four panels, 2 accepted and 2 damaged. Part 2 shows that this is the only collision. The groups f = 2.0 and f = 4.0 have one label each, but one collision is enough to block the gate: recall 100% AND FP <= 1.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": ">\\s*0|>=\\s*1|and",
+      "question": "Click the line in your code that decides if an f value is a collision.",
+      "wrong": "Not this line. Look in Step 3 for the condition on the two counts.",
+      "explain": "An f value is a collision when its group has at least one accepted and at least one damaged panel. Any rule that uses only f must give both panels the same decision, so one of them is wrong."
+    },
+    {
+      "type": "choice",
+      "question": "P201 and P204 have different readings: (2, 4) and (1, 5). Why does the model still give them the same score?",
+      "options": [
+        "Because their labels are different.",
+        "Because the model receives only f = 3.0 for both. It does not see the readings or the panel id.",
+        "Because the weight w is too small.",
+        "Because the cutoff is 0.50."
+      ],
+      "answer": 1,
+      "explain": "The feature f is the only input of the model. Different readings with the same mean become the same input. No weight, bias or cutoff can separate two equal inputs."
+    },
+    {
+      "type": "choice",
+      "question": "Must all six means be equal to block the gate (recall 100% AND FP <= 1)?",
+      "options": [
+        "Yes. Otherwise a cutoff can separate the panels.",
+        "No. The four tied panels at f = 3 are enough: 2 damaged and 2 accepted get the same decision.",
+        "Yes, because P203 and P206 also need the same mean.",
+        "No, because the gate does not use the labels."
+      ],
+      "answer": 1,
+      "explain": "If the four panels at f = 3 are reviewed, FP >= 2. If they are not reviewed, P204 and P205 are missed, so recall is at most 1/3. One collision blocks the gate."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and prints the same output as your program for these six panels. It has one mistake.",
+    "line_text": "if accepted > 1 and damaged > 1",
+    "wrong_line": "Not this line. Compare each function with its docstring. Read the words \"at least one\".",
+    "question": "What does this mistake break?",
+    "options": [
+      "Nothing. The output is the same, so the code is right.",
+      "A group with exactly 1 accepted and 1 damaged panel is not reported, although it is a collision.",
+      "The group f = 3.0 is not reported.",
+      "Panels without a collision are reported."
+    ],
+    "answer": 1,
+    "explain": "The docstring says \"at least one\" of each label, which is > 0. The code asks for at least two. For these six panels the f = 3 group has 2 and 2, so the output is the same. Two panels with the same f and different labels would be missed. The check of Step 3 tests such a group and finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Move one damaged panel away from f = 3: change the readings of P204 from (1, 5) to (2, 5). Then run the program again.",
+    "find": "\"P204\", \"readings\": \\(1, 5\\)",
+    "replace": "\"P204\", \"readings\": (2, 5)",
+    "restore_find": "\"P204\", \"readings\": \\(2, 5\\)",
+    "restore_replace": "\"P204\", \"readings\": (1, 5)",
+    "question": "Compare the two outputs. Is the collision gone?",
+    "options": [
+      "Yes. No f value has both labels now.",
+      "No. f = 3.0 still has P201, P202 (accepted) and P205 (damaged). P204 is alone at f = 3.5.",
+      "No. Now f = 3.5 is a collision too.",
+      "Yes, because P204 is the only damaged panel at f = 3."
+    ],
+    "answer": 1,
+    "explain": "P204 now has f = 3.5, a group with one label. But P205 still shares f = 3.0 with two accepted panels, so the collision stays. As long as one damaged and one accepted panel share an f value, a model that sees only f gets one of them wrong."
+  },
+  "explain": {
+    "prompt": "Why can a model that sees only the mean f not separate P201 from P204? Answer in one sentence.",
+    "model_answer": "Both panels have f = 3.0, and the model receives only f, so they get the same score and the same decision, although P201 is accepted and P204 is damaged.",
+    "self_check": [
+      "I said that both panels have the same f = 3.0.",
+      "I said that the model receives only f, not the readings or the panel id.",
+      "I said that the same input gives the same score and the same decision."
+    ]
+  }
+}

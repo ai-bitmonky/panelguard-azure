@@ -1,0 +1,147 @@
+{
+  "id": "25_local_slopes_loss_sigmoid",
+  "title": "Two local slopes: how p changes the loss, and how the score changes p",
+  "short": "Two local slopes: dL/dp and dp/dz",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 25,
+  "summary": "A damaged panel (y = 1) has the damage probability p = 0.68 and the loss L = -ln(p). You write the two local slopes of the backward pass: dL/dp = -1/p and dp/dz = p(1 - p). Then you use a slope to predict a small change, and the program compares the prediction with the exact change.",
+  "terms": [
+    "Local slope (derivative): how much one value changes for a very small change of another value, at the current point.",
+    "dL/dp: the local slope of the loss L = -ln(p) with respect to p. It is -1/p.",
+    "dp/dz: the local slope of the sigmoid p = 1 / (1 + exp(-z)) with respect to the score z. It is p(1 - p).",
+    "Linear prediction: for a small change dx, the change of the result is about slope * dx."
+  ],
+  "predict": {
+    "question": "A damaged panel (y = 1) has p = 0.68 and the loss L = -ln(0.68) = 0.386. If p is increased slightly from 0.68, does the loss increase or decrease?",
+    "options": [
+      {
+        "id": "increases",
+        "text": "The loss increases."
+      },
+      {
+        "id": "decreases",
+        "text": "The loss decreases."
+      },
+      {
+        "id": "stays",
+        "text": "The loss stays the same."
+      }
+    ],
+    "answer": "decreases",
+    "result": "The loss decreases, because dL/dp = -1/0.68 = -1.4706 is negative. A larger probability for the true label (damaged) gives a smaller loss. An increase of p by 0.001 lowers the loss by about 0.0015."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "loss_slope",
+      "title": "Step 1. dL/dp: the slope of the loss -ln(p)",
+      "spec": "Write `loss_slope(p)`.\n- Input: the damage probability `p` of a damaged panel (label 1). Its loss is `L = -ln(p)`.\n- Return the derivative `dL/dp = -1 / p`, as a float. Do not round.\n- Expected: p = 0.68 gives `-1.4706` (rounded here to 4 decimals). p = 0.5 gives `-2.0`.",
+      "hints": [
+        "The derivative of ln(p) is 1/p. The loss has a minus sign in front of ln.",
+        "The result must be negative: a larger probability for the true label gives a smaller loss."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Two local slopes: dL/dp and dp/dz\"). Write only Step 1.\n\nContext: One damaged panel: the inspector label is y = 1, the model's damage probability is p = 0.68, and its loss is L = -ln(p). The probability comes from the score z with the sigmoid p = 1 / (1 + exp(-z)). We compute the local slopes dL/dp and dp/dz at this panel, as numbers. Step 1 computes how fast the loss changes when p changes.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef loss_slope(p):\n    \"\"\"Return dL/dp for the loss L = -ln(p) of a damaged panel: -1 / p.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `loss_slope(p)`.\n- Input: the damage probability `p` of a damaged panel (label 1). Its loss is `L = -ln(p)`.\n- Return the derivative `dL/dp = -1 / p`, as a float. Do not round.\n- Expected: p = 0.68 gives `-1.4706` (rounded here to 4 decimals). p = 0.5 gives `-2.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "sigmoid_slope",
+      "title": "Step 2. dp/dz: the slope of the sigmoid",
+      "spec": "Write `sigmoid_slope(p)`.\n- Input: the probability `p` (already computed by the sigmoid). It is not the score z.\n- Return the derivative of the sigmoid `dp/dz = p * (1 - p)`, as a float. Do not round.\n- Expected: p = 0.68 gives `0.2176`. p = 0.5 gives `0.25`, the largest value.",
+      "hints": [
+        "Do not apply the sigmoid again: the input is already the probability.",
+        "0.68 * 0.32 = 0.2176."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Two local slopes: dL/dp and dp/dz\"). Write only Step 2.\n\nContext: One damaged panel: the inspector label is y = 1, the model's damage probability is p = 0.68, and its loss is L = -ln(p). The probability comes from the score z with the sigmoid p = 1 / (1 + exp(-z)). We compute the local slopes dL/dp and dp/dz at this panel, as numbers. Step 2 computes how fast p changes when the score z changes. The sigmoid has a short formula for this slope that uses p itself.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef sigmoid_slope(p):\n    \"\"\"Return dp/dz of the sigmoid, computed from the probability p: p * (1 - p).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `sigmoid_slope(p)`.\n- Input: the probability `p` (already computed by the sigmoid). It is not the score z.\n- Return the derivative of the sigmoid `dp/dz = p * (1 - p)`, as a float. Do not round.\n- Expected: p = 0.68 gives `0.2176`. p = 0.5 gives `0.25`, the largest value.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "approx_change",
+      "title": "Step 3. Predict a small change with a slope",
+      "spec": "Write `approx_change(slope, dx)`.\n- Inputs: a local `slope` and a small change `dx` of the input.\n- Return the predicted change of the result: `slope * dx`.\n- Expected: slope 0.2176 and dx 0.001 give `0.0002176`. slope -1.4706 and dx 0.001 give `-0.0014706`.",
+      "hints": [
+        "Near the current point, the curve is almost a straight line with this slope.",
+        "One multiplication. Keep the sign of the slope."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Two local slopes: dL/dp and dp/dz\"). Write only Step 3.\n\nContext: One damaged panel: the inspector label is y = 1, the model's damage probability is p = 0.68, and its loss is L = -ln(p). The probability comes from the score z with the sigmoid p = 1 / (1 + exp(-z)). We compute the local slopes dL/dp and dp/dz at this panel, as numbers. Step 3 uses a local slope to predict the change of a result for a small change of its input.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef approx_change(slope, dx):\n    \"\"\"Return the predicted change of a result for a small change dx of its input: slope * dx.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `approx_change(slope, dx)`.\n- Inputs: a local `slope` and a small change `dx` of the input.\n- Return the predicted change of the result: `slope * dx`.\n- Expected: slope 0.2176 and dx 0.001 give `0.0002176`. slope -1.4706 and dx 0.001 give `-0.0014706`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Step 3. For each small change, the prediction with the slope and the exact change agree in the first three significant digits. This is what a local slope means: near the current point, the curve is almost a straight line.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "1\\s*-\\s*p",
+      "question": "Click the line in your code that computes how the score changes the probability.",
+      "wrong": "Not this line. Look in Step 2 for the line that uses p and 1 - p.",
+      "explain": "dp/dz = p(1 - p) = 0.68 x 0.32 = 0.2176. It is positive for every p: raising the score always raises the damage probability."
+    },
+    {
+      "type": "choice",
+      "question": "The score increases by a small amount dz. What is the approximate change of the probability?",
+      "options": [
+        "dp is about 0.2176 + dz",
+        "dp is about 0.2176 x dz",
+        "dp is about dz / 0.2176",
+        "dp = dz"
+      ],
+      "answer": 1,
+      "explain": "A local slope times a small change gives the change: dp is about (dp/dz) x dz = 0.2176 x dz. For dz = 0.001 this is 0.0002176. The exact change is 0.00021756."
+    },
+    {
+      "type": "choice",
+      "question": "Why does sigmoid_slope take p as its input and not z?",
+      "options": [
+        "Because z is not known.",
+        "Because the slope of the sigmoid can be written with p alone: p(1 - p). p is already computed in the forward pass, so no new exp is needed.",
+        "Because p and z are the same number.",
+        "Because the label decides it."
+      ],
+      "answer": 1,
+      "explain": "The forward pass already computed p. The sigmoid has the special property dp/dz = p(1 - p), so the backward pass reuses p. Applying the sigmoid to p again would be wrong."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare the line of Step 2 with your output.",
+    "line_text": "s = 1 / (1 + math.exp(-p))  # sigmoid",
+    "wrong_line": "Not this line. Compare each function with its docstring. Look at what each function does with its input.",
+    "question": "What does this mistake break?",
+    "options": [
+      "dL/dp gets the wrong sign.",
+      "dp/dz is computed at the wrong point: the sigmoid is applied to p, which is already a probability. It gives 0.2232 instead of 0.2176.",
+      "The small change dz is too large.",
+      "Nothing: s(1 - s) is the correct formula."
+    ],
+    "answer": 1,
+    "explain": "s(1 - s) is the right formula when s is the sigmoid of the score. Here the input is the probability 0.68, so s = sigmoid(0.68) = 0.66 is a probability of a probability. The function must use p itself: 0.68 x 0.32 = 0.2176. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Make the model much less sure that the damaged panel is damaged: set `P = 0.10`. Then run the program again.",
+    "find": "^P = 0\\.68",
+    "replace": "P = 0.10",
+    "restore_find": "^P = 0\\.10",
+    "restore_replace": "P = 0.68",
+    "question": "Compare the two outputs. What happened to dL/dp?",
+    "options": [
+      "It stayed -1.4706.",
+      "It became -10.0: when the model gives the true label a small probability, the loss changes much faster.",
+      "It became positive.",
+      "It became 0."
+    ],
+    "answer": 1,
+    "explain": "dL/dp = -1/0.10 = -10. A confident wrong prediction sits on the steep part of the loss curve, so a small increase of p lowers the loss a lot. dp/dz = 0.10 x 0.90 = 0.09 is smaller than 0.2176."
+  },
+  "explain": {
+    "prompt": "What do the two local slopes dL/dp and dp/dz tell you for this panel? Answer in one sentence.",
+    "model_answer": "dL/dp = -1.4706 says that a small rise of p lowers the loss, and dp/dz = 0.2176 says that a small rise of the score raises p; each one is the change of one value per small change of the value before it.",
+    "self_check": [
+      "I gave the sign of each slope and what it means.",
+      "I said that a slope is a change per small change of the input.",
+      "I named which value changes which: z changes p, p changes the loss."
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "id": "64_six_input_slots",
+  "title": "Six input slots: each feature, divisor and weight in the same position",
+  "short": "Six input slots",
+  "minutes": "7 to 9",
+  "part": "Whole surface",
+  "order": 64,
+  "summary": "The saved whole-surface model has six input slots: f, h, d, L, A, T. Each slot has a fixed divisor (the scaling recipe) and a saved weight. You build the raw features of record R606, scale them, and compute the score z = 4.3764684 and p = 0.9876. The order of the slots must be the same in all three lists.",
+  "terms": [
+    "Input slot: one fixed position in the input list. Slot 4 is always the line length L.",
+    "Raw feature: the measured or derived number before scaling, for example L = 8 mm.",
+    "Divisor: the fixed number that the recipe divides a raw feature by. For L it is 10 mm.",
+    "Input x: raw feature / divisor. For L = 8 mm, x4 = 0.80. This is a normalized length, not a probability.",
+    "Contribution: weight * input for one slot. The score z is the sum of the six contributions plus the bias."
+  ],
+  "predict": {
+    "question": "Record R606 has a crack line of L = 8 mm. The recipe divides L by 10 mm. The saved weight of the length slot is w4 = 7.9456. What is the length contribution w4 * x4 to the score?",
+    "options": [
+      {
+        "id": "0.80",
+        "text": "0.80"
+      },
+      {
+        "id": "6.36",
+        "text": "6.36"
+      },
+      {
+        "id": "7.95",
+        "text": "7.95"
+      },
+      {
+        "id": "63.56",
+        "text": "63.56"
+      }
+    ],
+    "answer": "6.36",
+    "result": "x4 = 8 / 10 = 0.80, and 0.80 x 7.9456 = 6.35648, about 6.36. 63.56 is the mistake of the pitfall: raw L = 8 given to a weight that was fitted for L / 10. 0.80 is the input, not the contribution."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "raw_features",
+      "title": "Step 1. Put the six raw features in the slot order",
+      "spec": "Write `raw_features(record)`.\n- `record` is a dict with the keys `s1`, `s2`, `length_mm`, `area_mm2` and `texture`.\n- Get f, h and d with the given function `three_features(record[\"s1\"], record[\"s2\"])`.\n- Return a list of six numbers in this fixed order: `[f, h, d, L, A, T]`. L is `length_mm`, A is `area_mm2`, T is `texture`.\n- Do not divide anything here. Step 2 scales.\n- Expected for R606: `[2.8, 1.0, -1.0, 8.0, 0.08, 0.14]` (f, h and d may show tiny float digits).",
+      "hints": [
+        "Unpack the three values: `f, h, d = three_features(...)`.",
+        "The order of the list is the order of SLOTS at the top of the file."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Six input slots\"). Write only Step 1.\n\nContext: A saved logistic-regression model for metal panel inspection has six input slots in a fixed order: f (mean brightness), h (contrast), d (direction), L (crack line length), A (missing area), T (texture). Each raw feature is divided by its own fixed divisor, then multiplied by its own saved weight. The bias is added once. Step 1 builds the list of six raw features of one record, in the fixed slot order.\n\nThe file already has these lines (outside Step 1):\n```python\ndef three_features(s1, s2): ...  # given: returns (f, h, d) = ((s1 + s2) / 2, abs(s1 - s2), s1 - s2)\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef raw_features(record):\n    \"\"\"Return the six raw features as a list in the slot order f, h, d, L, A, T.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `raw_features(record)`.\n- `record` is a dict with the keys `s1`, `s2`, `length_mm`, `area_mm2` and `texture`.\n- Get f, h and d with the given function `three_features(record[\"s1\"], record[\"s2\"])`.\n- Return a list of six numbers in this fixed order: `[f, h, d, L, A, T]`. L is `length_mm`, A is `area_mm2`, T is `texture`.\n- Do not divide anything here. Step 2 scales.\n- Expected for R606: `[2.8, 1.0, -1.0, 8.0, 0.08, 0.14]` (f, h and d may show tiny float digits).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "scale_inputs",
+      "title": "Step 2. Divide each raw feature by its own divisor",
+      "spec": "Write `scale_inputs(raw, divisors)`.\n- Inputs: the list of six raw features and the list of six divisors, in the same slot order.\n- Return a new list: position by position, raw feature divided by divisor.\n- When the two lists have different lengths, raise `ValueError`. (`zip()` alone would drop the extra slot without a word.)\n- Do not change the input lists.\n- Expected for R606 with DIVISORS `[5, 5, 5, 10, 5, 1]`: `[0.56, 0.2, -0.2, 0.8, 0.016, 0.14]`.",
+      "hints": [
+        "Compare `len(raw)` and `len(divisors)` first.",
+        "Then one list comprehension with `zip(raw, divisors)`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Six input slots\"). Write only Step 2.\n\nContext: A saved logistic-regression model for metal panel inspection has six input slots in a fixed order: f (mean brightness), h (contrast), d (direction), L (crack line length), A (missing area), T (texture). Each raw feature is divided by its own fixed divisor, then multiplied by its own saved weight. The bias is added once. Step 2 applies the saved scaling recipe: each slot has its own fixed divisor.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef scale_inputs(raw, divisors):\n    \"\"\"Return a new list: each raw feature divided by the divisor in the same position.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `scale_inputs(raw, divisors)`.\n- Inputs: the list of six raw features and the list of six divisors, in the same slot order.\n- Return a new list: position by position, raw feature divided by divisor.\n- When the two lists have different lengths, raise `ValueError`. (`zip()` alone would drop the extra slot without a word.)\n- Do not change the input lists.\n- Expected for R606 with DIVISORS `[5, 5, 5, 10, 5, 1]`: `[0.56, 0.2, -0.2, 0.8, 0.016, 0.14]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "score",
+      "title": "Step 3. Multiply each input by the weight in the same slot, then add the bias",
+      "spec": "Write `score(x, weights, bias)`.\n- Return `z = w1*x1 + w2*x2 + ... + w6*x6 + bias`, as a float. Each weight multiplies the input in the same position. Add the bias once.\n- When `x` and `weights` have different lengths, raise `ValueError`.\n- Use the parameters, not WEIGHTS and BIAS from the top of the file.\n- Expected for R606: about `4.3764684`. Then p = sigmoid(z) is about 0.9876.",
+      "hints": [
+        "`sum(w * v for w, v in zip(weights, x))` gives the sum of the products.",
+        "Check the lengths before the sum, and add the bias after it."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Six input slots\"). Write only Step 3.\n\nContext: A saved logistic-regression model for metal panel inspection has six input slots in a fixed order: f (mean brightness), h (contrast), d (direction), L (crack line length), A (missing area), T (texture). Each raw feature is divided by its own fixed divisor, then multiplied by its own saved weight. The bias is added once. Step 3 computes the score z of the saved six-feature model from the scaled inputs.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef score(x, weights, bias):\n    \"\"\"Return z = w1*x1 + ... + w6*x6 + bias. The lists must have the same length.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `score(x, weights, bias)`.\n- Return `z = w1*x1 + w2*x2 + ... + w6*x6 + bias`, as a float. Each weight multiplies the input in the same position. Add the bias once.\n- When `x` and `weights` have different lengths, raise `ValueError`.\n- Use the parameters, not WEIGHTS and BIAS from the top of the file.\n- Expected for R606: about `4.3764684`. Then p = sigmoid(z) is about 0.9876.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table row by row: each slot has its raw value, its divisor, its input and its weight. The length row gives the largest contribution, 6.3565. All six contributions plus the bias -8.4208 give z = 4.3764684 and p = 0.9876.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:\\bzip\\s*\\(|weights\\s*\\[))",
+      "question": "Click the line in Step 3 that pairs each weight with its input.",
+      "wrong": "Not this line. Look in Step 3 for the line that multiplies a weight by an input.",
+      "explain": "zip pairs the lists by position: the first weight with the first input, and so on. This is why the order of the slots must be the same in RECORD, DIVISORS and WEIGHTS."
+    },
+    {
+      "type": "choice",
+      "question": "Can you swap the area slot and the texture slot in raw_features, and leave the weights as they are?",
+      "options": [
+        "Yes, the sum is the same in any order.",
+        "No. Each coefficient belongs to one fixed input. A swap multiplies the area by the texture weight.",
+        "Yes, because both are divided by a divisor.",
+        "No, because the list must be sorted."
+      ],
+      "answer": 1,
+      "explain": "A sum does not depend on the order of its terms, but each term is weight * input of the same slot. Swap two inputs, and each one is multiplied by the wrong weight."
+    },
+    {
+      "type": "choice",
+      "question": "Why does scale_inputs raise ValueError when there are 5 divisors for 6 raw features?",
+      "options": [
+        "Because Python cannot divide lists.",
+        "Because zip() would stop at 5 and drop the texture slot without an error.",
+        "Because the divisors must be integers.",
+        "Because the bias needs its own divisor."
+      ],
+      "answer": 1,
+      "explain": "zip() stops at the shorter list. The texture input would be missing, and the score would still be a number. A clear error is better than a wrong score."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "return [f, h, d, record[\"area_mm2\"], record[\"length_mm\"], record[\"texture\"]]",
+    "wrong_line": "Not this line. Compare the order of each list with SLOTS: f, h, d, L, A, T.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The divisors are applied in the wrong order.",
+      "Area and length are swapped: the area gets the length divisor and the length weight, and the score is wrong.",
+      "The bias is added twice.",
+      "The texture is lost."
+    ],
+    "answer": 1,
+    "explain": "The list puts A in slot 4 and L in slot 5. L = 8 is then divided by 5 and multiplied by the area weight 8.8704: contribution 14.19 instead of 6.36. The program still prints a probability, so nothing looks broken. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Feed the raw length to the model: in DIVISORS, change the divisor of L from 10.0 to 1.0, so that `DIVISORS = [5.0, 5.0, 5.0, 1.0, 5.0, 1.0]`. Then run the program again.",
+    "find": "^DIVISORS = \\[5\\.0, 5\\.0, 5\\.0, 10\\.0, 5\\.0, 1\\.0\\]",
+    "replace": "DIVISORS = [5.0, 5.0, 5.0, 1.0, 5.0, 1.0]",
+    "restore_find": "^DIVISORS = \\[5\\.0, 5\\.0, 5\\.0, 1\\.0, 5\\.0, 1\\.0\\]",
+    "restore_replace": "DIVISORS = [5.0, 5.0, 5.0, 10.0, 5.0, 1.0]",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing, because the weight is the same.",
+      "The length contribution becomes 63.5648, z becomes about 61.58, and p shows 1.0000.",
+      "Only p changes a little.",
+      "All six contributions change."
+    ],
+    "answer": 1,
+    "explain": "The weight 7.9456 was fitted for L / 10. Given raw L = 8, the contribution is 10 times larger: 63.5648. The score jumps from 4.38 to 61.58. A recipe change needs a model that was trained with that recipe. Do not mix fixed division and other recipes under the same coefficients."
+  },
+  "explain": {
+    "prompt": "Why must the feature list, the divisor list and the weight list use the same slot order? Answer in one sentence.",
+    "model_answer": "Each saved weight was fitted for one input made with one divisor, so the score is right only when each raw feature is divided by its own divisor and multiplied by its own weight; a different order still gives a number, but a wrong one.",
+    "self_check": [
+      "I said that each weight belongs to one input slot.",
+      "I said that each slot also has its own divisor from the recipe.",
+      "I said that a wrong order still gives a number, so the mistake is not visible."
+    ]
+  }
+}

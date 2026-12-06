@@ -1,0 +1,152 @@
+{
+  "id": "63_standardize_with_saved_scale",
+  "title": "Standardize a new value with the saved training mean and spread",
+  "short": "Standardize with the saved scale",
+  "minutes": "6 to 8",
+  "part": "Whole surface",
+  "order": 63,
+  "summary": "Standardizing a feature means: subtract the training mean, then divide by the training spread. The mean (1.2625 mm) and the spread (2.395536 mm) come from the 32 training lengths and are saved. You write the standardization, apply it to new records with the saved values, and compare it with the other recipe, fixed division by 10 mm.",
+  "terms": [
+    "Training mean: the mean of a feature over the training records. Here 1.2625 mm.",
+    "Spread: the standard deviation of the feature over the training records. Here 2.395536 mm.",
+    "Standardized value: (value - mean) / spread. It says how many spreads the value is above the mean.",
+    "Recipe: the declared rule that turns a raw feature into a model input, for example L / 10 or (L - mean) / spread.",
+    "Constant-feature rule: when a column has spread 0, the standardized value is 0.0. The program never divides by 0."
+  ],
+  "predict": {
+    "question": "A new panel has a crack line of length L = 8 mm. The saved training mean is 1.2625 mm and the saved spread is 2.395536 mm. What is its standardized length?",
+    "options": [
+      {
+        "id": "0.80",
+        "text": "0.80"
+      },
+      {
+        "id": "2.81",
+        "text": "2.81"
+      },
+      {
+        "id": "3.34",
+        "text": "3.34"
+      },
+      {
+        "id": "6.74",
+        "text": "6.74"
+      }
+    ],
+    "answer": "2.81",
+    "result": "The standardized length is (8 - 1.2625) / 2.395536 = 2.812523, about 2.81. The length is about 2.81 training spreads above the training mean. This is not a probability. 0.80 is the other recipe (8 / 10). 3.34 forgets to subtract the mean. 6.74 forgets to divide by the spread."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "standardize",
+      "title": "Step 1. Standardize one value with the saved mean and spread",
+      "spec": "Write `standardize(value, mean, spread)`.\n- Return `(value - mean) / spread`, as a float. Do not round it.\n- Use the parameters `mean` and `spread`, not `SAVED_MEAN` and `SAVED_SPREAD` from the top of the file. The checks call the function with other numbers.\n- Constant-feature rule: when `spread` is 0, return `0.0`. Never divide by 0. (A spread of 0 means that the column had the same value in every training record.)\n- Expected with mean 1.2625 and spread 2.395536: L = 8 gives `2.8125` (about 2.81); L = mean gives `0.0`; L = mean + spread gives `1.0`.",
+      "hints": [
+        "Subtract first, then divide: the difference `value - mean` needs its own brackets.",
+        "Test `spread == 0` before the division and return 0.0 there."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Standardize with the saved scale\"). Write only Step 1.\n\nContext: A saved model gets its line-length input from a declared recipe. The recipe used here is standardization: subtract the training mean, divide by the training spread. The mean and spread were calculated once from 32 training records and saved (SAVED_MEAN = 1.2625, SAVED_SPREAD = 2.395536). Step 1 standardizes one value: it says how many training spreads the value is above or below the training mean.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef standardize(value, mean, spread):\n    \"\"\"Return (value - mean) / spread. A spread of 0 gives 0.0 (constant-feature rule).\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `standardize(value, mean, spread)`.\n- Return `(value - mean) / spread`, as a float. Do not round it.\n- Use the parameters `mean` and `spread`, not `SAVED_MEAN` and `SAVED_SPREAD` from the top of the file. The checks call the function with other numbers.\n- Constant-feature rule: when `spread` is 0, return `0.0`. Never divide by 0. (A spread of 0 means that the column had the same value in every training record.)\n- Expected with mean 1.2625 and spread 2.395536: L = 8 gives `2.8125` (about 2.81); L = mean gives `0.0`; L = mean + spread gives `1.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "standardize_batch",
+      "title": "Step 2. Standardize a batch: the saved values, never new ones",
+      "spec": "Write `standardize_batch(values, mean, spread)`.\n- Input: a list of values, and the saved `mean` and `spread`.\n- Return a new list with `standardize(value, mean, spread)` for each value, in the same order. Use your function from Step 1.\n- Do not calculate a mean or a spread from `values`. The batch must never change the ruler: the same value gives the same result in every batch, also in a batch of one value.\n- Do not change the input list.\n- Expected for the new records R601, R602, R605, R606 (L = 0.4, 0.8, 0.3, 8.0): about `-0.36`, `-0.19`, `-0.40`, `2.81`.",
+      "hints": [
+        "One list comprehension is enough: one call of `standardize` per value.",
+        "The only mean and spread in this function are the parameters. Nothing is calculated from the batch."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Standardize with the saved scale\"). Write only Step 2.\n\nContext: A saved model gets its line-length input from a declared recipe. The recipe used here is standardization: subtract the training mean, divide by the training spread. The mean and spread were calculated once from 32 training records and saved (SAVED_MEAN = 1.2625, SAVED_SPREAD = 2.395536). Step 2 standardizes a whole batch of new records with the mean and spread saved from training.\n\nThe file already has these lines (outside Step 2):\n```python\ndef standardize(value, mean, spread): ...  # Step 1: (value - mean) / spread, 0.0 when spread is 0\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef standardize_batch(values, mean, spread):\n    \"\"\"Return a new list: each value standardized with the given saved mean and spread.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `standardize_batch(values, mean, spread)`.\n- Input: a list of values, and the saved `mean` and `spread`.\n- Return a new list with `standardize(value, mean, spread)` for each value, in the same order. Use your function from Step 1.\n- Do not calculate a mean or a spread from `values`. The batch must never change the ruler: the same value gives the same result in every batch, also in a batch of one value.\n- Do not change the input list.\n- Expected for the new records R601, R602, R605, R606 (L = 0.4, 0.8, 0.3, 8.0): about `-0.36`, `-0.19`, `-0.40`, `2.81`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "apply_recipe",
+      "title": "Step 3. One value, two recipes: fixed division or standardization",
+      "spec": "Write `apply_recipe(value, recipe)`.\n- `recipe` is a dict. Its key `\"kind\"` says which recipe to use.\n- Kind `\"fixed\"`: the dict also has `\"reference\"`. Return `value / recipe[\"reference\"]`.\n- Kind `\"standardized\"`: the dict also has `\"mean\"` and `\"spread\"`. Return `standardize(value, recipe[\"mean\"], recipe[\"spread\"])` (Step 1).\n- Any other kind: raise `ValueError`. Never guess a recipe.\n- Take every number from the recipe dict, not from the top of the file.\n- Expected for L = 8: fixed with reference 10 gives `0.8`; standardized with the saved values gives about `2.81`.",
+      "hints": [
+        "Use `if recipe[\"kind\"] == \"fixed\":` and a second `if` for \"standardized\".",
+        "The last line, after both `if` blocks, raises the ValueError."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Standardize with the saved scale\"). Write only Step 3.\n\nContext: A saved model gets its line-length input from a declared recipe. The recipe used here is standardization: subtract the training mean, divide by the training spread. The mean and spread were calculated once from 32 training records and saved (SAVED_MEAN = 1.2625, SAVED_SPREAD = 2.395536). Step 3 turns one value into a model input with a recipe. The same 8 mm gives 0.80 with fixed division and 2.81 with standardization. A saved model works only with the recipe it was trained with.\n\nThe file already has these lines (outside Step 3):\n```python\ndef standardize(value, mean, spread): ...  # Step 1: (value - mean) / spread, 0.0 when spread is 0\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef apply_recipe(value, recipe):\n    \"\"\"Return the model input for one value with a recipe dict of kind \"fixed\" or \"standardized\".\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `apply_recipe(value, recipe)`.\n- `recipe` is a dict. Its key `\"kind\"` says which recipe to use.\n- Kind `\"fixed\"`: the dict also has `\"reference\"`. Return `value / recipe[\"reference\"]`.\n- Kind `\"standardized\"`: the dict also has `\"mean\"` and `\"spread\"`. Return `standardize(value, recipe[\"mean\"], recipe[\"spread\"])` (Step 1).\n- Any other kind: raise `ValueError`. Never guess a recipe.\n- Take every number from the recipe dict, not from the top of the file.\n- Expected for L = 8: fixed with reference 10 gives `0.8`; standardized with the saved values gives about `2.81`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: the mean gives 0, one spread above the mean gives +1, one spread below gives -1. L = mean - spread is -1.13 mm, a length that cannot exist: a negative standardized value means below the training mean, not a negative length. In Part 2, R606 (8 mm) gives 0.80 with the fixed recipe and 2.81 with the standardized recipe.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:\\bstandardize\\s*\\())",
+      "question": "Click the line in Step 2 where each value is standardized.",
+      "wrong": "Not this line. Look in Step 2 for the line that calls standardize.",
+      "explain": "This line uses only the mean and spread from the parameters. They were saved from training. Nothing on this line depends on the other values in the batch."
+    },
+    {
+      "type": "choice",
+      "question": "R601 has L = 0.4 mm and the standardized value -0.36. What does the minus sign mean?",
+      "options": [
+        "The length is negative.",
+        "The length is below the training mean of 1.2625 mm.",
+        "The panel has no defect.",
+        "The probability of damage is 36% lower."
+      ],
+      "answer": 1,
+      "explain": "-0.36 means 0.36 training spreads below the training mean. The physical length is 0.4 mm, a positive number. A standardized value is not a probability and not a label."
+    },
+    {
+      "type": "choice",
+      "question": "A saved model was trained with the fixed recipe L / 10. Can you give it the standardized value 2.81 for an 8 mm line instead of 0.80?",
+      "options": [
+        "Yes, both describe the same 8 mm.",
+        "Yes, if you also round it.",
+        "No. Its coefficients were fitted for L / 10. A different recipe needs a model trained with it.",
+        "No, because standardized values must be below 1."
+      ],
+      "answer": 2,
+      "explain": "Both recipes describe the same 8 mm, but each coefficient belongs to one recipe. The weight for L / 10 multiplies 0.80. Given 2.81, the contribution is 3.5 times larger, and the score is wrong."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "mean, spread = fit_scale(values)",
+    "wrong_line": "Not this line. Compare each function with the spec of its step. Look at where the mean and the spread come from.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The training mean is calculated wrongly.",
+      "Each new batch gets its own mean and spread, so the same length gives a different value in a different batch.",
+      "A spread of 0 stops the program.",
+      "The fixed recipe divides by the wrong reference."
+    ],
+    "answer": 1,
+    "explain": "The function calculates a new mean and spread from the incoming batch and ignores the saved values. R606 (8 mm) now gets 1.73, not 2.81, and the value changes when the batch changes. Validation, test and live records must use the ruler saved from training. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Change the new record R606 from 8.0 mm to 0.5 mm: in NEW_PANELS, set `{\"id\": \"R606\", \"length_mm\": 0.5}`. Then run the program again.",
+    "find": "^    \\{\"id\": \"R606\", \"length_mm\": 8\\.0\\},",
+    "replace": "    {\"id\": \"R606\", \"length_mm\": 0.5},",
+    "restore_find": "^    \\{\"id\": \"R606\", \"length_mm\": 0\\.5\\},",
+    "restore_replace": "    {\"id\": \"R606\", \"length_mm\": 8.0},",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The standardized values of all four records.",
+      "Only the row of R606: its values change. R601, R602 and R605 keep their values.",
+      "The saved mean and spread.",
+      "Nothing."
+    ],
+    "answer": 1,
+    "explain": "The saved mean and spread come from the training records only. A different batch does not change them, so R601 stays at -0.36. Only R606 changes: 0.5 mm gives -0.32 (standardized) and 0.05 (fixed). The last line of the output also uses 8 mm and does not change."
+  },
+  "explain": {
+    "prompt": "Why must validation, test and live records use the mean and spread saved from training? Answer in one sentence.",
+    "model_answer": "The model's coefficients were fitted to inputs made with the training mean and spread, so every later record must use the same saved values; a mean and spread calculated from a new batch would give the same length a different input in each batch.",
+    "self_check": [
+      "I said that the mean and spread are calculated once, from the training records.",
+      "I said that the coefficients belong to inputs made with these values.",
+      "I said that new values from a batch would change the input of the same length."
+    ]
+  }
+}

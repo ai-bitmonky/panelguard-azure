@@ -1,0 +1,151 @@
+{
+  "id": "23_change_only_w_gradient",
+  "title": "Change only w: estimate the gradient of the loss with small trials",
+  "short": "Change only w: estimate its gradient",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 23,
+  "summary": "You estimate how fast the mean loss changes when only the weight w changes. Each trial adds a small amount delta to w, computes the new mean loss, and divides the change by delta. Every trial starts again from w = 0.50. As delta gets smaller, the estimate settles near the gradient G_w = 0.426.",
+  "terms": [
+    "Mean loss L: the mean of the binary cross-entropy losses of P101, P102 and P103. At w = 0.50, b = -1.25 it is 0.59624995.",
+    "Trial: one new value of w, w + delta, with b unchanged. After the trial, w goes back to 0.50.",
+    "Slope estimate: (L(new) - L(old)) / delta. It says how much L changes for each unit of change in w.",
+    "Gradient G_w: the value that the slope estimate approaches when delta becomes very small. Here G_w is about 0.426297."
+  ],
+  "predict": {
+    "question": "The table tries delta = 0.1, 0.01, 0.001, 0.0001 and 0.00001. With delta = 0.1 the slope estimate dL/delta is 0.534. What happens to dL/delta as delta gets smaller?",
+    "options": [
+      {
+        "id": "about 0.53",
+        "text": "It stays about 0.53."
+      },
+      {
+        "id": "about 0.43",
+        "text": "It settles near 0.43."
+      },
+      {
+        "id": "0",
+        "text": "It goes to 0, because dL goes to 0."
+      },
+      {
+        "id": "grows",
+        "text": "It grows without limit, because we divide by a very small number."
+      }
+    ],
+    "answer": "about 0.43",
+    "result": "dL/delta goes 0.534, 0.437, 0.427, 0.4264, 0.4263. dL gets smaller, but delta gets smaller at the same rate, so the ratio settles near the gradient G_w = 0.426297. The large delta 0.1 overestimates it, because the loss curve bends over a wide step."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "loss_change",
+      "title": "Step 1. The change of the loss when only w changes",
+      "spec": "Write `loss_change(w, b, delta)`.\n- Compute the mean loss twice with the given function `mean_loss(w, b)`: once at `w + delta` (the trial) and once at `w` (the old value). Keep `b` the same both times.\n- Return the new loss minus the old loss, as a float. Do not round.\n- Use the parameters `w`, `b` and `delta`, not `W` and `B` from the top of the file.\n- Expected with w = 0.50, b = -1.25: delta = 0.1 gives `0.05342762`, delta = 0.01 gives `0.00437409`.",
+      "hints": [
+        "Call `mean_loss` two times. Only the first argument is different between the two calls.",
+        "The order matters: new minus old. A positive result means that the loss went up."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Change only w: estimate its gradient\"). Write only Step 1.\n\nContext: Three panels P101, P102, P103 with the feature f = 2, 3, 4 and the labels y = 0, 0, 1. The model is z = w * f + b, p = sigmoid(z). The given function mean_loss(w, b) returns the mean binary cross-entropy loss of the three panels. The start values are w = 0.50 and b = -1.25. We estimate the slope of the loss in w by changing only w by a small amount delta. Step 1 computes the change of the mean loss when only w changes by delta.\n\nThe file already has these lines (outside Step 1). Use them; do not write them again:\n```python\ndef mean_loss(w, b):\n    \"\"\"Return the mean binary cross-entropy loss of the three panels for this w and b.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef loss_change(w, b, delta):\n    \"\"\"Return L(w + delta, b) - L(w, b): the change of the mean loss when only w changes.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `loss_change(w, b, delta)`.\n- Compute the mean loss twice with the given function `mean_loss(w, b)`: once at `w + delta` (the trial) and once at `w` (the old value). Keep `b` the same both times.\n- Return the new loss minus the old loss, as a float. Do not round.\n- Use the parameters `w`, `b` and `delta`, not `W` and `B` from the top of the file.\n- Expected with w = 0.50, b = -1.25: delta = 0.1 gives `0.05342762`, delta = 0.01 gives `0.00437409`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "slope_estimate",
+      "title": "Step 2. Slope estimate: the change divided by delta",
+      "spec": "Write `slope_estimate(w, b, delta)`.\n- Return `(L(w + delta, b) - L(w, b)) / delta`, as a float. You can use your `loss_change` from Step 1.\n- Do not round.\n- Expected with w = 0.50, b = -1.25: delta = 0.1 gives `0.534276`, delta = 0.001 gives `0.427411`.",
+      "hints": [
+        "A slope is a change divided by the step that caused it.",
+        "Divide by `delta`, not by `w + delta`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Change only w: estimate its gradient\"). Write only Step 2.\n\nContext: Three panels P101, P102, P103 with the feature f = 2, 3, 4 and the labels y = 0, 0, 1. The model is z = w * f + b, p = sigmoid(z). The given function mean_loss(w, b) returns the mean binary cross-entropy loss of the three panels. The start values are w = 0.50 and b = -1.25. We estimate the slope of the loss in w by changing only w by a small amount delta. Step 2 divides the change of the loss by delta. The result estimates the slope of the loss in w.\n\nThe file already has these lines (outside Step 2). Use them; do not write them again:\n```python\ndef loss_change(w, b, delta):\n    \"\"\"Return L(w + delta, b) - L(w, b): the change of the mean loss when only w changes.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef slope_estimate(w, b, delta):\n    \"\"\"Return the slope estimate (L(w + delta, b) - L(w, b)) / delta.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `slope_estimate(w, b, delta)`.\n- Return `(L(w + delta, b) - L(w, b)) / delta`, as a float. You can use your `loss_change` from Step 1.\n- Do not round.\n- Expected with w = 0.50, b = -1.25: delta = 0.1 gives `0.534276`, delta = 0.001 gives `0.427411`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "trial_table",
+      "title": "Step 3. One trial per delta, each from the same w",
+      "spec": "Write `trial_table(w, b, deltas)`.\n- Input: the start values `w`, `b` and a list `deltas`, for example `[0.1, 0.01, 0.001, 0.0001, 0.00001]`.\n- Return a list with one tuple per delta, in the same order: `(delta, w_new, L_new, dL, slope)`.\n  - `w_new = w + delta`, `L_new = mean_loss(w_new, b)`, `dL = L_new - mean_loss(w, b)`, `slope = dL / delta`.\n- Every trial starts from the same `w`. Do not change `w` between the trials: reset before each trial.\n- Expected first row: `(0.1, 0.6, 0.64967757, 0.05342762, 0.534276)`. Last row: slope `0.426308`.",
+      "hints": [
+        "One loop over `deltas`. Inside the loop, compute the five values and append one tuple.",
+        "Use a new name for the trial weight (for example `w_new`). If you assign to `w` inside the loop, the next trial does not start from 0.50."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Change only w: estimate its gradient\"). Write only Step 3.\n\nContext: Three panels P101, P102, P103 with the feature f = 2, 3, 4 and the labels y = 0, 0, 1. The model is z = w * f + b, p = sigmoid(z). The given function mean_loss(w, b) returns the mean binary cross-entropy loss of the three panels. The start values are w = 0.50 and b = -1.25. We estimate the slope of the loss in w by changing only w by a small amount delta. Step 3 runs one trial for each delta and collects the results in a table. Every trial starts from the same w.\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\ndef loss_change(w, b, delta):\n    \"\"\"Return L(w + delta, b) - L(w, b): the change of the mean loss when only w changes.\"\"\"\ndef slope_estimate(w, b, delta):\n    \"\"\"Return the slope estimate (L(w + delta, b) - L(w, b)) / delta.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef trial_table(w, b, deltas):\n    \"\"\"Return one row (delta, w_new, L_new, dL, slope) per delta. Every trial starts from the same w.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `trial_table(w, b, deltas)`.\n- Input: the start values `w`, `b` and a list `deltas`, for example `[0.1, 0.01, 0.001, 0.0001, 0.00001]`.\n- Return a list with one tuple per delta, in the same order: `(delta, w_new, L_new, dL, slope)`.\n  - `w_new = w + delta`, `L_new = mean_loss(w_new, b)`, `dL = L_new - mean_loss(w, b)`, `slope = dL / delta`.\n- Every trial starts from the same `w`. Do not change `w` between the trials: reset before each trial.\n- Expected first row: `(0.1, 0.6, 0.64967757, 0.05342762, 0.534276)`. Last row: slope `0.426308`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table. Column w (new) is always 0.50 + delta: every trial starts from 0.50. The column dL/delta settles near 0.4263. A positive slope means: a larger w gives a larger loss here, so training will make w a little smaller.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "w\\s*\\+\\s*delta",
+      "question": "Click the line in your code where the trial changes w.",
+      "wrong": "Not this line. Look in Step 1 for the line that calls mean_loss with w + delta.",
+      "explain": "This is the only change in the trial. b is the same in both calls, so the change of the loss comes from w alone. This is why the result is the gradient for w, not for b."
+    },
+    {
+      "type": "choice",
+      "question": "Your estimate is positive: about 0.43. What does it suggest for w?",
+      "options": [
+        "Make w a little larger, because the slope is positive.",
+        "Make w a little smaller, because a larger w gives a larger loss.",
+        "Leave w as it is, because 0.43 is small.",
+        "Change b instead."
+      ],
+      "answer": 1,
+      "explain": "A positive slope means: the loss goes up when w goes up. To lower the loss, move w in the opposite direction, by a small step. The size of that step is chosen later with the learning rate."
+    },
+    {
+      "type": "choice",
+      "question": "Why does the program keep p and the loss at full precision?",
+      "options": [
+        "Full precision is faster.",
+        "The changes of the loss are very small (0.00000426 for delta = 0.00001). Rounding p to 2 decimals removes them, so dL can become 0.",
+        "Rounding changes the labels.",
+        "Python cannot round a probability."
+      ],
+      "answer": 1,
+      "explain": "With delta = 0.00001, p changes only in the sixth decimal. If p is rounded to 2 decimals, the old and the new p are usually the same number, and dL is 0. The Change part shows this."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare the column w (new) with your output.",
+    "line_text": "w = w_new  # continue from the new weight",
+    "wrong_line": "Not this line. Compare each function with its docstring. One function does not do what its docstring says.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The first row is wrong.",
+      "The trials add up: the second trial starts from 0.60, not from 0.50. From row 2 on, the rows estimate the slope at other values of w.",
+      "b changes in every trial.",
+      "The loss is rounded."
+    ],
+    "answer": 1,
+    "explain": "The docstring says: every trial starts from the same w. After the first trial, w is 0.60. The second trial then tests 0.61, the third 0.611, and so on. These rows estimate the slope near 0.61, where it is larger. The check of Step 3 finds it: w_new must be 0.50 + delta in every row.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Round p to 2 decimals inside the given mean_loss: set `ROUND_P_TO = 2`. Then run the program again.",
+    "find": "^ROUND_P_TO = None",
+    "replace": "ROUND_P_TO = 2",
+    "restore_find": "^ROUND_P_TO = 2",
+    "restore_replace": "ROUND_P_TO = None",
+    "question": "Compare the two outputs. What happened to dL/delta for the small values of delta?",
+    "options": [
+      "Nothing changed.",
+      "The small trials give dL = 0, so dL/delta is 0. Rounding hides the tiny changes of the loss.",
+      "All slopes became exactly 0.43.",
+      "The program stopped with an error."
+    ],
+    "answer": 1,
+    "explain": "With p rounded to 2 decimals, a change of w by 0.001 or less does not change any rounded p. The loss stays the same, dL is 0, and the estimate says 'no slope'. This is why gradient estimates keep full precision. Set ROUND_P_TO back to None afterwards."
+  },
+  "explain": {
+    "prompt": "Why must every trial start from the same w? Answer in one sentence.",
+    "model_answer": "The slope estimate describes the loss near one value of w, so every trial must compare the loss at w + delta with the loss at the same start value w; if the trials add up, each row measures the slope at a different w.",
+    "self_check": [
+      "I said that the estimate is about the slope at one value of w.",
+      "I said that each trial compares w + delta with the same start value.",
+      "I said what goes wrong when the trials add up."
+    ]
+  }
+}

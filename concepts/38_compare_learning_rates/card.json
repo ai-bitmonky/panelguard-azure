@@ -1,0 +1,147 @@
+{
+  "id": "38_compare_learning_rates",
+  "title": "Compare learning rates: every candidate restarts from the same model",
+  "short": "Compare learning rates from one start",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 38,
+  "summary": "The learning rate alpha sets the size of the step new = old - alpha x G. You take one full-precision step with alpha = 0.10, 0.50 and 5.00. A fair comparison restarts every candidate from the same initial model w = 0.50, b = -1.25. Then you mark which steps lowered the training loss.",
+  "terms": [
+    "Learning rate alpha: the number that multiplies the gradient in the update w_new = w - alpha x G_w, b_new = b - alpha x G_b.",
+    "Reset: every candidate starts again from the same initial model. The candidates are compared, not chained.",
+    "Training loss J: the mean loss of the training panels P101, P102, P103 at full precision. J = 0.596250 at the start.",
+    "Gradient at the start: G_w = 0.426297, G_b = 0.226393 (full precision)."
+  ],
+  "predict": {
+    "question": "From w = 0.50, b = -1.25 (training loss 0.596250) each candidate takes one step. Which learning rate gives the lowest training loss after this one step?",
+    "options": [
+      {
+        "id": "0.10",
+        "text": "alpha = 0.10"
+      },
+      {
+        "id": "0.50",
+        "text": "alpha = 0.50"
+      },
+      {
+        "id": "5.00",
+        "text": "alpha = 5.00"
+      }
+    ],
+    "answer": "0.50",
+    "result": "alpha = 0.50 gives 0.551434, alpha = 0.10 gives 0.575746, and alpha = 5.00 gives 2.970754: worse than the start. A positive gradient gives a local direction, not permission for an arbitrarily large step."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "one_step",
+      "title": "Step 1. One full-precision step with a learning rate",
+      "spec": "Write `one_step(w, b, alpha)`.\n- Get `(G_w, G_b)` from the given `batch_gradients(w, b)`.\n- Return the tuple `(w - alpha * G_w, b - alpha * G_b)`. Do not round.\n- Expected from (0.50, -1.25): alpha 0.10 gives `(0.457370, -1.272639)`; alpha 0.50 gives `(0.286851, -1.363196)`.",
+      "hints": [
+        "Both parameters use the same alpha and gradients from the same model.",
+        "Subtract: the step goes against the gradient."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Compare learning rates from one start\"). Write only Step 1.\n\nContext: Training panels P101 to P103 with f = [2, 3, 4] and y = [0, 0, 1]. The initial model is w = 0.50, b = -1.25, with the full-precision mean training loss J = 0.596250. The file already has mean_loss(w, b) and batch_gradients(w, b), both at full precision. The update rule is w_new = w - alpha * G_w, b_new = b - alpha * G_b. Step 1 is one update at full precision with a chosen learning rate.\n\nThe file already has these lines (outside Step 1). Use them; do not write them again:\n```python\ndef mean_loss(w, b):\n    \"\"\"Return the full-precision mean training loss of the three panels at (w, b).\"\"\"\ndef batch_gradients(w, b):\n    \"\"\"Return (G_w, G_b) at (w, b), full precision.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef one_step(w, b, alpha):\n    \"\"\"Return (w_new, b_new) after one full-precision update with learning rate alpha.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `one_step(w, b, alpha)`.\n- Get `(G_w, G_b)` from the given `batch_gradients(w, b)`.\n- Return the tuple `(w - alpha * G_w, b - alpha * G_b)`. Do not round.\n- Expected from (0.50, -1.25): alpha 0.10 gives `(0.457370, -1.272639)`; alpha 0.50 gives `(0.286851, -1.363196)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "compare_rates",
+      "title": "Step 2. One candidate per rate, each from the same start",
+      "spec": "Write `compare_rates(w, b, rates)`.\n- For each `alpha` in `rates`, in order: `w_new, b_new = one_step(w, b, alpha)` from the SAME start `(w, b)`.\n- Append the row `(alpha, w_new, b_new, mean_loss(w_new, b_new))`.\n- Do not carry the result of one candidate into the next: every candidate restarts from `(w, b)`.\n- Expected training losses: alpha 0.10 `0.575746`, alpha 0.50 `0.551434`, alpha 5.00 `2.970754`.",
+      "hints": [
+        "Use new names (w_new, b_new) for the result. Do not assign to w or b inside the loop.",
+        "The row for alpha = 5.00 must start from w = 0.50, not from the result of alpha = 0.50."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Compare learning rates from one start\"). Write only Step 2.\n\nContext: Training panels P101 to P103 with f = [2, 3, 4] and y = [0, 0, 1]. The initial model is w = 0.50, b = -1.25, with the full-precision mean training loss J = 0.596250. The file already has mean_loss(w, b) and batch_gradients(w, b), both at full precision. The update rule is w_new = w - alpha * G_w, b_new = b - alpha * G_b. Step 2 runs every candidate learning rate from the same initial model.\n\nThe file already has these lines (outside Step 2). Use them; do not write them again:\n```python\ndef mean_loss(w, b):\n    \"\"\"Return the full-precision mean training loss of the three panels at (w, b).\"\"\"\ndef batch_gradients(w, b):\n    \"\"\"Return (G_w, G_b) at (w, b), full precision.\"\"\"\ndef one_step(w, b, alpha):\n    \"\"\"Return (w_new, b_new) after one full-precision update with learning rate alpha.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef compare_rates(w, b, rates):\n    \"\"\"Return one row (alpha, w_new, b_new, loss_new) per rate. Every candidate starts from the same (w, b).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `compare_rates(w, b, rates)`.\n- For each `alpha` in `rates`, in order: `w_new, b_new = one_step(w, b, alpha)` from the SAME start `(w, b)`.\n- Append the row `(alpha, w_new, b_new, mean_loss(w_new, b_new))`.\n- Do not carry the result of one candidate into the next: every candidate restarts from `(w, b)`.\n- Expected training losses: alpha 0.10 `0.575746`, alpha 0.50 `0.551434`, alpha 5.00 `2.970754`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "verdict",
+      "title": "Step 3. Did this step lower the training loss?",
+      "spec": "Write `verdict(start_loss, new_loss)`.\n- Return `\"LOWER\"` when new_loss is below start_loss, `\"WORSE\"` when it is above, `\"SAME\"` when equal.\n- Expected with the start loss 0.596250: alpha 0.10 `LOWER`, 0.50 `LOWER`, 5.00 `WORSE`.",
+      "hints": [
+        "A lower loss is better here.",
+        "Two comparisons; the remaining case is equal."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Compare learning rates from one start\"). Write only Step 3.\n\nContext: Training panels P101 to P103 with f = [2, 3, 4] and y = [0, 0, 1]. The initial model is w = 0.50, b = -1.25, with the full-precision mean training loss J = 0.596250. The file already has mean_loss(w, b) and batch_gradients(w, b), both at full precision. The update rule is w_new = w - alpha * G_w, b_new = b - alpha * G_b. Step 3 compares the training loss after one step with the training loss before it.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef verdict(start_loss, new_loss):\n    \"\"\"Return \"LOWER\" when new_loss < start_loss, \"WORSE\" when it is higher, \"SAME\" when equal.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `verdict(start_loss, new_loss)`.\n- Return `\"LOWER\"` when new_loss is below start_loss, `\"WORSE\"` when it is above, `\"SAME\"` when equal.\n- Expected with the start loss 0.596250: alpha 0.10 `LOWER`, 0.50 `LOWER`, 5.00 `WORSE`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table. Every row starts from w = 0.50, b = -1.25. alpha 0.10 and 0.50 lower the training loss. alpha 5.00 moves w to -1.631485 and makes the training loss 2.970754: much worse.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "one_step\\s*\\(",
+      "question": "Click the line in your code where each candidate restarts from the initial model.",
+      "wrong": "Not this line. Look in Step 2 for the line that calls one_step(w, b, alpha).",
+      "explain": "w and b are the start values and never change inside the loop. So every candidate starts from the same model."
+    },
+    {
+      "type": "choice",
+      "question": "Does alpha = 0.50 win because its training loss after this one step is lowest?",
+      "options": [
+        "Yes: lowest training loss wins.",
+        "Not yet. One step on the training panels is not enough. Compare complete runs on held-out (validation) evidence, then freeze the choice before the final test.",
+        "No: the smallest rate always wins.",
+        "No: alpha = 5.00 wins because it moves furthest."
+      ],
+      "answer": 1,
+      "explain": "The table is a calculated one-step comparison on training data. A learning rate is chosen with complete training runs and a validation set."
+    },
+    {
+      "type": "choice",
+      "question": "Is the alpha = 0.10 row the next step after the alpha = 0.50 row?",
+      "options": [
+        "Yes, the rows are in order.",
+        "No. Every row restarts from the original model w = 0.50, b = -1.25.",
+        "Only for the bias.",
+        "Yes, after a reset of the loss."
+      ],
+      "answer": 1,
+      "explain": "The rows are alternatives, not a sequence. A fair comparison gives every candidate the same start."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare the rows with your output.",
+    "line_text": "w, b = one_step(w, b, alpha)  # apply the step",
+    "wrong_line": "Not this line. Look at the start of the second and third candidate: from which model do they start?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The first row.",
+      "The candidates are chained: alpha 0.50 starts from the result of alpha 0.10, and alpha 5.00 from that. The comparison is not fair any more.",
+      "The losses are rounded.",
+      "The gradients are not used."
+    ],
+    "answer": 1,
+    "explain": "Assigning the result to w and b changes the start of the next candidate. Each row then measures a different situation. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Try a middle candidate instead of 5.00: set `RATES = [0.10, 0.50, 2.00]`. Then run the program again.",
+    "find": "^RATES = \\[0\\.10, 0\\.50, 5\\.00\\]",
+    "replace": "RATES = [0.10, 0.50, 2.00]",
+    "restore_find": "^RATES = \\[0\\.10, 0\\.50, 2\\.00\\]",
+    "restore_replace": "RATES = [0.10, 0.50, 5.00]",
+    "question": "Compare the two outputs. What does alpha = 2.00 give?",
+    "options": [
+      "The lowest training loss of all.",
+      "A training loss of 1.101391: WORSE than the start 0.596250, but not as bad as 5.00 (2.970754).",
+      "The same row as 5.00.",
+      "A training loss between 0.551434 and 0.575746."
+    ],
+    "answer": 1,
+    "explain": "alpha = 2.00 moves w from 0.50 to -0.352594: past the useful range, so the training loss goes up. Already alpha = 1.00 gives 0.644928, worse than the start. The gradient shows a direction near the current model; a large step leaves that region. This is why candidates are compared, not guessed."
+  },
+  "explain": {
+    "prompt": "Why must every candidate learning rate restart from the same initial model? Answer in one sentence.",
+    "model_answer": "Only with the same start does a difference in the result come from the learning rate alone; if a candidate continues from another candidate's result, it starts from a different model and the comparison is not fair.",
+    "self_check": [
+      "I said that all candidates start from the same model.",
+      "I said that then the difference comes only from the learning rate.",
+      "I said what goes wrong when candidates are chained."
+    ]
+  }
+}

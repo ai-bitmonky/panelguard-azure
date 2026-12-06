@@ -1,0 +1,166 @@
+{
+  "id": "01_score_probability_action",
+  "title": "Score, probability, action: the label does not decide",
+  "short": "Score, probability, action",
+  "minutes": "10 to 12",
+  "summary": "You write the five functions of a small classifier for three panels. A feature becomes a score, the score becomes a probability, and a cutoff turns the probability into an action. The inspector label is used only at the end, to judge each action.",
+  "terms": [
+    "Feature (f): one number made from the readings of a panel. Here it is the mean of the readings.",
+    "Score (z): w * f + b. The weight w and the bias b are the same for every panel.",
+    "Probability (p): a number from 0 to 1 that the model computes from the score.",
+    "Cutoff: the value that we choose. p at or above the cutoff gives the action REVIEW.",
+    "Label: the inspector's recorded answer. 1 = defect, 0 = no defect."
+  ],
+  "predict": {
+    "question": "Panel P102 has the readings (2, 4). The inspector found no defect on it (label 0). The model uses w = 0.50, b = -1.25 and the cutoff 0.50. Which action will the program give P102?",
+    "options": [
+      {
+        "id": "REVIEW",
+        "text": "REVIEW"
+      },
+      {
+        "id": "NO REVIEW",
+        "text": "NO REVIEW"
+      }
+    ],
+    "answer": "REVIEW",
+    "result": "The program gives P102 the action REVIEW: f = 3.0, z = 0.25, p = 0.56, and 0.56 is at or above the cutoff 0.50. The label 0 does not change this, because the label is not used to decide. Judged against the label, the action is a false alarm (FP)."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "feature",
+      "title": "Step 1. Feature: the mean of the readings",
+      "spec": "Write `feature(readings)`.\n- Input: `readings`, a tuple of numbers, for example `(1, 3)`.\n- Return the mean of all readings, as a float. The mean is the sum of the readings divided by the number of readings.\n- It must work for any number of readings: `(2, 4, 9)` gives `5.0`.\n- Expected for the three panels: P101 `2.0`, P102 `3.0`, P103 `4.0`.",
+      "hints": [
+        "Python has `sum()` for the sum of a tuple and `len()` for the number of items in it.",
+        "Use normal division `/`. Integer division `//` drops the .5: the mean of `(1, 2)` is 1.5, not 1."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Score, probability, action\"). Write only Step 1.\n\nContext: A small classifier for three panels. Each panel has a tuple of sensor readings. The program turns the readings into a feature f, the feature into a score z, the score into a probability p, and p into an action (REVIEW or NO REVIEW). The inspector label is used only at the end, to judge each action. Step 1 turns the readings of one panel into one number, the feature f.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef feature(readings):\n    \"\"\"Return the mean of all readings in the tuple, as a float.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `feature(readings)`.\n- Input: `readings`, a tuple of numbers, for example `(1, 3)`.\n- Return the mean of all readings, as a float. The mean is the sum of the readings divided by the number of readings.\n- It must work for any number of readings: `(2, 4, 9)` gives `5.0`.\n- Expected for the three panels: P101 `2.0`, P102 `3.0`, P103 `4.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "score",
+      "title": "Step 2. Score: z = w * f + b",
+      "spec": "Write `score(f, w, b)`.\n- Inputs: the feature `f`, the weight `w` and the bias `b`.\n- Return the score `z = w * f + b`, as a float. Do not round it.\n- Use the parameters `w` and `b`, not `W` and `B` from the top of the file. The checks call the function with other numbers.\n- Expected with w = 0.50 and b = -1.25: P101 `-0.25`, P102 `0.25`, P103 `0.75`.",
+      "hints": [
+        "The same w and b are used for every panel. Only f changes from panel to panel.",
+        "Multiply first, then add: `w * f` is one term, and `b` is added to it. Python does the multiplication first, so you need no brackets."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Score, probability, action\"). Write only Step 2.\n\nContext: A small classifier for three panels. Each panel has a tuple of sensor readings. The program turns the readings into a feature f, the feature into a score z, the score into a probability p, and p into an action (REVIEW or NO REVIEW). The inspector label is used only at the end, to judge each action. Step 2 turns the feature f into a score z with a weight w and a bias b. The same w and b are used for every panel.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef score(f, w, b):\n    \"\"\"Return the score z = w * f + b.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `score(f, w, b)`.\n- Inputs: the feature `f`, the weight `w` and the bias `b`.\n- Return the score `z = w * f + b`, as a float. Do not round it.\n- Use the parameters `w` and `b`, not `W` and `B` from the top of the file. The checks call the function with other numbers.\n- Expected with w = 0.50 and b = -1.25: P101 `-0.25`, P102 `0.25`, P103 `0.75`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "probability",
+      "title": "Step 3. Probability: p = 1 / (1 + exp(-z))",
+      "spec": "Write `probability(z)`.\n- Input: the score `z`.\n- Return `p = 1 / (1 + exp(-z))`, a float between 0 and 1. This function is called the sigmoid.\n- Use `math.exp`. The file already imports `math`.\n- Do not round. The program rounds only when it prints.\n- Expected: z = 0 gives `0.5`. P101 `0.4378`, P102 `0.5622`, P103 `0.6792` (here rounded to 4 decimals).",
+      "hints": [
+        "A score of 0 must give exactly 0.5. A higher score must give a higher probability.",
+        "1 is divided by the whole sum `(1 + math.exp(-z))`, so the sum needs its own brackets. Note the minus sign before z."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Score, probability, action\"). Write only Step 3.\n\nContext: A small classifier for three panels. Each panel has a tuple of sensor readings. The program turns the readings into a feature f, the feature into a score z, the score into a probability p, and p into an action (REVIEW or NO REVIEW). The inspector label is used only at the end, to judge each action. Step 3 turns the score z into a probability p between 0 and 1.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef probability(z):\n    \"\"\"Return the probability p = 1 / (1 + exp(-z)), not rounded.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `probability(z)`.\n- Input: the score `z`.\n- Return `p = 1 / (1 + exp(-z))`, a float between 0 and 1. This function is called the sigmoid.\n- Use `math.exp`. The file already imports `math`.\n- Do not round. The program rounds only when it prints.\n- Expected: z = 0 gives `0.5`. P101 `0.4378`, P102 `0.5622`, P103 `0.6792` (here rounded to 4 decimals).\n\nRules:\n- Use only the Python standard library. The file already imports math.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 4,
+      "name": "decide_action",
+      "title": "Step 4. Action: compare p with the cutoff",
+      "spec": "Write `decide_action(p, cutoff)`.\n- Inputs: the probability `p` and the `cutoff`. Nothing else: the label is not an input.\n- Return the text `\"REVIEW\"` when `p` is at or above the cutoff. A value of `p` equal to the cutoff gives REVIEW. Otherwise return the text `\"NO REVIEW\"`.\n- Use the parameter `cutoff`, not `CUTOFF` from the top of the file.\n- Expected with the cutoff 0.50: P101 `NO REVIEW`, P102 `REVIEW`, P103 `REVIEW`.",
+      "hints": [
+        "\"At or above\" means that the comparison includes the equal case.",
+        "One `if` is enough. Return the exact texts: capital letters, and one space in NO REVIEW."
+      ],
+      "check": "check_4",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Score, probability, action\"). Write only Step 4.\n\nContext: A small classifier for three panels. Each panel has a tuple of sensor readings. The program turns the readings into a feature f, the feature into a score z, the score into a probability p, and p into an action (REVIEW or NO REVIEW). The inspector label is used only at the end, to judge each action. Step 4 turns the probability p into an action with a cutoff. The label is not used.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef decide_action(p, cutoff):\n    \"\"\"Return \"REVIEW\" when p is at or above the cutoff, else \"NO REVIEW\".\"\"\"\n    raise NotImplementedError(\"Step 4\")\n```\n\nSpec for Step 4:\nWrite `decide_action(p, cutoff)`.\n- Inputs: the probability `p` and the `cutoff`. Nothing else: the label is not an input.\n- Return the text `\"REVIEW\"` when `p` is at or above the cutoff. A value of `p` equal to the cutoff gives REVIEW. Otherwise return the text `\"NO REVIEW\"`.\n- Use the parameter `cutoff`, not `CUTOFF` from the top of the file.\n- Expected with the cutoff 0.50: P101 `NO REVIEW`, P102 `REVIEW`, P103 `REVIEW`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 5,
+      "name": "judge",
+      "title": "Step 5. Judge each action against the label",
+      "spec": "Write `judge(action, label)`. Now, and only now, the inspector label is used.\n- Inputs: the action (`\"REVIEW\"` or `\"NO REVIEW\"`) and the label (1 = defect, 0 = no defect).\n- Return `\"TP\"` (true positive) for REVIEW and label 1.\n- Return `\"FP\"` (false positive, a false alarm) for REVIEW and label 0.\n- Return `\"TN\"` (true negative) for NO REVIEW and label 0.\n- Return `\"FN\"` (false negative, a missed defect) for NO REVIEW and label 1.\n- Expected: P101 `TN`, P102 `FP`, P103 `TP`.",
+      "hints": [
+        "The second letter is the action: P for REVIEW, N for NO REVIEW. The first letter says if the action was right (T) or wrong (F).",
+        "Test the action first. Inside each case, the label decides between the two texts."
+      ],
+      "check": "check_5",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Score, probability, action\"). Write only Step 5.\n\nContext: A small classifier for three panels. Each panel has a tuple of sensor readings. The program turns the readings into a feature f, the feature into a score z, the score into a probability p, and p into an action (REVIEW or NO REVIEW). The inspector label is used only at the end, to judge each action. Step 5 compares each action with the inspector label after the action is fixed.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef judge(action, label):\n    \"\"\"Return \"TP\", \"FP\", \"TN\" or \"FN\" for one action and its inspector label.\"\"\"\n    raise NotImplementedError(\"Step 5\")\n```\n\nSpec for Step 5:\nWrite `judge(action, label)`. Now, and only now, the inspector label is used.\n- Inputs: the action (`\"REVIEW\"` or `\"NO REVIEW\"`) and the label (1 = defect, 0 = no defect).\n- Return `\"TP\"` (true positive) for REVIEW and label 1.\n- Return `\"FP\"` (false positive, a false alarm) for REVIEW and label 0.\n- Return `\"TN\"` (true negative) for NO REVIEW and label 0.\n- Return `\"FN\"` (false negative, a missed defect) for NO REVIEW and label 1.\n- Expected: P101 `TN`, P102 `FP`, P103 `TP`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1 has no label column: the model decides from the readings only. P102 gets REVIEW although its label is 0. Part 2 shows this action as FP, a false alarm.",
+  "review": [
+    {
+      "type": "line",
+      "step": 4,
+      "pattern": "(>=|<=|>|<)",
+      "question": "Click the line in your code that turns the probability into an action.",
+      "wrong": "Not this line. Look in Step 4 for the line that compares p with the cutoff.",
+      "explain": "This comparison is the only place where a probability becomes an action. The cutoff is a choice: change it, and the actions change, but p stays the same."
+    },
+    {
+      "type": "choice",
+      "question": "Your probability function gets the score z = 0. What does it return, and why?",
+      "options": [
+        "0, because the score is 0.",
+        "0.5, because exp(0) = 1, so p = 1 / (1 + 1).",
+        "1, because exp(0) = 1.",
+        "It depends on the cutoff."
+      ],
+      "answer": 1,
+      "explain": "exp(0) = 1, so p = 1 / 2 = 0.5. A score above 0 gives p above 0.5. A score below 0 gives p below 0.5. With the cutoff 0.50, the action changes exactly where the score is 0."
+    },
+    {
+      "type": "choice",
+      "question": "Which of your functions use the inspector label?",
+      "options": [
+        "feature and score",
+        "decide_action",
+        "judge only",
+        "all five"
+      ],
+      "answer": 2,
+      "explain": "Only judge has the label as an input. Steps 1 to 4 never see it. This is why the same code can decide for a new panel that has no label yet."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and prints the same table for the three panels. It has one mistake.",
+    "line_text": "if p > cutoff:",
+    "wrong_line": "Not this line. Compare each function with its docstring. One function does not do what its docstring says.",
+    "question": "What does this mistake break?",
+    "options": [
+      "P101 gets the wrong action.",
+      "A panel with p exactly equal to the cutoff gets NO REVIEW instead of REVIEW.",
+      "The probability can be above 1.",
+      "The label is used to choose the action."
+    ],
+    "answer": 1,
+    "explain": "The docstring and the spec say: REVIEW when p is at or above the cutoff. `>` leaves out the equal case. The three panels do not show it, because none of them has p = 0.50. A panel with z = 0 has p = 0.50 and would get NO REVIEW. The check of Step 4 finds it.",
+    "failing_step": 4
+  },
+  "change": {
+    "task": "Change the cutoff from 0.50 to 0.40: in the given numbers, set `CUTOFF = 0.40`. Then run the program again.",
+    "find": "^CUTOFF = 0\\.50",
+    "replace": "CUTOFF = 0.40",
+    "restore_find": "^CUTOFF = 0\\.40",
+    "restore_replace": "CUTOFF = 0.50",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "f, z and p of every panel.",
+      "Only the action of P101, and so its outcome: TN becomes FP.",
+      "The action of every panel.",
+      "Nothing, because the cutoff is not used."
+    ],
+    "answer": 1,
+    "explain": "p of P101 is 0.44. It is below 0.50 but above 0.40, so its action becomes REVIEW. f, z and p do not change, because only Step 4 uses the cutoff. Now there are 2 false alarms (FP 2). A lower cutoff sends more panels to review."
+  },
+  "explain": {
+    "prompt": "Why is a probability not a label? Answer in one sentence.",
+    "model_answer": "A probability is a number from 0 to 1 that the model computes from the readings. A label is the answer that the inspector recorded. The action comes from the probability and a cutoff that we choose, and the label is used only afterwards to judge the action.",
+    "self_check": [
+      "I said that the model computes the probability from the readings.",
+      "I said that the label is the inspector's answer, not a model output.",
+      "I said that a cutoff turns the probability into an action, and the label only judges that action."
+    ]
+  }
+}

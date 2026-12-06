@@ -1,0 +1,147 @@
+{
+  "id": "62_length_scale_std",
+  "title": "Calculate the length scale from the training records: standard deviation, dividing by N",
+  "short": "Length scale from the training records",
+  "minutes": "6 to 8",
+  "part": "Whole surface",
+  "order": 62,
+  "summary": "Instead of a fixed reference size, a scale can be calculated from the training records. You expand the grouped crack lengths of the 32 training records, add up the squared deviations from the mean, and take the standard deviation with the convention of this recipe: divide by N, not N - 1. Result: mean 1.2625 mm, sigma about 2.395536 mm.",
+  "terms": [
+    "Mean mu: the total of the values divided by their number N.",
+    "Squared deviation: (L_i - mu)². Squaring makes every deviation positive, so they cannot cancel.",
+    "Variance: the sum of the squared deviations divided by N (this recipe divides by N, not N - 1).",
+    "Standard deviation sigma: the square root of the variance. It is in mm again."
+  ],
+  "predict": {
+    "question": "Of the 32 training crack lengths, 28 are between 0.2 and 0.6 mm, and four are 6, 7, 8 and 9 mm. Which value is closest to their standard deviation?",
+    "options": [
+      {
+        "id": "0.2",
+        "text": "0.2 mm"
+      },
+      {
+        "id": "2.4",
+        "text": "2.4 mm"
+      },
+      {
+        "id": "9",
+        "text": "9 mm"
+      }
+    ],
+    "answer": "2.4",
+    "result": "sigma is about 2.40 mm. The 28 short lengths lie close to the mean 1.2625 mm, but the four long ones lie far from it, and squaring makes their deviations large: they give most of the 183.635 mm²."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "expand",
+      "title": "Step 1. One value per training record",
+      "spec": "Write `expand(groups)`.\n- Input: a list of `(value, count)` pairs.\n- Return one list with every value repeated `count` times, in the order of the groups.\n- Expected for GROUPS: 32 values, total 40.4 mm: 0.2 twelve times, then 0.4 eight times, ...",
+      "hints": [
+        "Two loops: over the groups, and `count` times inside.",
+        "`[value] * count` is a list with value repeated count times."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Length scale from the training records\"). Write only Step 1.\n\nContext: The crack length L of 32 training records is given in groups: (length in mm, number of records). The groups are 0.2 mm x 12, 0.4 mm x 8, 0.6 mm x 8, 6 x 1, 7 x 1, 8 x 1, 9 x 1. Only training records are used. The scale is the population standard deviation: divide by N, not N - 1. Step 1 turns the grouped table into one value per training record.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef expand(groups):\n    \"\"\"Return the list of all values: each value repeated as many times as its count.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `expand(groups)`.\n- Input: a list of `(value, count)` pairs.\n- Return one list with every value repeated `count` times, in the order of the groups.\n- Expected for GROUPS: 32 values, total 40.4 mm: 0.2 twelve times, then 0.4 eight times, ...\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "sum_squared_deviations",
+      "title": "Step 2. The sum of the squared deviations",
+      "spec": "Write `sum_squared_deviations(values)`.\n- mu = the mean of the values (sum / N).\n- Return the sum of `(value - mu) ** 2` over all values. Do not divide by N here.\n- Expected for the 32 training lengths: mu = 1.2625 and the sum is `183.635` mm². Example: the 12 values 0.2 give 12 x (0.2 - 1.2625)² = 13.546875.",
+      "hints": [
+        "Compute mu once, before the sum.",
+        "Squaring makes every deviation positive: without it, the deviations add up to 0."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Length scale from the training records\"). Write only Step 2.\n\nContext: The crack length L of 32 training records is given in groups: (length in mm, number of records). The groups are 0.2 mm x 12, 0.4 mm x 8, 0.6 mm x 8, 6 x 1, 7 x 1, 8 x 1, 9 x 1. Only training records are used. The scale is the population standard deviation: divide by N, not N - 1. Step 2 measures how far the values lie from their mean.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef sum_squared_deviations(values):\n    \"\"\"Return the sum of (value - mu)² over all values, where mu is the mean of the values.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `sum_squared_deviations(values)`.\n- mu = the mean of the values (sum / N).\n- Return the sum of `(value - mu) ** 2` over all values. Do not divide by N here.\n- Expected for the 32 training lengths: mu = 1.2625 and the sum is `183.635` mm². Example: the 12 values 0.2 give 12 x (0.2 - 1.2625)² = 13.546875.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "std_population",
+      "title": "Step 3. The standard deviation, dividing by N",
+      "spec": "Write `std_population(values)`.\n- variance = `sum_squared_deviations(values) / N`, with N = len(values). Divide by N, not N - 1.\n- Return sigma = the square root of the variance (`math.sqrt`).\n- Expected for the 32 training lengths: variance 5.73859375 mm², sigma about `2.395536` mm.",
+      "hints": [
+        "Divide by len(values), then take math.sqrt.",
+        "statistics.stdev divides by N - 1. statistics.pstdev divides by N."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Length scale from the training records\"). Write only Step 3.\n\nContext: The crack length L of 32 training records is given in groups: (length in mm, number of records). The groups are 0.2 mm x 12, 0.4 mm x 8, 0.6 mm x 8, 6 x 1, 7 x 1, 8 x 1, 9 x 1. Only training records are used. The scale is the population standard deviation: divide by N, not N - 1. Step 3 turns the sum of squared deviations into the standard deviation. It may use sum_squared_deviations from Step 2, which is already in the file.\n\nThe file already has these lines (outside Step 3):\n```python\nimport math\n\ndef sum_squared_deviations(values):\n    \"\"\"Return the sum of (value - mu)² over all values, where mu is the mean of the values.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef std_population(values):\n    \"\"\"Return sigma = sqrt(sum of squared deviations / N), with N = the number of values (not N - 1).\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `std_population(values)`.\n- variance = `sum_squared_deviations(values) / N`, with N = len(values). Divide by N, not N - 1.\n- Return sigma = the square root of the variance (`math.sqrt`).\n- Expected for the 32 training lengths: variance 5.73859375 mm², sigma about `2.395536` mm.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: N = 32, total 40.4 mm, mu = 1.2625 mm. Part 2: the twelve 0.2 mm records give 13.546875 mm²; the four long records give most of the sum 183.635 mm². Part 3: variance 5.73859375 mm², sigma 2.395536 mm.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "sqrt|\\*\\*\\s*0\\.5",
+      "question": "Click the line in your code that divides by N and takes the square root.",
+      "wrong": "Not this line. Look in Step 3 for math.sqrt.",
+      "explain": "Dividing by N gives the variance in mm². The square root brings the unit back to mm, so sigma can be used as a length scale."
+    },
+    {
+      "type": "choice",
+      "question": "Why are the deviations squared before they are added?",
+      "options": [
+        "To make the numbers larger.",
+        "Because the positive and the negative deviations from the mean would cancel: their plain sum is 0.",
+        "Because lengths are areas.",
+        "To remove the four long records."
+      ],
+      "answer": 1,
+      "explain": "The deviations from the mean always add up to 0. Squaring makes each of them positive. The square root at the end restores the unit mm."
+    },
+    {
+      "type": "choice",
+      "question": "Which records may be used to calculate the mean and sigma of the scale?",
+      "options": [
+        "All records, also validation and test.",
+        "Only the training records. Then the saved mean and sigma are used unchanged for validation, test and new panels.",
+        "Only the test records.",
+        "Only the four long records."
+      ],
+      "answer": 1,
+      "explain": "The scale is part of the preprocessing recipe. If validation or test records shaped it, they would no longer be independent checks."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Compare its sigma with yours.",
+    "line_text": "return statistics.stdev(values)",
+    "wrong_line": "Not this line. Compare each function with its docstring. Divide by N or by N - 1?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The mean.",
+      "statistics.stdev divides by N - 1: sigma = 2.433867 instead of 2.395536. The scale does not follow the declared convention (divide by N).",
+      "The squared deviations are not squared.",
+      "The groups are expanded wrongly."
+    ],
+    "answer": 1,
+    "explain": "The docstring says N, not N - 1. Both are known formulas, but a recipe must use one convention everywhere, or the saved scale will not match. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Make the longest training crack longer: in GROUPS, change `(9, 1)` to `(19, 1)`. Then run the program again.",
+    "find": "\\(9, 1\\)\\]",
+    "replace": "(19, 1)]",
+    "restore_find": "\\(19, 1\\)\\]",
+    "restore_replace": "(9, 1)]",
+    "question": "Compare the two outputs. What happens to mu and sigma?",
+    "options": [
+      "Nothing: one record of 32 does not matter.",
+      "mu rises a little (1.2625 to 1.575 mm), but sigma rises a lot (2.40 to 3.69 mm), because the deviation of the one long record is squared.",
+      "Only mu changes.",
+      "sigma falls."
+    ],
+    "answer": 1,
+    "explain": "One far value changes the mean by 10/32 mm, but its squared deviation is large. A spread calculated from training data depends strongly on a few extreme records. This is one reason to compare it with a fixed engineering reference."
+  },
+  "explain": {
+    "prompt": "How is the length scale sigma calculated from the training records? Answer in one sentence.",
+    "model_answer": "Subtract the training mean from every training length, square each deviation, add them up, divide by N (not N - 1), and take the square root, which gives the spread in mm.",
+    "self_check": [
+      "I said that the mean is subtracted and the deviations are squared.",
+      "I said that the sum is divided by N, not N - 1.",
+      "I said that the square root gives the result in mm, from training records only."
+    ]
+  }
+}

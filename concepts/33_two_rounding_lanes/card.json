@@ -1,0 +1,151 @@
+{
+  "id": "33_two_rounding_lanes",
+  "title": "Two rounding lanes: the same update gives w = 0.286667 or w = 0.28",
+  "short": "Two rounding lanes for one update",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 33,
+  "summary": "The update rule is new = old - learning rate x gradient. You compute it in two lanes. The exact lane keeps every number unrounded. The worksheet lane rounds every operation to 2 decimals, half up. The two lanes give different model states, and each lane must be carried on with its own numbers.",
+  "terms": [
+    "Update rule: w_new = w - alpha x G_w and b_new = b - alpha x G_b. alpha is the learning rate.",
+    "Exact lane: no rounding inside the calculation. Only the display is rounded.",
+    "Worksheet lane: every arithmetic operation is rounded to 2 decimals, half up.",
+    "Half up: a midpoint goes away from zero. 0.215 becomes 0.22, and -0.085 becomes -0.09."
+  ],
+  "predict": {
+    "question": "The exact lane gives w_new = 0.50 - 0.50 x 0.426667 = 0.286667. The worksheet lane rounds every operation to 2 decimals, half up. Which w_new does the worksheet lane give?",
+    "options": [
+      {
+        "id": "0.29",
+        "text": "0.29"
+      },
+      {
+        "id": "0.28",
+        "text": "0.28"
+      },
+      {
+        "id": "0.286667",
+        "text": "0.286667"
+      },
+      {
+        "id": "0.30",
+        "text": "0.30"
+      }
+    ],
+    "answer": "0.28",
+    "result": "The worksheet lane gives 0.28. It rounds G_w to 0.43 first. The step 0.50 x 0.43 = 0.215 rounds half up to 0.22, and 0.50 - 0.22 = 0.28. The exact value 0.286667 would round to 0.29: the difference arose earlier, when G_w was rounded."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "round_half_up",
+      "title": "Step 1. Round half up to 2 decimals",
+      "spec": "Write `round_half_up(x)`.\n- Return `x` rounded to 2 decimals, as a float. A midpoint goes away from zero: `0.215` gives `0.22`, `0.115` gives `0.12`, `-0.085` gives `-0.09`, `2.675` gives `2.68`.\n- Use the `decimal` part of the standard library: `Decimal(str(x))`, then `.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)`. The file already imports `Decimal` and `ROUND_HALF_UP`.\n- Do not use the built-in `round()`: `round(0.215, 2)` gives `0.21`, because 0.215 is stored as 0.21499999...",
+      "hints": [
+        "`str(0.215)` is the text '0.215'. A Decimal made from this text is exactly 0.215.",
+        "`Decimal(0.215)` (without str) keeps the binary error 0.21499999... and rounds down."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Two rounding lanes for one update\"). Write only Step 1.\n\nContext: One full-batch update of a model with w = 0.50, b = -1.25 and the learning rate alpha = 0.50. The gradients are G_w = 1.28 / 3 and G_b = 0.68 / 3 (sums of the panel contributions divided by 3 panels). The update rule is new = old - alpha * G. We compute it in two lanes: exact, and the worksheet lane that rounds every operation to 2 decimals, half up. Step 1 is the rounding rule of the worksheet lane.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero (0.215 -> 0.22, -0.085 -> -0.09).\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `round_half_up(x)`.\n- Return `x` rounded to 2 decimals, as a float. A midpoint goes away from zero: `0.215` gives `0.22`, `0.115` gives `0.12`, `-0.085` gives `-0.09`, `2.675` gives `2.68`.\n- Use the `decimal` part of the standard library: `Decimal(str(x))`, then `.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)`. The file already imports `Decimal` and `ROUND_HALF_UP`.\n- Do not use the built-in `round()`: `round(0.215, 2)` gives `0.21`, because 0.215 is stored as 0.21499999...\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "exact_update",
+      "title": "Step 2. Exact lane: one update step",
+      "spec": "Write `exact_update(old, grad, alpha)`.\n- Return `old - alpha * grad`, as a float. Do not round.\n- Expected: w: `exact_update(0.50, 1.28 / 3, 0.50)` gives `0.286667`. b: `exact_update(-1.25, 0.68 / 3, 0.50)` gives `-1.363333`.",
+      "hints": [
+        "The step goes against the gradient: subtract.",
+        "0.50 x 0.426667 = 0.213333, and 0.50 - 0.213333 = 0.286667."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Two rounding lanes for one update\"). Write only Step 2.\n\nContext: One full-batch update of a model with w = 0.50, b = -1.25 and the learning rate alpha = 0.50. The gradients are G_w = 1.28 / 3 and G_b = 0.68 / 3 (sums of the panel contributions divided by 3 panels). The update rule is new = old - alpha * G. We compute it in two lanes: exact, and the worksheet lane that rounds every operation to 2 decimals, half up. Step 2 is the update rule in the exact lane.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef exact_update(old, grad, alpha):\n    \"\"\"Return old - alpha * grad, not rounded (the exact lane).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `exact_update(old, grad, alpha)`.\n- Return `old - alpha * grad`, as a float. Do not round.\n- Expected: w: `exact_update(0.50, 1.28 / 3, 0.50)` gives `0.286667`. b: `exact_update(-1.25, 0.68 / 3, 0.50)` gives `-1.363333`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "worksheet_update",
+      "title": "Step 3. Worksheet lane: round every operation",
+      "spec": "Write `worksheet_update(old, grad, alpha)`.\n- Operation 1: `g = round_half_up(grad)`.\n- Operation 2: `step = round_half_up(alpha * g)`.\n- Operation 3: return `round_half_up(old - step)`.\n- Use `round_half_up` from Step 1.\n- Expected: w: `worksheet_update(0.50, 1.28 / 3, 0.50)` gives `0.28` (G 0.43, step 0.215 -> 0.22). b: `worksheet_update(-1.25, 0.68 / 3, 0.50)` gives `-1.37` (G 0.23, step 0.115 -> 0.12).",
+      "hints": [
+        "Three operations, three roundings. Round the gradient first.",
+        "If you round only at the end, you get 0.29, not 0.28."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Two rounding lanes for one update\"). Write only Step 3.\n\nContext: One full-batch update of a model with w = 0.50, b = -1.25 and the learning rate alpha = 0.50. The gradients are G_w = 1.28 / 3 and G_b = 0.68 / 3 (sums of the panel contributions divided by 3 panels). The update rule is new = old - alpha * G. We compute it in two lanes: exact, and the worksheet lane that rounds every operation to 2 decimals, half up. Step 3 is the same update in the worksheet lane, which rounds after every operation.\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero (0.215 -> 0.22, -0.085 -> -0.09).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef worksheet_update(old, grad, alpha):\n    \"\"\"Worksheet lane: round grad, then round alpha * grad, then round old - step. Return the new value.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `worksheet_update(old, grad, alpha)`.\n- Operation 1: `g = round_half_up(grad)`.\n- Operation 2: `step = round_half_up(alpha * g)`.\n- Operation 3: return `round_half_up(old - step)`.\n- Use `round_half_up` from Step 1.\n- Expected: w: `worksheet_update(0.50, 1.28 / 3, 0.50)` gives `0.28` (G 0.43, step 0.215 -> 0.22). b: `worksheet_update(-1.25, 0.68 / 3, 0.50)` gives `-1.37` (G 0.23, step 0.115 -> 0.12).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the two lanes. Exact: w = 0.286667, b = -1.363333. Worksheet: w = 0.28, b = -1.37. Both are correct results of their own rule. The next forward pass of the worksheet continues with w = 0.28 and b = -1.37.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "alpha\\s*\\*",
+      "question": "Click the line in your code where the worksheet lane rounds the step.",
+      "wrong": "Not this line. Look in Step 3 for the line that rounds alpha * g.",
+      "explain": "0.50 x 0.43 = 0.215 is a midpoint. Half up gives 0.22. This rounding moves the worksheet w to 0.28."
+    },
+    {
+      "type": "choice",
+      "question": "0.286667 rounds to 0.29 at two decimals. Why does the worksheet lane give 0.28?",
+      "options": [
+        "Because the worksheet rounds down.",
+        "Because the worksheet rounded earlier operations: G_w = 0.43 and the step 0.215 -> 0.22. The lanes separated before the last operation.",
+        "Because the exact lane is wrong.",
+        "Because alpha was rounded."
+      ],
+      "answer": 1,
+      "explain": "Rounding at each operation changes the inputs of the next operation. Rounding the final exact value is a different rule and gives 0.29."
+    },
+    {
+      "type": "choice",
+      "question": "Your worksheet state is w = 0.28, b = -1.37. Which numbers go into the next step?",
+      "options": [
+        "The exact gradients with the worksheet state.",
+        "A new forward pass and new gradients computed in the worksheet lane, from w = 0.28 and b = -1.37.",
+        "The old gradients 0.43 and 0.23 again.",
+        "The exact state 0.286667 and -1.363333 with worksheet rounding."
+      ],
+      "answer": 1,
+      "explain": "Choose one lane and carry it on. Never combine one lane's gradient with the other lane's saved state."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare the line of Step 1 and the worksheet lane with your output.",
+    "line_text": "return round(x, 2)  # round to 2 decimals",
+    "wrong_line": "Not this line. Look at the midpoint 0.215 in the output of Step 1. Which function decides it?",
+    "question": "What does this mistake break?",
+    "options": [
+      "Nothing: round() rounds half up.",
+      "The midpoint 0.215 becomes 0.21, because the float 0.215 is stored as 0.21499999... The worksheet w becomes 0.29 instead of 0.28.",
+      "The exact lane changes.",
+      "Negative numbers cannot be rounded."
+    ],
+    "answer": 1,
+    "explain": "The built-in round() works on the binary float value, and 0.215 is a little below the midpoint in binary. The worksheet rule is half up on the decimal number. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Use a smaller learning rate: set `ALPHA = 0.10`. Then run the program again.",
+    "find": "^ALPHA = 0\\.50",
+    "replace": "ALPHA = 0.10",
+    "restore_find": "^ALPHA = 0\\.10",
+    "restore_replace": "ALPHA = 0.50",
+    "question": "Compare the two outputs. What are the new states?",
+    "options": [
+      "The same as before.",
+      "Exact: w = 0.457333, b = -1.272667. Worksheet: w = 0.46, b = -1.27. The steps are 5 times smaller.",
+      "Worksheet: w = 0.28, b = -1.37.",
+      "The gradients changed."
+    ],
+    "answer": 1,
+    "explain": "The gradients do not depend on alpha. The steps 0.10 x 0.43 = 0.043 -> 0.04 and 0.10 x 0.23 = 0.023 -> 0.02 are smaller, so the model moves less. Here both lanes round to the same 2-decimal state."
+  },
+  "explain": {
+    "prompt": "Why must you carry one rounding lane consistently through all steps? Answer in one sentence.",
+    "model_answer": "Each lane gives its own model state (0.286667 or 0.28), and the next forward pass and gradients depend on that state, so mixing a gradient from one lane with the state of the other lane gives numbers that belong to neither calculation.",
+    "self_check": [
+      "I said that the two lanes give different states.",
+      "I said that the next step depends on the state.",
+      "I said what goes wrong when lanes are mixed."
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "id": "22_shrink_the_step",
+  "title": "Change only b and shrink the step: the rate approaches the gradient of b",
+  "short": "Shrink the step for b",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 22,
+  "summary": "You repeat the trial on the bias with smaller and smaller steps δ = 0.1, 0.01, ..., 0.00001. Each trial starts again from b = -1.25 and changes only b. The rate ΔL / δ approaches one number, the gradient of b, about 0.226393. Then you see that rounding the probabilities to 2 decimals hides these small changes.",
+  "terms": [
+    "Mean loss (L): the mean of [-y ln(p) - (1 - y) ln(1 - p)] over the three records, at full precision.",
+    "Trial: b(new) = b + δ, with w = 0.50 fixed. Reset: every trial starts again from b = -1.25.",
+    "Rate: ΔL / δ, with ΔL = L(new) - L(old).",
+    "Gradient of b (G_b): the limit of the rate when δ goes to 0. Here about 0.226393.",
+    "Rounding hides small changes: when every p is rounded to 2 decimals, a small change of b may not change any p."
+  ],
+  "predict": {
+    "question": "The step δ for b shrinks from 0.1 to 0.00001. What happens to the rate ΔL / δ?",
+    "options": [
+      {
+        "id": "A",
+        "text": "It approaches one value, about 0.2264."
+      },
+      {
+        "id": "B",
+        "text": "It shrinks to 0, because ΔL shrinks."
+      },
+      {
+        "id": "C",
+        "text": "It grows without limit, because δ is tiny."
+      },
+      {
+        "id": "D",
+        "text": "It stays 0.238181."
+      }
+    ],
+    "answer": "A",
+    "result": "A. ΔL shrinks together with δ, so their ratio stays near one value: 0.238181, 0.227576, 0.226511, 0.226405, 0.226394. As δ shrinks, the rate approaches G_b ≈ 0.226393. With probabilities rounded to 2 decimals the small trials show ΔL = 0 instead."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "trial_row",
+      "title": "Step 1. One trial: change only b by δ",
+      "spec": "Write `trial_row(w, b, delta)`.\n- `b_new = b + delta`. w stays the same.\n- `L_old = mean_loss(w, b)`, `L_new = mean_loss(w, b_new)` (given function).\n- Return a dict with exactly the keys `\"delta\"`, `\"b_new\"`, `\"L_new\"`, `\"dL\"` (= L_new - L_old) and `\"rate\"` (= dL / delta). Do not round.\n- Expected for δ = 0.01: b_new `-1.24`, L_new `0.59852571`, dL `0.00227576`, rate `0.227576` (about).",
+      "hints": [
+        "Two calls of mean_loss: one at b, one at b + delta. w is the same in both.",
+        "rate = dL / delta. Keep every value at full precision."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Shrink the step for b\"). Write only Step 1.\n\nContext: A panel-inspection model z = w * f + b, p = sigmoid(z), with three fixed records f = [2, 3, 4], y = [0, 0, 1]. Start: w = 0.50, b = -1.25. The file already has mean_loss(w, b), the mean loss at full precision (0.59624995 at the start), round2(x) (rounds to 2 decimals, half up), and imports math. Step 1 is one trial of the bias.\n\nThe file already has these lines (outside Step 1):\n```python\ndef mean_loss(w, b): ...  # given: mean loss of the three records, full precision\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef trial_row(w, b, delta):\n    \"\"\"Return {\"delta\", \"b_new\", \"L_new\", \"dL\", \"rate\"} for one trial that changes only b.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `trial_row(w, b, delta)`.\n- `b_new = b + delta`. w stays the same.\n- `L_old = mean_loss(w, b)`, `L_new = mean_loss(w, b_new)` (given function).\n- Return a dict with exactly the keys `\"delta\"`, `\"b_new\"`, `\"L_new\"`, `\"dL\"` (= L_new - L_old) and `\"rate\"` (= dL / delta). Do not round.\n- Expected for δ = 0.01: b_new `-1.24`, L_new `0.59852571`, dL `0.00227576`, rate `0.227576` (about).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "trial_table",
+      "title": "Step 2. Many trials, each from the same start",
+      "spec": "Write `trial_table(w, b, deltas)`.\n- Return a list with `trial_row(w, b, delta)` for each delta in `deltas`, in order.\n- Reset before each trial: every trial starts from the same `b`. Do not add the deltas up.\n- Expected for the deltas `[0.1, 0.01, 0.001, 0.0001, 0.00001]`: b_new `-1.15, -1.24, -1.249, -1.2499, -1.24999`, and the rates move towards 0.226393.",
+      "hints": [
+        "One loop or list comprehension over `deltas`. Each call gets the original b.",
+        "Do not assign a new value to b inside the loop."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Shrink the step for b\"). Write only Step 2.\n\nContext: A panel-inspection model z = w * f + b, p = sigmoid(z), with three fixed records f = [2, 3, 4], y = [0, 0, 1]. Start: w = 0.50, b = -1.25. The file already has mean_loss(w, b), the mean loss at full precision (0.59624995 at the start), round2(x) (rounds to 2 decimals, half up), and imports math. Step 2 repeats the trial with smaller and smaller steps.\n\nThe file already has these lines (outside Step 2):\n```python\ndef trial_row(w, b, delta): ...  # Step 1\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef trial_table(w, b, deltas):\n    \"\"\"Return trial_row(w, b, delta) for each delta. Every trial starts from the same b.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `trial_table(w, b, deltas)`.\n- Return a list with `trial_row(w, b, delta)` for each delta in `deltas`, in order.\n- Reset before each trial: every trial starts from the same `b`. Do not add the deltas up.\n- Expected for the deltas `[0.1, 0.01, 0.001, 0.0001, 0.00001]`: b_new `-1.15, -1.24, -1.249, -1.2499, -1.24999`, and the rates move towards 0.226393.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "rounded_mean_loss",
+      "title": "Step 3. The same loss with probabilities rounded to 2 decimals",
+      "spec": "Write `rounded_mean_loss(w, b)`.\n- For each record of `F` and `Y` (given lists): `p = round2(1 / (1 + math.exp(-(w * f + b))))`.\n- The loss of the record is `-ln(p)` for y = 1 and `-ln(1 - p)` for y = 0. Use `math.log`.\n- Return the mean of the three losses. Do not round the result.\n- Expected: `rounded_mean_loss(0.50, -1.25)` returns `0.5955` (about, with p = 0.44, 0.56, 0.68). At b = -1.24 the rounded p values are the same, so the loss is the same.",
+      "hints": [
+        "Round p, not the loss. Then use the rounded p in the logarithm.",
+        "Loop over `zip(F, Y)`, add up the losses, divide by `len(F)`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Shrink the step for b\"). Write only Step 3.\n\nContext: A panel-inspection model z = w * f + b, p = sigmoid(z), with three fixed records f = [2, 3, 4], y = [0, 0, 1]. Start: w = 0.50, b = -1.25. The file already has mean_loss(w, b), the mean loss at full precision (0.59624995 at the start), round2(x) (rounds to 2 decimals, half up), and imports math. Step 3 shows what happens when a program rounds the probabilities at each step.\n\nThe file already has these lines (outside Step 3):\n```python\nF = [2, 3, 4]\nY = [0, 0, 1]\ndef round2(x): ...  # given: rounds to 2 decimals, half up\nimport math\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef rounded_mean_loss(w, b):\n    \"\"\"Return the mean loss with every probability rounded to 2 decimals first.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `rounded_mean_loss(w, b)`.\n- For each record of `F` and `Y` (given lists): `p = round2(1 / (1 + math.exp(-(w * f + b))))`.\n- The loss of the record is `-ln(p)` for y = 1 and `-ln(1 - p)` for y = 0. Use `math.log`.\n- Return the mean of the three losses. Do not round the result.\n- Expected: `rounded_mean_loss(0.50, -1.25)` returns `0.5955` (about, with p = 0.44, 0.56, 0.68). At b = -1.24 the rounded p values are the same, so the loss is the same.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1 reproduces the trial table: each b(new) is -1.25 + δ, and the rate approaches 0.226393. Part 2 uses probabilities rounded to 2 decimals: for δ = 0.01 and smaller, ΔL is 0, so the rate is 0. Rounding hides these tiny changes.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "trial_row",
+      "question": "Click the line in your code that starts every trial from the same b.",
+      "wrong": "Not this line. Look in Step 2 for the call of trial_row.",
+      "explain": "Each trial gets the original b. So every rate describes the same point, b = -1.25."
+    },
+    {
+      "type": "choice",
+      "question": "Why does Part 2 show the rate 0 for δ = 0.01?",
+      "options": [
+        "Because b did not change.",
+        "Because the rounded probabilities are the same at b = -1.25 and b = -1.24 (0.44, 0.56, 0.68), so the loss does not change.",
+        "Because the gradient is 0.",
+        "Because math.log rounds."
+      ],
+      "answer": 1,
+      "explain": "At b = -1.24 the exact p of P101 is 0.4403: it rounds to 0.44, as before. Rounding at each step hides changes that are smaller than the last decimal kept."
+    },
+    {
+      "type": "choice",
+      "question": "The smallest trial gives 0.226394. Is this the exact gradient?",
+      "options": [
+        "Yes.",
+        "No. It is a close estimate. The limit for δ -> 0 is about 0.226393.",
+        "No, the exact gradient is 0.238181.",
+        "Yes, because δ = 0.00001 is the smallest possible step."
+      ],
+      "answer": 1,
+      "explain": "A finite step always leaves a small difference. Smaller δ helps only until rounding and numerical precision interfere."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "b = row[\"b_new\"]",
+    "wrong_line": "Not this line. Look at the column b(new) in the output of this version.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The first trial is wrong.",
+      "b is not reset: each trial starts where the previous one ended (-1.15, then -1.14, ...), so the rates describe different points and do not approach 0.226393.",
+      "The rate is divided by the wrong δ.",
+      "Nothing, because the steps are small."
+    ],
+    "answer": 1,
+    "explain": "The rule is: change only b, and reset b before each trial. Without the reset, b(new) is -1.15, -1.14, -1.139, ... The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Start from another bias: in the given numbers, set `B = -1.50`. Then run the program again.",
+    "find": "^B = -1\\.25",
+    "replace": "B = -1.50",
+    "restore_find": "^B = -1\\.50",
+    "restore_replace": "B = -1.25",
+    "question": "Compare Part 1 before and after. What happened to the rates?",
+    "options": [
+      "They approach the same value, 0.226393.",
+      "They approach another value, about 0.1667: the gradient of b depends on the current parameters.",
+      "They are all 0.",
+      "They grow without limit."
+    ],
+    "answer": 1,
+    "explain": "The gradient is a local rate: it belongs to one point (w, b). At b = -1.50 the loss curve has another slope."
+  },
+  "explain": {
+    "prompt": "Why must b be reset to -1.25 before each trial? Answer in one sentence.",
+    "model_answer": "Each trial must measure the change of the loss from the same point b = -1.25, so that all rates estimate the same gradient and only the step size differs.",
+    "self_check": [
+      "I said that every trial starts from the same b.",
+      "I said that the rates then describe the same point.",
+      "I said that only δ changes from trial to trial."
+    ]
+  }
+}

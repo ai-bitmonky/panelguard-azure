@@ -1,0 +1,144 @@
+{
+  "id": "12_probability_label_action",
+  "title": "Separate probability, label and action: the label does not decide",
+  "short": "Probability, label, action",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 12,
+  "summary": "The model path goes from the readings to f, z and p. A cutoff that we choose turns p into an action: REVIEW or NO REVIEW. The decision uses p and the cutoff only. The inspector label joins only after the prediction, to judge the action.",
+  "terms": [
+    "Probability (p): a number from 0 to 1 that the model computes from the readings.",
+    "Cutoff (c): the value that we choose. REVIEW if p >= c, otherwise NO REVIEW. Here c = 0.50.",
+    "Action: REVIEW or NO REVIEW. It is the decision made from p and c.",
+    "Label (y): the inspector's recorded answer. 1 = damaged, 0 = accepted. The prediction never creates it.",
+    "Outcome: TP, FP, TN or FN. It compares the action with the label, after the prediction."
+  ],
+  "predict": {
+    "question": "Panel P102 has the readings (2, 4). The inspector found no defect on it (label 0). The model uses w = 0.50, b = -1.25 and the cutoff 0.50. Which action will the program give P102?",
+    "options": [
+      {
+        "id": "REVIEW",
+        "text": "REVIEW"
+      },
+      {
+        "id": "NO REVIEW",
+        "text": "NO REVIEW"
+      }
+    ],
+    "answer": "REVIEW",
+    "result": "The program gives P102 the action REVIEW: f = 3.0, z = 0.25, p = 0.56, and 0.56 is at or above the cutoff 0.50. The label 0 does not change this, because the label is not used to decide. Judged against the label, the action is a false alarm (FP)."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "decide_action",
+      "title": "Step 1. Action: compare p with the cutoff",
+      "spec": "Write `decide_action(p, cutoff)`.\n- Inputs: the probability `p` and the `cutoff`. Nothing else: the label is not an input.\n- Return the text `\"REVIEW\"` when `p` is at or above the cutoff. A value of `p` equal to the cutoff gives REVIEW. Otherwise return the text `\"NO REVIEW\"`.\n- Use the parameter `cutoff`, not `CUTOFF` from the top of the file.\n- Expected with the cutoff 0.50: P101 (p = 0.44) `NO REVIEW`, P102 (p = 0.56) `REVIEW`.",
+      "hints": [
+        "\"At or above\" means that the comparison includes the equal case.",
+        "One `if` is enough. Return the exact texts: capital letters, and one space in NO REVIEW."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Probability, label, action\"). Write only Step 1.\n\nContext: A small classifier for three panels. The model path turns the readings into f (mean), z = w * f + b and p = 1 / (1 + exp(-z)). A cutoff turns p into an action, REVIEW or NO REVIEW. The inspector label (1 = damaged, 0 = accepted) is used only after the prediction, to judge the action. The file already has feature(readings), score(f, w, b), probability(z) and outcome(action, label) (returns TP, FP, TN or FN). Step 1 turns the probability p into an action with a cutoff. The label is not used.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef decide_action(p, cutoff):\n    \"\"\"Return \"REVIEW\" when p is at or above the cutoff, else \"NO REVIEW\".\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `decide_action(p, cutoff)`.\n- Inputs: the probability `p` and the `cutoff`. Nothing else: the label is not an input.\n- Return the text `\"REVIEW\"` when `p` is at or above the cutoff. A value of `p` equal to the cutoff gives REVIEW. Otherwise return the text `\"NO REVIEW\"`.\n- Use the parameter `cutoff`, not `CUTOFF` from the top of the file.\n- Expected with the cutoff 0.50: P101 (p = 0.44) `NO REVIEW`, P102 (p = 0.56) `REVIEW`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "predict",
+      "title": "Step 2. The model path: readings -> f, z, p, action",
+      "spec": "Write `predict(readings, w, b, cutoff)`. It has no label parameter.\n- Compute `f = feature(readings)`, `z = score(f, w, b)`, `p = probability(z)` with the given functions, and the action with `decide_action(p, cutoff)` from Step 1.\n- Return a dict with exactly the keys `\"f\"`, `\"z\"`, `\"p\"`, `\"action\"`. Do not round.\n- Expected for P101 `(1, 3)` with w = 0.50, b = -1.25, cutoff 0.50: f `2.0`, z `-0.25`, p `0.4378`, action `NO REVIEW`.",
+      "hints": [
+        "Four lines, one per value, in the order f, z, p, action.",
+        "Use the parameters w, b and cutoff, not W, B and CUTOFF."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Probability, label, action\"). Write only Step 2.\n\nContext: A small classifier for three panels. The model path turns the readings into f (mean), z = w * f + b and p = 1 / (1 + exp(-z)). A cutoff turns p into an action, REVIEW or NO REVIEW. The inspector label (1 = damaged, 0 = accepted) is used only after the prediction, to judge the action. The file already has feature(readings), score(f, w, b), probability(z) and outcome(action, label) (returns TP, FP, TN or FN). Step 2 is the whole model path for one panel. It must work for a new panel that has no label yet.\n\nThe file already has these lines (outside Step 2):\n```python\ndef feature(readings): ...   # given: the mean\ndef score(f, w, b): ...      # given: w * f + b\ndef probability(z): ...      # given: 1 / (1 + exp(-z))\ndef decide_action(p, cutoff): ...  # Step 1\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef predict(readings, w, b, cutoff):\n    \"\"\"Return {\"f\", \"z\", \"p\", \"action\"} for one panel. There is no label here.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `predict(readings, w, b, cutoff)`. It has no label parameter.\n- Compute `f = feature(readings)`, `z = score(f, w, b)`, `p = probability(z)` with the given functions, and the action with `decide_action(p, cutoff)` from Step 1.\n- Return a dict with exactly the keys `\"f\"`, `\"z\"`, `\"p\"`, `\"action\"`. Do not round.\n- Expected for P101 `(1, 3)` with w = 0.50, b = -1.25, cutoff 0.50: f `2.0`, z `-0.25`, p `0.4378`, action `NO REVIEW`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "judge_after",
+      "title": "Step 3. Compare only after the prediction",
+      "spec": "Write `judge_after(panels, w, b, cutoff)`.\n- `panels`: a list of dicts with the keys `\"id\"`, `\"readings\"` and `\"label\"`.\n- For each panel: first the action, from `predict(readings, w, b, cutoff)` (Step 2). The label is not used for it. Then the outcome, from the given `outcome(action, label)`.\n- Return a list of dicts with the keys `\"panel\"`, `\"action\"`, `\"label\"`, `\"outcome\"`, in the order of `panels`.\n- Expected: P101 `NO REVIEW`, label 0, `TN`. P102 `REVIEW`, label 0, `FP`. P103 `REVIEW`, label 1, `TP`.",
+      "hints": [
+        "`predict(...)[\"action\"]` gives the action. Only after that, read `panel[\"label\"]`.",
+        "If you change a label, the action of that panel must stay the same. Only the outcome may change."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Probability, label, action\"). Write only Step 3.\n\nContext: A small classifier for three panels. The model path turns the readings into f (mean), z = w * f + b and p = 1 / (1 + exp(-z)). A cutoff turns p into an action, REVIEW or NO REVIEW. The inspector label (1 = damaged, 0 = accepted) is used only after the prediction, to judge the action. The file already has feature(readings), score(f, w, b), probability(z) and outcome(action, label) (returns TP, FP, TN or FN). Step 3 joins the inspector label to the decision, only to measure if the decision was right.\n\nThe file already has these lines (outside Step 3):\n```python\ndef predict(readings, w, b, cutoff): ...  # Step 2: returns {\"f\", \"z\", \"p\", \"action\"}\ndef outcome(action, label): ...  # given: returns \"TP\", \"FP\", \"TN\" or \"FN\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef judge_after(panels, w, b, cutoff):\n    \"\"\"Return {\"panel\", \"action\", \"label\", \"outcome\"} per panel: decide first, then compare with the label.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `judge_after(panels, w, b, cutoff)`.\n- `panels`: a list of dicts with the keys `\"id\"`, `\"readings\"` and `\"label\"`.\n- For each panel: first the action, from `predict(readings, w, b, cutoff)` (Step 2). The label is not used for it. Then the outcome, from the given `outcome(action, label)`.\n- Return a list of dicts with the keys `\"panel\"`, `\"action\"`, `\"label\"`, `\"outcome\"`, in the order of `panels`.\n- Expected: P101 `NO REVIEW`, label 0, `TN`. P102 `REVIEW`, label 0, `FP`. P103 `REVIEW`, label 1, `TP`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1 has no label column: the model decides from the readings only. P101: 0.44 < 0.50, so NO REVIEW; compared with its label 0 after the prediction, this is a true negative (TN). P102 gets REVIEW although its label is 0: Part 2 shows this action as FP, a false alarm.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "(>=|<=|>|<)",
+      "question": "Click the line in your code that turns the probability into an action.",
+      "wrong": "Not this line. Look in Step 1 for the line that compares p with the cutoff.",
+      "explain": "This comparison is the only place where a probability becomes an action. The cutoff is a choice: change it, and the actions change, but p stays the same."
+    },
+    {
+      "type": "choice",
+      "question": "Which of your three functions use the inspector label?",
+      "options": [
+        "decide_action",
+        "predict",
+        "judge_after only",
+        "all three"
+      ],
+      "answer": 2,
+      "explain": "decide_action and predict have no label parameter. Only judge_after reads the label, after the action is fixed. This is why predict can decide for a new panel that has no label yet."
+    },
+    {
+      "type": "choice",
+      "question": "The inspector changes the label of P101 from 0 to 1. What changes in the output of your program?",
+      "options": [
+        "The action of P101.",
+        "p of P101.",
+        "Only the outcome of P101: TN becomes FN.",
+        "Nothing."
+      ],
+      "answer": 2,
+      "explain": "The prediction never uses the label, so f, z, p and the action stay the same. The judgement changes: NO REVIEW for a damaged panel is a missed defect (FN)."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and prints the same table for the three panels. It has one mistake.",
+    "line_text": "if p > cutoff:",
+    "wrong_line": "Not this line. Compare each function with its docstring. One function does not do what its docstring says.",
+    "question": "What does this mistake break?",
+    "options": [
+      "P101 gets the wrong action.",
+      "A panel with p exactly equal to the cutoff gets NO REVIEW instead of REVIEW.",
+      "The probability can be above 1.",
+      "The label is used to choose the action."
+    ],
+    "answer": 1,
+    "explain": "The docstring and the rule say: REVIEW if p >= c. `>` leaves out the equal case. The three panels do not show it, because none of them has p = 0.50. A panel with z = 0 has p = 0.50 and would get NO REVIEW. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Change the cutoff from 0.50 to 0.40: in the given numbers, set `CUTOFF = 0.40`. Then run the program again.",
+    "find": "^CUTOFF = 0\\.50",
+    "replace": "CUTOFF = 0.40",
+    "restore_find": "^CUTOFF = 0\\.40",
+    "restore_replace": "CUTOFF = 0.50",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "f, z and p of every panel.",
+      "Only the action of P101, and so its outcome: TN becomes FP.",
+      "The action of every panel.",
+      "Nothing, because the cutoff is not used."
+    ],
+    "answer": 1,
+    "explain": "p of P101 is 0.44. It is below 0.50 but above 0.40, so its action becomes REVIEW. f, z and p do not change, because only the action uses the cutoff. Now there are 2 false alarms (FP 2). A lower cutoff sends more panels to review."
+  },
+  "explain": {
+    "prompt": "Why is a probability not a label? Answer in one sentence.",
+    "model_answer": "A probability is a number from 0 to 1 that the model computes from the readings, a label is the answer that the inspector recorded, and the action comes from the probability and a cutoff that we choose, while the label is used only afterwards to judge the action.",
+    "self_check": [
+      "I said that the model computes the probability from the readings.",
+      "I said that the label is the inspector's answer, not a model output.",
+      "I said that a cutoff turns the probability into an action, and the label only judges that action."
+    ]
+  }
+}

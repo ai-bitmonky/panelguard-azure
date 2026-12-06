@@ -1,0 +1,147 @@
+{
+  "id": "75_cutoff_on_frozen_scores",
+  "title": "Moving the cutoff on frozen scores cannot meet every target",
+  "short": "Cutoffs on frozen scores",
+  "minutes": "7 to 8",
+  "part": "Rare defects",
+  "order": 75,
+  "summary": "Training weights change the fitted parameters. The action cutoff only changes the decisions from already computed scores. On a frozen validation set (10 damaged, 990 accepted, given as score groups) you count the outcomes for a cutoff, find the highest cutoff with 100% recall, and show that no cutoff meets 100% recall AND FP <= 1.",
+  "terms": [
+    "Frozen scores: the scores of a fixed, trained model. Changing the cutoff does not retrain the model.",
+    "Score group: a pair (score, number of panels). (0.4, 15) means 15 panels have the score 0.4.",
+    "Recall: TP / (TP + FN). Precision: TP / (TP + FP).",
+    "Feasible: a cutoff exists that meets all targets at the same time."
+  ],
+  "predict": {
+    "question": "Damaged panels: 6 at score 0.8, 2 at 0.6, 2 at 0.4. Accepted panels: 1 at 0.8, 4 at 0.6, 15 at 0.4, 970 at 0.1. Can any cutoff give 100% recall AND at most 1 false positive?",
+    "options": [
+      {
+        "id": "yes, 0.30",
+        "text": "Yes, the cutoff 0.30"
+      },
+      {
+        "id": "yes, 0.70",
+        "text": "Yes, the cutoff 0.70"
+      },
+      {
+        "id": "no",
+        "text": "No cutoff can"
+      }
+    ],
+    "answer": "no",
+    "result": "No. To catch the two defects at 0.4, the cutoff must be 0.4 or lower, and then all 20 accepted panels with a score of 0.4 or more are reviewed too: FP = 20. A higher cutoff misses defects. Improve the scores, the information or the procedure instead."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "counts_at_cutoff",
+      "title": "Step 1. Count outcomes on grouped, frozen scores",
+      "spec": "Write `counts_at_cutoff(damaged, accepted, cutoff)`.\n- `damaged` and `accepted` are lists of pairs `(score, number of panels with this score)`.\n- A panel gets REVIEW when its score is at or above the cutoff (`>=`).\n- TP = damaged panels with REVIEW. FN = the other damaged panels. FP = accepted panels with REVIEW. TN = the other accepted panels. Count panels: add the numbers, not the pairs.\n- Return a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Expected at c = 0.50: TP 8, FN 2, FP 5, TN 985. At c = 0.30: TP 10, FN 0, FP 20, TN 970.",
+      "hints": [
+        "`sum(n for score, n in damaged if score >= cutoff)` counts the reviewed damaged panels.",
+        "FN = all damaged panels - TP. TN = all accepted panels - FP."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Cutoffs on frozen scores\"). Write only Step 1.\n\nContext: A frozen metal-panel inspection model has scored a validation set. The scores are given as groups: lists of pairs (score, number of panels). A panel gets REVIEW when score >= cutoff. Outcomes: TP = damaged and reviewed, FN = damaged and missed, FP = accepted but reviewed, TN = accepted and not reviewed. Target: 100% recall AND FP <= max_fp. Step 1 counts TP, FN, FP, TN for one cutoff on a frozen validation set given as score groups.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef counts_at_cutoff(damaged, accepted, cutoff):\n    \"\"\"Return {\"TP\", \"FN\", \"FP\", \"TN\"} for REVIEW when score >= cutoff. Groups are (score, count).\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `counts_at_cutoff(damaged, accepted, cutoff)`.\n- `damaged` and `accepted` are lists of pairs `(score, number of panels with this score)`.\n- A panel gets REVIEW when its score is at or above the cutoff (`>=`).\n- TP = damaged panels with REVIEW. FN = the other damaged panels. FP = accepted panels with REVIEW. TN = the other accepted panels. Count panels: add the numbers, not the pairs.\n- Return a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Expected at c = 0.50: TP 8, FN 2, FP 5, TN 985. At c = 0.30: TP 10, FN 0, FP 20, TN 970.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "full_recall_cutoff",
+      "title": "Step 2. The highest cutoff that still catches every defect",
+      "spec": "Write `full_recall_cutoff(damaged)`.\n- Return the highest cutoff at which every damaged panel gets REVIEW (score >= cutoff): this is the lowest score among the damaged groups.\n- Any higher cutoff misses at least one defect.\n- When `damaged` is empty, return `None`.\n- Return only the score, a number.\n- Expected for DAMAGED: `0.4`.",
+      "hints": [
+        "`min(score for score, n in damaged)`.",
+        "Check for an empty list first."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Cutoffs on frozen scores\"). Write only Step 2.\n\nContext: A frozen metal-panel inspection model has scored a validation set. The scores are given as groups: lists of pairs (score, number of panels). A panel gets REVIEW when score >= cutoff. Outcomes: TP = damaged and reviewed, FN = damaged and missed, FP = accepted but reviewed, TN = accepted and not reviewed. Target: 100% recall AND FP <= max_fp. Step 2 finds where 100% recall starts on the frozen scores.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef full_recall_cutoff(damaged):\n    \"\"\"Return the highest cutoff that still reviews every damaged panel, or None if there is none.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `full_recall_cutoff(damaged)`.\n- Return the highest cutoff at which every damaged panel gets REVIEW (score >= cutoff): this is the lowest score among the damaged groups.\n- Any higher cutoff misses at least one defect.\n- When `damaged` is empty, return `None`.\n- Return only the score, a number.\n- Expected for DAMAGED: `0.4`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "feasible",
+      "title": "Step 3. Is the target possible with any cutoff?",
+      "spec": "Write `feasible(damaged, accepted, max_fp)`.\n- Get `c = full_recall_cutoff(damaged)` (Step 2).\n- Count FP at c with `counts_at_cutoff` (Step 1).\n- Return `(c, FP, FP <= max_fp)`.\n- Why one cutoff is enough: a higher cutoff misses a defect; a lower cutoff can only add reviews, so FP cannot go down. If the target fails at c, it fails at every cutoff.\n- Expected: `(0.4, 20, False)`.",
+      "hints": [
+        "Three lines: the cutoff, the FP at it, and the return.",
+        "`counts_at_cutoff(...)[\"FP\"]` is the number of false positives."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Cutoffs on frozen scores\"). Write only Step 3.\n\nContext: A frozen metal-panel inspection model has scored a validation set. The scores are given as groups: lists of pairs (score, number of panels). A panel gets REVIEW when score >= cutoff. Outcomes: TP = damaged and reviewed, FN = damaged and missed, FP = accepted but reviewed, TN = accepted and not reviewed. Target: 100% recall AND FP <= max_fp. Step 3 decides if 100% recall and FP <= max_fp can be met together by moving only the cutoff.\n\nThe file already has these lines (outside Step 3):\n```python\ndef counts_at_cutoff(damaged, accepted, cutoff): ...  # Step 1\ndef full_recall_cutoff(damaged): ...  # Step 2\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef feasible(damaged, accepted, max_fp):\n    \"\"\"Return (cutoff, FP at that cutoff, True/False): can 100% recall come with FP <= max_fp?\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `feasible(damaged, accepted, max_fp)`.\n- Get `c = full_recall_cutoff(damaged)` (Step 2).\n- Count FP at c with `counts_at_cutoff` (Step 1).\n- Return `(c, FP, FP <= max_fp)`.\n- Why one cutoff is enough: a higher cutoff misses a defect; a lower cutoff can only add reviews, so FP cannot go down. If the target fails at c, it fails at every cutoff.\n- Expected: `(0.4, 20, False)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table: c = 0.70 gives recall 60.0% and precision 85.7%; c = 0.50 gives 80.0% and 61.5%; c = 0.30 gives 100.0% and 33.3%. The highest cutoff with 100% recall is 0.40, and it has 20 false positives. The target is not met by any cutoff.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:>=))",
+      "question": "Click the line in Step 1 that counts the damaged panels with REVIEW.",
+      "wrong": "Not this line. Look in Step 1 for the line that adds the damaged panels with score >= cutoff.",
+      "explain": "This line adds n, the number of panels in each group. With 'score >= cutoff', a score equal to the cutoff gets REVIEW."
+    },
+    {
+      "type": "choice",
+      "question": "You lower the cutoff from 0.50 to 0.30. What can happen to recall and precision on these frozen scores?",
+      "options": [
+        "Recall can go down.",
+        "Recall cannot go down. Precision need not always fall: count the actual outcomes.",
+        "Both always go up.",
+        "Nothing, the scores are frozen."
+      ],
+      "answer": 1,
+      "explain": "A lower cutoff only adds reviews, so TP cannot fall. Precision depends on which panels are added. Here it falls from 61.5% to 33.3%, but that is a count, not a rule."
+    },
+    {
+      "type": "choice",
+      "question": "No cutoff meets the target. What is the right next step?",
+      "options": [
+        "Report the cutoff 0.30 as a success, because recall is 100%.",
+        "Do not claim success by moving the cutoff. Improve the scores, the information or the operating procedure, for example with new training candidates compared on validation.",
+        "Lower the target to FP <= 20 without saying so.",
+        "Choose the cutoff on the test set."
+      ],
+      "answer": 1,
+      "explain": "The cutoff only moves along the existing scores. If the scores do not separate the classes enough, only a better model or better evidence can help."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "tp = sum(1 for score, n in damaged if score >= cutoff)",
+    "wrong_line": "Not this line. Compare Step 1 with its spec. Look at what is counted.",
+    "question": "What does this mistake break?",
+    "options": [
+      "Scores equal to the cutoff are missed.",
+      "TP counts score groups, not panels: at 0.30 TP is 3 and FN is 7, so recall looks like 30%.",
+      "FP counts groups too.",
+      "The table has the wrong cutoffs."
+    ],
+    "answer": 1,
+    "explain": "Each pair (score, n) is a group of n panels. Adding 1 per group counts 3 groups instead of 10 panels. FP still counts panels, so the table mixes two units. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Suppose a better model gives every damaged panel the score 0.8: set `DAMAGED = [(0.8, 6), (0.8, 2), (0.8, 2)]`. Then run the program again.",
+    "find": "^DAMAGED = \\[\\(0\\.8, 6\\), \\(0\\.6, 2\\), \\(0\\.4, 2\\)\\]",
+    "replace": "DAMAGED = [(0.8, 6), (0.8, 2), (0.8, 2)]",
+    "restore_find": "^DAMAGED = \\[\\(0\\.8, 6\\), \\(0\\.8, 2\\), \\(0\\.8, 2\\)\\]",
+    "restore_replace": "DAMAGED = [(0.8, 6), (0.6, 2), (0.4, 2)]",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing, the cutoffs are the same.",
+      "Recall is 100% at every shown cutoff; the highest full-recall cutoff is 0.80 with FP 1, so the target is met.",
+      "Only precision changes.",
+      "The target is met at 0.30 only."
+    ],
+    "answer": 1,
+    "explain": "The cutoffs did not change. The scores did. With all defects at 0.8, the cutoff 0.8 catches all 10 and reviews only 1 accepted panel. Better scores, not a different cutoff, made the target feasible."
+  },
+  "explain": {
+    "prompt": "Why can moving the cutoff not fix a model whose frozen scores do not separate the classes? Answer in one sentence.",
+    "model_answer": "The cutoff only chooses a point on the existing scores, and catching the lowest-scored defect also reviews every accepted panel at or above that score, so only better scores or better evidence can lower the false positives at 100% recall.",
+    "self_check": [
+      "I said that the cutoff does not change the scores.",
+      "I said that full recall forces the cutoff down to the lowest defect score.",
+      "I said that better scores or evidence are needed, not a different cutoff."
+    ]
+  }
+}

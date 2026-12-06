@@ -1,0 +1,147 @@
+{
+  "id": "60_scaling_declared_recipe",
+  "title": "Scaling changes the numerical ruler, not the panel: divide by a declared reference",
+  "short": "Scaling with a declared recipe",
+  "minutes": "6 to 8",
+  "part": "Whole surface",
+  "order": 60,
+  "summary": "A scaled value is a measurement divided by a reference size in the same unit: 8 mm / 10 mm = 0.80, and 0.008 m / 0.010 m = 0.80. The saved model uses a declared recipe of divisors for its six features [5, 5, 5, 10, 5, 1]. You write the scaling, apply the recipe to one panel record, and list the values outside -1 to 1: scaling does not clip and keeps the sign.",
+  "terms": [
+    "Scaled value: measurement / reference, both in the same unit. 0.80 means 80% of the reference.",
+    "Recipe: the declared divisors of the features. f, h, d: 5 brightness units. L: 10 mm. A: 5 mm². T: 1.",
+    "Clip: cut a value to a limit, for example to 1. Scaling here does NOT clip.",
+    "L, A, T: crack length (mm), missing chip area (mm²) and texture score from the whole-surface cards."
+  ],
+  "predict": {
+    "question": "A panel has the contrast h = 6 brightness units. The declared recipe divides h by 5. What is the scaled h?",
+    "options": [
+      {
+        "id": "1.0",
+        "text": "1.0"
+      },
+      {
+        "id": "1.2",
+        "text": "1.2"
+      },
+      {
+        "id": "0.83",
+        "text": "0.83"
+      }
+    ],
+    "answer": "1.2",
+    "result": "The scaled h is 6 / 5 = 1.2. Scaling does not clip: a value above the reference size gives a scaled value above 1. 1.0 would be a clipped value; 0.83 would divide by 6, a different recipe."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "scaled",
+      "title": "Step 1. A scaled value: measurement / reference",
+      "spec": "Write `scaled(value, reference)`.\n- Return `value / reference`. The two must be in the same unit; the unit cancels.\n- Do not clip the result to 0..1, and keep the sign.\n- Expected: `scaled(8, 10)` and `scaled(0.008, 0.010)` both give `0.8`. `scaled(6, 5)` gives `1.2`. `scaled(-6, 5)` gives `-1.2`.",
+      "hints": [
+        "One division.",
+        "Do not use min(), max() or abs(): 1.2 and -1.2 are valid scaled values."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Scaling with a declared recipe\"). Write only Step 1.\n\nContext: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm²) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 10, \"A\": 5, \"T\": 1}. Scaling does not clip and keeps the sign. Step 1 divides one measurement by its reference size.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef scaled(value, reference):\n    \"\"\"Return value / reference. Both must be in the same unit. Do not clip; keep the sign.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `scaled(value, reference)`.\n- Return `value / reference`. The two must be in the same unit; the unit cancels.\n- Do not clip the result to 0..1, and keep the sign.\n- Expected: `scaled(8, 10)` and `scaled(0.008, 0.010)` both give `0.8`. `scaled(6, 5)` gives `1.2`. `scaled(-6, 5)` gives `-1.2`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "scale_record",
+      "title": "Step 2. Apply the declared recipe to a record",
+      "spec": "Write `scale_record(record, recipe)`.\n- Inputs: a dict feature name -> value, and the recipe, a dict feature name -> divisor.\n- Return a new dict with one entry for every name in the recipe: `scaled(record[name], recipe[name])`.\n- Names in the record that are not in the recipe are left out.\n- Expected for RECORD: f `0.8`, h `1.2`, d `-1.2`, L `0.8`, A `0.64`, T `0.8`.",
+      "hints": [
+        "Loop over `recipe.items()`: each item is (name, divisor).",
+        "A dict comprehension builds the new dict in one line."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Scaling with a declared recipe\"). Write only Step 2.\n\nContext: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm²) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 10, \"A\": 5, \"T\": 1}. Scaling does not clip and keeps the sign. Step 2 applies the declared divisors to every feature. It may use scaled from Step 1, which is already in the file.\n\nThe file already has these lines (outside Step 2):\n```python\ndef scaled(value, reference):\n    \"\"\"Return value / reference. Both must be in the same unit. Do not clip; keep the sign.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef scale_record(record, recipe):\n    \"\"\"Return a new dict: for every feature name in the recipe, scaled(record[name], recipe[name]).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `scale_record(record, recipe)`.\n- Inputs: a dict feature name -> value, and the recipe, a dict feature name -> divisor.\n- Return a new dict with one entry for every name in the recipe: `scaled(record[name], recipe[name])`.\n- Names in the record that are not in the recipe are left out.\n- Expected for RECORD: f `0.8`, h `1.2`, d `-1.2`, L `0.8`, A `0.64`, T `0.8`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "outside_unit_range",
+      "title": "Step 3. Which scaled values lie outside -1 to 1?",
+      "spec": "Write `outside_unit_range(values)`.\n- Input: a dict feature name -> scaled value.\n- Return the sorted list of the names whose value is below -1 or above 1. Exactly 1 or -1 is inside.\n- Expected for the scaled RECORD: `['d', 'h']`.",
+      "hints": [
+        "abs(v) > 1 covers both sides.",
+        "`sorted(...)` returns a sorted list."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Scaling with a declared recipe\"). Write only Step 3.\n\nContext: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm²) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 10, \"A\": 5, \"T\": 1}. Scaling does not clip and keeps the sign. Step 3 shows that scaling without clipping can give values outside -1 to 1.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef outside_unit_range(values):\n    \"\"\"Return the sorted list of the names whose value is below -1 or above 1.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `outside_unit_range(values)`.\n- Input: a dict feature name -> scaled value.\n- Return the sorted list of the names whose value is below -1 or above 1. Exactly 1 or -1 is inside.\n- Expected for the scaled RECORD: `['d', 'h']`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: 8 mm / 10 mm and 0.008 m / 0.010 m both give 0.80, but 0.008 m / 10 mm gives 0.0008: the units must match. Part 2: the recipe gives f 0.80, h 1.20, d -1.20, L 0.80, A 0.64, T 0.80. Part 3: h and d lie outside -1 to 1. That is allowed.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "/",
+      "question": "Click the line in your code that turns a measurement into a scaled value.",
+      "wrong": "Not this line. Look in Step 1 for the division.",
+      "explain": "Dividing by a reference in the same unit removes the unit. The result says how large the measurement is compared with the reference: 0.80 = 80% of 10 mm."
+    },
+    {
+      "type": "choice",
+      "question": "The scaled crack length is 0.80. What does 0.80 mean?",
+      "options": [
+        "The probability of damage is 80%.",
+        "The crack is 80% of the chosen reference length (8 mm of 10 mm).",
+        "80% of the panel is cracked.",
+        "The model is 80% sure."
+      ],
+      "answer": 1,
+      "explain": "A scaled value is a measurement on a new numerical ruler. The probability of damage comes only from the model's score."
+    },
+    {
+      "type": "choice",
+      "question": "The largest L in the training records is 9 mm. May you change the L divisor from 10 to 9 for the saved model?",
+      "options": [
+        "Yes. 9 is the better number.",
+        "No. The saved weights were fitted with the recipe [5, 5, 5, 10, 5, 1]. A new recipe needs a newly trained model.",
+        "Yes, if the test panels also have L up to 9 mm.",
+        "No, because 9 is not a round number."
+      ],
+      "answer": 1,
+      "explain": "The divisors are a declared choice, not a learned optimum. Keep units, scale and fitted coefficients together: changing one without the others changes every score."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Compare its Part 2 and Part 3 with yours.",
+    "line_text": "return min(max(ratio, -1.0), 1.0)",
+    "wrong_line": "Not this line. Compare each function with its docstring. Look for the words \"Do not clip\".",
+    "question": "What does this mistake break?",
+    "options": [
+      "The units of the record.",
+      "Values are clipped to -1..1: h = 6 becomes 1.0 instead of 1.2, and d = -6 becomes -1.0. The model then gets different inputs from the ones it was trained with.",
+      "The sign of d is lost.",
+      "L is divided by the wrong divisor."
+    ],
+    "answer": 1,
+    "explain": "The docstring says: do not clip. Clipping makes h = 5 and h = 6 look the same, and it changes the inputs that the fitted weights expect. Part 3 then reports no value outside -1 to 1. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Try another divisor for L: in the given numbers, change `\"L\": 10` in RECIPE to `\"L\": 9`. Then run the program again.",
+    "find": "^RECIPE = \\{\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 10, ",
+    "replace": "RECIPE = {\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 9, ",
+    "restore_find": "^RECIPE = \\{\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 9, ",
+    "restore_replace": "RECIPE = {\"f\": 5, \"h\": 5, \"d\": 5, \"L\": 10, ",
+    "question": "Compare the two outputs. What changed, and what does it mean for the saved model?",
+    "options": [
+      "Nothing changed.",
+      "The scaled L is 0.89 instead of 0.80. The saved weights expect the old recipe, so this recipe needs a newly trained model.",
+      "All scaled values changed.",
+      "L is now outside -1 to 1."
+    ],
+    "answer": 1,
+    "explain": "Only L changes. The physical crack is the same, but the number that the model receives is different. A recipe is part of the saved procedure; change it only together with a new training."
+  },
+  "explain": {
+    "prompt": "What does scaling change, and what does it not change? Answer in one sentence.",
+    "model_answer": "Scaling changes the numbers that describe a measurement, by dividing them by a declared reference in the same unit, but it does not change the panel, it does not clip, and the fitted model must always get the same recipe it was trained with.",
+    "self_check": [
+      "I said that scaling divides by a reference in the same unit.",
+      "I said that the panel (the physical measurement) does not change.",
+      "I said that the saved model needs the same recipe it was trained with."
+    ]
+  }
+}

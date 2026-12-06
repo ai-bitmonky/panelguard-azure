@@ -1,0 +1,152 @@
+{
+  "id": "17_same_action_different_loss",
+  "title": "The recorded label chooses q: two missed defects get the same action but different losses",
+  "short": "Same action, different loss",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 17,
+  "summary": "One probability p gives two different outputs. The action uses p and the cutoff, not the label. The loss uses q, the probability of the label that the inspector recorded. Panels A and B are both damaged and both get NO REVIEW, but B gets a much larger loss, because the model was confident and wrong.",
+  "terms": [
+    "p: the model's estimate of damaged, from 0 to 1.",
+    "Probability bar: damaged p and accepted 1 - p. The two parts add up to 1.",
+    "q: the selection probability. The recorded label y chooses it: y = 1 gives q = p, y = 0 gives q = 1 - p. It is not the larger side of the bar.",
+    "Loss: -ln(q). Action: REVIEW if p >= cutoff, else NO REVIEW.",
+    "Missed defect: a damaged panel (y = 1) with the action NO REVIEW (a false negative)."
+  ],
+  "predict": {
+    "question": "A panel has p = 0.44 and the inspector recorded the label y = 1 (damaged). What is q, the probability that the loss uses?",
+    "options": [
+      {
+        "id": "0.44",
+        "text": "0.44"
+      },
+      {
+        "id": "0.56",
+        "text": "0.56"
+      },
+      {
+        "id": "0.50",
+        "text": "0.50"
+      },
+      {
+        "id": "1.00",
+        "text": "1.00"
+      }
+    ],
+    "answer": "0.44",
+    "result": "q = 0.44. The recorded label is damaged, so q = p, even though 0.44 is the smaller side of the bar. With y = 0 (as for P101), q would be 1 - 0.44 = 0.56."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "panel_result",
+      "title": "Step 1. Two outputs from one p: the action and the loss",
+      "spec": "Write `panel_result(p, y, cutoff)`.\n- `action` = `decide_action(p, cutoff)`. It does not use y.\n- `q` = `q_for_label(p, y)`: the probability of the recorded label, not the larger side of the bar.\n- Return a dict with exactly the keys `\"action\"`, `\"q\"`, `\"loss\"` (= `loss(q)`). Do not round.\n- Expected for panel A (p = 0.49, y = 1, cutoff 0.50): action `NO REVIEW`, q `0.49`, loss `0.71335`. For P101 (p = 0.44, y = 0): q `0.56`.",
+      "hints": [
+        "The action and q come from different inputs: the action from p and the cutoff, q from p and y.",
+        "Do not use `max(p, 1 - p)`: the recorded label chooses the side, also when it is the smaller one."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same action, different loss\"). Write only Step 1.\n\nContext: A panel-inspection model gives p, the probability of damaged. The action is REVIEW if p >= cutoff, else NO REVIEW. The recorded label y (1 = damaged, 0 = accepted) chooses q: p for y = 1, 1 - p for y = 0. The loss is -ln(q). The file already has decide_action(p, cutoff), q_for_label(p, y) and loss(q). Step 1 computes the action and the loss of one panel.\n\nThe file already has these lines (outside Step 1):\n```python\ndef decide_action(p, cutoff): ...  # given: \"REVIEW\" if p >= cutoff else \"NO REVIEW\"\ndef q_for_label(p, y): ...         # given: p for y = 1, 1 - p for y = 0\ndef loss(q): ...                   # given: -ln(q)\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef panel_result(p, y, cutoff):\n    \"\"\"Return {\"action\", \"q\", \"loss\"} for one panel.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `panel_result(p, y, cutoff)`.\n- `action` = `decide_action(p, cutoff)`. It does not use y.\n- `q` = `q_for_label(p, y)`: the probability of the recorded label, not the larger side of the bar.\n- Return a dict with exactly the keys `\"action\"`, `\"q\"`, `\"loss\"` (= `loss(q)`). Do not round.\n- Expected for panel A (p = 0.49, y = 1, cutoff 0.50): action `NO REVIEW`, q `0.49`, loss `0.71335`. For P101 (p = 0.44, y = 0): q `0.56`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "missed_defects",
+      "title": "Step 2. Find the missed defects",
+      "spec": "Write `missed_defects(panels, cutoff)`.\n- `panels`: a list of dicts with the keys `\"panel\"`, `\"p\"` and `\"y\"`.\n- Return the list of the panel names that are damaged (y = 1) and get the action NO REVIEW, in the order of `panels`. Use `panel_result` from Step 1 or `decide_action`.\n- Expected with the given panels and the cutoff 0.50: `[\"A\", \"B\"]`.",
+      "hints": [
+        "Two conditions: the label is 1 and the action is NO REVIEW.",
+        "P101 also gets NO REVIEW, but it is accepted (y = 0): that is a true negative, not a miss."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same action, different loss\"). Write only Step 2.\n\nContext: A panel-inspection model gives p, the probability of damaged. The action is REVIEW if p >= cutoff, else NO REVIEW. The recorded label y (1 = damaged, 0 = accepted) chooses q: p for y = 1, 1 - p for y = 0. The loss is -ln(q). The file already has decide_action(p, cutoff), q_for_label(p, y) and loss(q). Step 2 finds the false negatives: damaged panels that are not sent for review.\n\nThe file already has these lines (outside Step 2):\n```python\ndef panel_result(p, y, cutoff): ...  # Step 1: returns {\"action\", \"q\", \"loss\"}\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef missed_defects(panels, cutoff):\n    \"\"\"Return the names of the damaged panels (y = 1) that get NO REVIEW, in order.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `missed_defects(panels, cutoff)`.\n- `panels`: a list of dicts with the keys `\"panel\"`, `\"p\"` and `\"y\"`.\n- Return the list of the panel names that are damaged (y = 1) and get the action NO REVIEW, in the order of `panels`. Use `panel_result` from Step 1 or `decide_action`.\n- Expected with the given panels and the cutoff 0.50: `[\"A\", \"B\"]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "rank_by_loss",
+      "title": "Step 3. Rank the panels by loss",
+      "spec": "Write `rank_by_loss(panels, cutoff)`.\n- Return a list of `(panel name, loss)` pairs for all panels, sorted by the loss from the largest to the smallest. The loss comes from `panel_result` (Step 1). Do not round.\n- Expected with the given panels: B (4.60517) first, then A (0.71335), then P101.",
+      "hints": [
+        "Build the list of pairs first. Then sort it.",
+        "`sorted(pairs, key=lambda pair: pair[1], reverse=True)` sorts by the second value, largest first."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same action, different loss\"). Write only Step 3.\n\nContext: A panel-inspection model gives p, the probability of damaged. The action is REVIEW if p >= cutoff, else NO REVIEW. The recorded label y (1 = damaged, 0 = accepted) chooses q: p for y = 1, 1 - p for y = 0. The loss is -ln(q). The file already has decide_action(p, cutoff), q_for_label(p, y) and loss(q). Step 3 shows which wrong prediction the loss punishes most.\n\nThe file already has these lines (outside Step 3):\n```python\ndef panel_result(p, y, cutoff): ...  # Step 1\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef rank_by_loss(panels, cutoff):\n    \"\"\"Return [(name, loss)] for all panels, the largest loss first.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `rank_by_loss(panels, cutoff)`.\n- Return a list of `(panel name, loss)` pairs for all panels, sorted by the loss from the largest to the smallest. The loss comes from `panel_result` (Step 1). Do not round.\n- Expected with the given panels: B (4.60517) first, then A (0.71335), then P101.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output. A and B are both damaged and both get NO REVIEW: the same wrong action. Their losses are 0.71335 and 4.60517. B's model was confident and wrong (p = 0.01), so its q = 0.01 is tiny and its loss is large. P101 also gets NO REVIEW, but it is accepted, so it is not a missed defect.",
+  "review": [
+    {
+      "type": "choice",
+      "question": "Why are the losses of A and B different, although both are damaged and both get NO REVIEW?",
+      "options": [
+        "Because the cutoff is different for A and B.",
+        "Because the action uses only p < 0.50, but the loss uses q = p of the recorded label: 0.49 for A, 0.01 for B, and -ln(0.01) is much larger.",
+        "Because B has a larger defect.",
+        "Because the loss uses the action."
+      ],
+      "answer": 1,
+      "explain": "The action has two values only. The loss measures how much probability the model gave to the recorded label. A confident wrong prediction gets a larger loss."
+    },
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "q_for_label|\\bq\\b",
+      "question": "Click the line in your code that chooses q.",
+      "wrong": "Not this line. Look in Step 1 for the line that uses the label y.",
+      "explain": "The label y chooses which side of the bar is judged. The action line does not use y."
+    },
+    {
+      "type": "choice",
+      "question": "Panel C is damaged (y = 1) with p = 0.70 and the cutoff 0.50. What does your panel_result give?",
+      "options": [
+        "REVIEW, q = 0.70, loss 0.357",
+        "NO REVIEW, q = 0.30, loss 1.204",
+        "REVIEW, q = 0.30, loss 1.204",
+        "REVIEW, q = 1.00, loss 0"
+      ],
+      "answer": 0,
+      "explain": "0.70 >= 0.50 gives REVIEW. The label is damaged, so q = p = 0.70 and the loss is -ln(0.70) = 0.357: small but not 0, because the model was not fully sure."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "q = max(p, 1 - p)",
+    "wrong_line": "Not this line. Look at how Step 1 chooses q.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The action of panel A.",
+      "q is the larger side of the bar, not the probability of the recorded label. Panel B gets q = 0.99 and almost no loss, although it is a confident wrong prediction.",
+      "The loss is negative.",
+      "Nothing for P101, so nothing at all."
+    ],
+    "answer": 1,
+    "explain": "Use the probability of the recorded class, not the larger side of the bar. For P101 both give 0.56, so that row looks right. For the damaged panels A and B the label is the smaller side. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Lower the cutoff: in the given numbers, set `CUTOFF = 0.45`. Then run the program again.",
+    "find": "^CUTOFF = 0\\.50",
+    "replace": "CUTOFF = 0.45",
+    "restore_find": "^CUTOFF = 0\\.45",
+    "restore_replace": "CUTOFF = 0.50",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The losses of A and B.",
+      "Only the action of A: 0.49 >= 0.45 gives REVIEW, so A is no longer a missed defect. All losses stay the same.",
+      "The ranking by loss.",
+      "Nothing."
+    ],
+    "answer": 1,
+    "explain": "The cutoff changes actions, not losses. The loss depends on p and the recorded label only. B is still missed: p = 0.01 is below any sensible cutoff."
+  },
+  "explain": {
+    "prompt": "Why can two missed defects have the same action but different losses? Answer in one sentence.",
+    "model_answer": "The action only checks if p is below the cutoff, but the loss is -ln(q) with q the probability of the recorded label, so the panel where the model was more confident and wrong (q = 0.01) gets a much larger loss than the panel with q = 0.49.",
+    "self_check": [
+      "I said that the action uses only p and the cutoff.",
+      "I said that the loss uses q, the probability of the recorded label.",
+      "I said that the more confident wrong prediction gets the larger loss."
+    ]
+  }
+}

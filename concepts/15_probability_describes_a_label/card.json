@@ -1,0 +1,152 @@
+{
+  "id": "15_probability_describes_a_label",
+  "title": "A probability describes a label: p for damaged, 1 - p for accepted",
+  "short": "A probability describes a label",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 15,
+  "summary": "p = 1 / (1 + exp(-z)) is the estimated probability that the label is damaged (y = 1). The other label, accepted, has the probability 1 - p. You write both, rebuild the sigmoid table from z = -6 to z = 6, and read the side of 0.50 from the sign of z alone.",
+  "terms": [
+    "Probability of damaged (p): the estimated probability that the panel has the label y = 1.",
+    "Probability of accepted: 1 - p, the estimated probability of the label y = 0. The two add up to 1.",
+    "Percent probability: 100 * p. p = 0.68 is 68%.",
+    "Damage size: how much of the surface is damaged. p does not describe it.",
+    "Review decision: the action from p and a cutoff. It is a third, different quantity."
+  ],
+  "predict": {
+    "question": "The model shows p = 0.68 for a panel (P103). What does 0.68 mean?",
+    "options": [
+      {
+        "id": "A",
+        "text": "68% of the panel surface is damaged."
+      },
+      {
+        "id": "B",
+        "text": "The estimated probability that the panel has the label damaged."
+      },
+      {
+        "id": "C",
+        "text": "The panel is sent for review."
+      },
+      {
+        "id": "D",
+        "text": "The inspector is 68% sure."
+      }
+    ],
+    "answer": "B",
+    "result": "B. p = 0.68 is the estimated probability of the damaged label for the whole panel. The accepted label has 1 - p = 0.32. p says nothing about the size of the damage, and the review decision is a third quantity: it needs a cutoff."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "class_probabilities",
+      "title": "Step 1. One probability for each label",
+      "spec": "Write `class_probabilities(z)`.\n- Compute `p = probability(z)` with the given function.\n- Return a dict with two keys: `\"damaged\"`: p, and `\"accepted\"`: 1 - p. Do not round.\n- Expected for z = 0.75 (P103): damaged `0.6792`, accepted `0.3208` (here rounded to 4 decimals). For z = 0: both `0.5`.",
+      "hints": [
+        "The sigmoid gives the probability of damaged (y = 1). The other label gets the rest.",
+        "The two values must add up to 1."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A probability describes a label\"). Write only Step 1.\n\nContext: A panel-inspection model gives the score z. The sigmoid p = 1 / (1 + exp(-z)) is the estimated probability that the panel's label is damaged (y = 1). 1 - p is the probability of the label accepted (y = 0). The file already has probability(z), the sigmoid. Step 1 gives the probability of each of the two labels.\n\nThe file already has these lines (outside Step 1):\n```python\ndef probability(z): ...  # given: 1 / (1 + exp(-z))\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef class_probabilities(z):\n    \"\"\"Return {\"damaged\": p, \"accepted\": 1 - p}.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `class_probabilities(z)`.\n- Compute `p = probability(z)` with the given function.\n- Return a dict with two keys: `\"damaged\"`: p, and `\"accepted\"`: 1 - p. Do not round.\n- Expected for z = 0.75 (P103): damaged `0.6792`, accepted `0.3208` (here rounded to 4 decimals). For z = 0: both `0.5`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "table_rows",
+      "title": "Step 2. The sigmoid table",
+      "spec": "Write `table_rows(zs)`.\n- `zs`: a list of scores.\n- Return a list of dicts, one per score, in the same order, with the keys `\"z\"`, `\"p\"` (the probability of damaged) and `\"percent\"` (= 100 * p). Do not round: the program rounds when it prints.\n- Expected for z = 1: p `0.7311`, percent `73.11` (here rounded).",
+      "hints": [
+        "One dict per score: `{\"z\": z, \"p\": p, \"percent\": 100 * p}`.",
+        "Keep the order of `zs`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A probability describes a label\"). Write only Step 2.\n\nContext: A panel-inspection model gives the score z. The sigmoid p = 1 / (1 + exp(-z)) is the estimated probability that the panel's label is damaged (y = 1). 1 - p is the probability of the label accepted (y = 0). The file already has probability(z), the sigmoid. Step 2 rebuilds the table that reads a score as a probability and a percent.\n\nThe file already has these lines (outside Step 2):\n```python\ndef probability(z): ...  # given\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef table_rows(zs):\n    \"\"\"Return [{\"z\", \"p\", \"percent\"}] for each score, not rounded.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `table_rows(zs)`.\n- `zs`: a list of scores.\n- Return a list of dicts, one per score, in the same order, with the keys `\"z\"`, `\"p\"` (the probability of damaged) and `\"percent\"` (= 100 * p). Do not round: the program rounds when it prints.\n- Expected for z = 1: p `0.7311`, percent `73.11` (here rounded).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "side_of_half",
+      "title": "Step 3. The side of 0.50 from the sign of z",
+      "spec": "Write `side_of_half(z)`.\n- Return `\"below 0.50\"` when z < 0, `\"at 0.50\"` when z == 0, `\"above 0.50\"` when z > 0.\n- Use only the sign of z. Do not compute exp: for a very large score like z = -800, `math.exp(800)` stops with an OverflowError.\n- Expected: z = -3 gives `\"below 0.50\"` (p = 0.0474). z = 3 gives `\"above 0.50\"` (p = 0.9526).",
+      "hints": [
+        "The sigmoid is 0.50 exactly at z = 0, and it rises with z.",
+        "Two comparisons are enough: `z < 0` and `z == 0`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A probability describes a label\"). Write only Step 3.\n\nContext: A panel-inspection model gives the score z. The sigmoid p = 1 / (1 + exp(-z)) is the estimated probability that the panel's label is damaged (y = 1). 1 - p is the probability of the label accepted (y = 0). The file already has probability(z), the sigmoid. Step 3 reads the curve without computing it: a larger z gives a larger p, and z = 0 gives 0.50.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef side_of_half(z):\n    \"\"\"Return \"below 0.50\", \"at 0.50\" or \"above 0.50\" from the sign of z only.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `side_of_half(z)`.\n- Return `\"below 0.50\"` when z < 0, `\"at 0.50\"` when z == 0, `\"above 0.50\"` when z > 0.\n- Use only the sign of z. Do not compute exp: for a very large score like z = -800, `math.exp(800)` stops with an OverflowError.\n- Expected: z = -3 gives `\"below 0.50\"` (p = 0.0474). z = 3 gives `\"above 0.50\"` (p = 0.9526).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Parts 1 to 3 of the output. Part 1: P103 has 0.6792 for damaged and 0.3208 for accepted (the worksheet rounds to 0.68 and 0.32). Part 2 rebuilds the table: z = -6 gives 0.25%, z = 6 gives 99.75%. Part 3 gives the side of 0.50 even for z = -800, where exp would overflow.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "1\\s*-",
+      "question": "Click the line in your code that gives the label accepted its probability.",
+      "wrong": "Not this line. Look in Step 1 for 1 - p.",
+      "explain": "The sigmoid gives the probability of damaged. accepted is the only other label, so it gets 1 - p."
+    },
+    {
+      "type": "choice",
+      "question": "Your class_probabilities gives damaged = 0.9526 for z = 3. What does it give for accepted?",
+      "options": [
+        "0.9526",
+        "0.0474",
+        "0.5",
+        "1.9526"
+      ],
+      "answer": 1,
+      "explain": "1 - 0.9526 = 0.0474. This is also p for z = -3: the sigmoid is symmetric, p(-z) = 1 - p(z)."
+    },
+    {
+      "type": "choice",
+      "question": "Probability, damage size and review decision: how many different quantities are these?",
+      "options": [
+        "One: they all come from p.",
+        "Two: p and the decision.",
+        "Three different quantities.",
+        "It depends on the cutoff."
+      ],
+      "answer": 2,
+      "explain": "p estimates the chance of the damaged label. The damage size is a measurement of the surface. The review decision comes from p and a cutoff that we choose."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "return {\"damaged\": 1 - p, \"accepted\": p}",
+    "wrong_line": "Not this line. Look at Part 1 of the output of this version: which label gets 0.68?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The two values no longer add up to 1.",
+      "The labels are swapped: P103 shows 0.32 for damaged, but the sigmoid gives the probability of damaged, 0.68.",
+      "The table in Part 2 is wrong.",
+      "Nothing, because both labels are still there."
+    ],
+    "answer": 1,
+    "explain": "p = 1 / (1 + exp(-z)) is the probability that y = 1, damaged. This version gives it to accepted. A high score would then mean a low chance of damage. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Turn the score of the panel around: in the given numbers, set `Z_PANEL = -0.75`. Then run the program again.",
+    "find": "^Z_PANEL = 0\\.75",
+    "replace": "Z_PANEL = -0.75",
+    "restore_find": "^Z_PANEL = -0\\.75",
+    "restore_replace": "Z_PANEL = 0.75",
+    "question": "Compare Part 1 before and after. What happened to the two probabilities?",
+    "options": [
+      "Both fell.",
+      "They swapped: damaged 0.3208, accepted 0.6792.",
+      "Both became 0.5.",
+      "damaged became -0.6792."
+    ],
+    "answer": 1,
+    "explain": "The sigmoid is symmetric around z = 0: p(-z) = 1 - p(z). A probability is never negative."
+  },
+  "explain": {
+    "prompt": "Why does p = 0.68 not mean that 68% of the surface is damaged? Answer in one sentence.",
+    "model_answer": "p is the model's estimated probability that the whole panel has the label damaged, so it describes a label and not the size of the damage, and the review decision is a third quantity that needs a cutoff.",
+    "self_check": [
+      "I said that p is the probability of the damaged label.",
+      "I said that p does not describe the size of the damage.",
+      "I said that the review decision is a separate quantity."
+    ]
+  }
+}

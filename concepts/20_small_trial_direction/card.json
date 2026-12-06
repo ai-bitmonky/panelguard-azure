@@ -1,0 +1,144 @@
+{
+  "id": "20_small_trial_direction",
+  "title": "A small trial shows a useful direction: change b a little, compare the mean loss, read the slope",
+  "short": "A small trial on b",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 20,
+  "summary": "The three training records stay fixed and w stays 0.50. You turn the bias from -1.25 to -1.24 and compare the mean loss before and after. The change of the loss divided by the change of b is the local slope. A positive slope says: the loss rises when b rises, so reduce b by a small step.",
+  "terms": [
+    "Mean BCE loss (L): the mean of -ln(q) over the three records. BCE means binary cross-entropy. L measures the model's error. It is not a derivative.",
+    "Trial: change one parameter by a small step, compute L again, keep everything else fixed.",
+    "Δb: the step of the bias, new b minus old b. ΔL: new L minus old L.",
+    "Local slope: ΔL / Δb. It estimates how fast L changes with b near the current b.",
+    "Estimate: a finite trial is not the exact derivative. A smaller step gives a closer estimate."
+  ],
+  "predict": {
+    "question": "With w = 0.50 fixed, the mean loss is 0.59624995 at b = -1.25 and 0.59852571 at b = -1.24. To lower the loss, should b go up or down?",
+    "options": [
+      {
+        "id": "up",
+        "text": "Up"
+      },
+      {
+        "id": "down",
+        "text": "Down"
+      }
+    ],
+    "answer": "down",
+    "result": "Down. ΔL = 0.00227576 for Δb = 0.01, so the local slope is 0.227576 > 0: the loss rises as b increases. So reduce b by a small step."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "slope",
+      "title": "Step 1. The local slope: ΔL / Δb",
+      "spec": "Write `slope(loss_old, loss_new, step)`.\n- Return `(loss_new - loss_old) / step`. Do not round.\n- Expected: `slope(0.59624995, 0.59852571, 0.01)` returns `0.227576` (about).",
+      "hints": [
+        "First the change of the loss: new minus old. Then divide by the step.",
+        "The order matters: new minus old. Old minus new gives the opposite sign."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A small trial on b\"). Write only Step 1.\n\nContext: A panel-inspection model z = w * f + b with three fixed training records f = [2, 3, 4], y = [0, 0, 1]. The file already has mean_loss(w, b): the mean BCE loss of the three records, at full precision. At w = 0.50, b = -1.25 it is 0.59624995. Step 1 turns two losses and the step between them into a slope.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef slope(loss_old, loss_new, step):\n    \"\"\"Return the local slope (loss_new - loss_old) / step.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `slope(loss_old, loss_new, step)`.\n- Return `(loss_new - loss_old) / step`. Do not round.\n- Expected: `slope(0.59624995, 0.59852571, 0.01)` returns `0.227576` (about).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "trial_bias",
+      "title": "Step 2. The trial: change only b",
+      "spec": "Write `trial_bias(w, b, step)`.\n- Compute `loss_old = mean_loss(w, b)` and `loss_new = mean_loss(w, b + step)` with the given function. w and the records stay fixed.\n- Return `slope(loss_old, loss_new, step)` from Step 1. Do not round the losses.\n- Expected: `trial_bias(0.50, -1.25, 0.01)` returns `0.227576` (about).",
+      "hints": [
+        "Only the second argument of mean_loss changes: `b + step`.",
+        "Use the full values of the losses. Rounded losses hide this small change."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A small trial on b\"). Write only Step 2.\n\nContext: A panel-inspection model z = w * f + b with three fixed training records f = [2, 3, 4], y = [0, 0, 1]. The file already has mean_loss(w, b): the mean BCE loss of the three records, at full precision. At w = 0.50, b = -1.25 it is 0.59624995. Step 2 is the small trial: only the bias changes.\n\nThe file already has these lines (outside Step 2):\n```python\ndef mean_loss(w, b): ...  # given: mean BCE loss of the three records\ndef slope(loss_old, loss_new, step): ...  # Step 1\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef trial_bias(w, b, step):\n    \"\"\"Return the slope of the mean loss when only b changes by step.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `trial_bias(w, b, step)`.\n- Compute `loss_old = mean_loss(w, b)` and `loss_new = mean_loss(w, b + step)` with the given function. w and the records stay fixed.\n- Return `slope(loss_old, loss_new, step)` from Step 1. Do not round the losses.\n- Expected: `trial_bias(0.50, -1.25, 0.01)` returns `0.227576` (about).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "direction",
+      "title": "Step 3. The direction for b",
+      "spec": "Write `direction(slope_value)`.\n- Return `\"reduce b\"` when the slope is above 0, `\"increase b\"` when it is below 0, and `\"keep b\"` when it is exactly 0.\n- Expected: slope 0.227576 gives `\"reduce b\"`.",
+      "hints": [
+        "A positive slope: L rises when b rises. To lower L, move b the other way.",
+        "Three cases: `> 0`, `< 0`, and the rest."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A small trial on b\"). Write only Step 3.\n\nContext: A panel-inspection model z = w * f + b with three fixed training records f = [2, 3, 4], y = [0, 0, 1]. The file already has mean_loss(w, b): the mean BCE loss of the three records, at full precision. At w = 0.50, b = -1.25 it is 0.59624995. Step 3 turns the sign of the slope into a direction that lowers the loss.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef direction(slope_value):\n    \"\"\"Return \"reduce b\", \"increase b\" or \"keep b\" from the sign of the slope.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `direction(slope_value)`.\n- Return `\"reduce b\"` when the slope is above 0, `\"increase b\"` when it is below 0, and `\"keep b\"` when it is exactly 0.\n- Expected: slope 0.227576 gives `\"reduce b\"`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output. Δb = 0.01, ΔL = 0.00227576, slope = 0.227576. The slope is positive, so the direction is 'reduce b'. w and the three records did not change.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "step",
+      "question": "Click the line in your code that changes only b.",
+      "wrong": "Not this line. Look in Step 2 for b + step.",
+      "explain": "Only the bias moves. w and the records stay fixed, so the change of L belongs to b alone."
+    },
+    {
+      "type": "choice",
+      "question": "Is L = 0.59624995 a derivative?",
+      "options": [
+        "Yes, it is the slope of the loss.",
+        "No. L is the mean BCE loss, the model's error. The slope 0.2276 is the estimate of the derivative.",
+        "Yes, because it is small.",
+        "No, it is a probability."
+      ],
+      "answer": 1,
+      "explain": "L is a value of the loss. The slope compares two values of L. Do not mix the two."
+    },
+    {
+      "type": "choice",
+      "question": "Your trial gives the slope 0.227576. Is this the exact derivative of L with respect to b?",
+      "options": [
+        "Yes.",
+        "No. A finite trial is an estimate; a smaller step gets closer to the exact rate.",
+        "No, the exact derivative is 0.",
+        "Yes, because the step 0.01 is small."
+      ],
+      "answer": 1,
+      "explain": "The slope of a straight line between two points of a curve depends on the step. As the step shrinks, the estimate approaches the exact rate, about 0.226393."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "return \"increase b\"",
+    "wrong_line": "Not this line. Look at Step 3: which direction does a positive slope give?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The slope has the wrong value.",
+      "A positive slope gives 'increase b'. Moving b up makes the loss rise: the step goes the wrong way.",
+      "w is changed.",
+      "Nothing, because the slope is small."
+    ],
+    "answer": 1,
+    "explain": "A positive slope means: the loss rises as b increases. To lower the loss, b must go down. This version moves b in the direction that raises the loss. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Use a larger step: in the given numbers, set `STEP = 0.1`. Then run the program again.",
+    "find": "^STEP = 0\\.01\\b",
+    "replace": "STEP = 0.1",
+    "restore_find": "^STEP = 0\\.1\\b",
+    "restore_replace": "STEP = 0.01",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The direction becomes 'increase b'.",
+      "The slope estimate changes from 0.227576 to 0.238181. The direction stays 'reduce b'.",
+      "The loss at b = -1.25 changes.",
+      "Nothing."
+    ],
+    "answer": 1,
+    "explain": "A finite trial depends on its step: L is a curve, not a line. The sign, and so the direction, stays the same here. The loss at the old b does not change, because b = -1.25 is the same."
+  },
+  "explain": {
+    "prompt": "Why does a positive local slope suggest reducing b? Answer in one sentence.",
+    "model_answer": "A positive slope means that the mean loss rises when b increases near b = -1.25, so a small decrease of b lowers the loss.",
+    "self_check": [
+      "I said that a positive slope means the loss rises as b rises.",
+      "I said that we want a lower loss, so b moves the other way.",
+      "I said that this holds near the current b, for a small step."
+    ]
+  }
+}

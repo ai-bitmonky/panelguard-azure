@@ -1,0 +1,151 @@
+{
+  "id": "27_chain_rule_multiply",
+  "title": "Chain rule: multiply the two local slopes to get dL/dz",
+  "short": "Chain rule: multiply the two slopes",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 27,
+  "summary": "The score z changes p, and p changes the loss. The chain rule says: the slope of the loss with respect to z is the product of the two local slopes. You compute dL/dz = (dL/dp)(dp/dz) = -0.32 for the damaged panel with p = 0.68, and use it to predict the loss after a small score increase.",
+  "terms": [
+    "dL/dp = -1/p and dp/dz = p(1 - p): the two local slopes. They are given in the file.",
+    "Chain rule: when z changes p and p changes L, then dL/dz = (dL/dp) x (dp/dz).",
+    "dL/dz: how much the loss changes for a very small change of the score z.",
+    "Baseline loss: the loss before the change, L0 = -ln(0.68) = 0.385662."
+  ],
+  "predict": {
+    "question": "The damaged panel has p = 0.68 and the loss 0.385662. Its score z rises by 0.001. What happens to the loss?",
+    "options": [
+      {
+        "id": "up 0.0002",
+        "text": "It goes up by about 0.0002, because p goes up by about 0.0002."
+      },
+      {
+        "id": "down 0.0003",
+        "text": "It goes down by about 0.0003."
+      },
+      {
+        "id": "down 0.0015",
+        "text": "It goes down by about 0.0015."
+      },
+      {
+        "id": "no change",
+        "text": "It does not change, because 0.001 is too small."
+      }
+    ],
+    "answer": "down 0.0003",
+    "result": "The loss goes down by about 0.00032: dL/dz = -1.470588 x 0.2176 = -0.32, and -0.32 x 0.001 = -0.00032. The new loss is about 0.385342. 0.0015 would be the change for dp = 0.001, but p rises only by 0.0002."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "chain_slope",
+      "title": "Step 1. dL/dz: multiply the two local slopes",
+      "spec": "Write `chain_slope(p)`.\n- Return `dL/dz = (dL/dp) * (dp/dz)`. Use the given functions `loss_slope(p)` and `sigmoid_slope(p)`.\n- Do not round.\n- Expected: p = 0.68 gives `-0.32` (-1.470588 x 0.2176). p = 0.5 gives `-0.5`.",
+      "hints": [
+        "The chain rule multiplies the slopes along the path z -> p -> L.",
+        "The result is negative: a higher score lowers the loss of this damaged panel."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chain rule: multiply the two slopes\"). Write only Step 1.\n\nContext: One damaged panel (label y = 1) with the damage probability p = 0.68 and the loss L = -ln(p). The file already has loss_slope(p) = dL/dp = -1/p and sigmoid_slope(p) = dp/dz = p(1 - p). We follow a small score increase dz = 0.001 through the chain: z changes p, and p changes the loss. Step 1 combines the two local slopes with the chain rule.\n\nThe file already has these lines (outside Step 1). Use them; do not write them again:\n```python\ndef loss_slope(p):\n    \"\"\"Return dL/dp for the loss L = -ln(p) of a damaged panel: -1 / p.\"\"\"\ndef sigmoid_slope(p):\n    \"\"\"Return dp/dz of the sigmoid, computed from the probability p: p * (1 - p).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef chain_slope(p):\n    \"\"\"Return dL/dz = (dL/dp) * (dp/dz) for the damaged panel with probability p.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `chain_slope(p)`.\n- Return `dL/dz = (dL/dp) * (dp/dz)`. Use the given functions `loss_slope(p)` and `sigmoid_slope(p)`.\n- Do not round.\n- Expected: p = 0.68 gives `-0.32` (-1.470588 x 0.2176). p = 0.5 gives `-0.5`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "predicted_loss_change",
+      "title": "Step 2. Predict the change of the loss",
+      "spec": "Write `predicted_loss_change(p, dz)`.\n- Return the predicted change of the loss for a small score change `dz`: `(dL/dz) * dz`. Use your `chain_slope` from Step 1.\n- Expected: p = 0.68 and dz = 0.001 give `-0.00032`.",
+      "hints": [
+        "Use the whole chain z -> p -> L, not only the last link.",
+        "-0.32 x 0.001 = -0.00032."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chain rule: multiply the two slopes\"). Write only Step 2.\n\nContext: One damaged panel (label y = 1) with the damage probability p = 0.68 and the loss L = -ln(p). The file already has loss_slope(p) = dL/dp = -1/p and sigmoid_slope(p) = dp/dz = p(1 - p). We follow a small score increase dz = 0.001 through the chain: z changes p, and p changes the loss. Step 2 uses dL/dz to predict how much the loss changes when the score rises by dz.\n\nThe file already has these lines (outside Step 2). Use them; do not write them again:\n```python\ndef loss_slope(p):\n    \"\"\"Return dL/dp for the loss L = -ln(p) of a damaged panel: -1 / p.\"\"\"\ndef sigmoid_slope(p):\n    \"\"\"Return dp/dz of the sigmoid, computed from the probability p: p * (1 - p).\"\"\"\ndef chain_slope(p):\n    \"\"\"Return dL/dz = (dL/dp) * (dp/dz) for the damaged panel with probability p.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef predicted_loss_change(p, dz):\n    \"\"\"Return the predicted change of the loss for a small score change dz: (dL/dz) * dz.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `predicted_loss_change(p, dz)`.\n- Return the predicted change of the loss for a small score change `dz`: `(dL/dz) * dz`. Use your `chain_slope` from Step 1.\n- Expected: p = 0.68 and dz = 0.001 give `-0.00032`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "loss_after",
+      "title": "Step 3. The predicted loss after the change",
+      "spec": "Write `loss_after(p, dz)`.\n- Return the baseline loss `-ln(p)` plus the predicted change from Step 2. Use `math.log`.\n- Expected: p = 0.68 and dz = 0.001 give `0.385342` (0.385662 - 0.000320).",
+      "hints": [
+        "The baseline loss of a damaged panel is -ln(p). It is positive.",
+        "The loss is always positive. A small change makes it a little smaller here, not negative."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chain rule: multiply the two slopes\"). Write only Step 3.\n\nContext: One damaged panel (label y = 1) with the damage probability p = 0.68 and the loss L = -ln(p). The file already has loss_slope(p) = dL/dp = -1/p and sigmoid_slope(p) = dp/dz = p(1 - p). We follow a small score increase dz = 0.001 through the chain: z changes p, and p changes the loss. Step 3 adds the predicted change to the baseline loss -ln(p).\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\ndef predicted_loss_change(p, dz):\n    \"\"\"Return the predicted change of the loss for a small score change dz: (dL/dz) * dz.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef loss_after(p, dz):\n    \"\"\"Return the predicted loss after the score rises by dz: -ln(p) + predicted change.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `loss_after(p, dz)`.\n- Return the baseline loss `-ln(p)` plus the predicted change from Step 2. Use `math.log`.\n- Expected: p = 0.68 and dz = 0.001 give `0.385342` (0.385662 - 0.000320).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Steps 1 to 3. dL/dz = -0.32 is negative, so a higher score gives a lower loss for this damaged panel. The predicted loss 0.385342 and the exact loss 0.385343 differ only in the sixth decimal.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "\\*",
+      "question": "Click the line in your code where the chain rule combines the two local slopes.",
+      "wrong": "Not this line. Look in Step 1 for the line that multiplies loss_slope and sigmoid_slope.",
+      "explain": "The chain rule multiplies the slopes along the path z -> p -> L: (-1.470588) x 0.2176 = -0.32."
+    },
+    {
+      "type": "choice",
+      "question": "Why does a tiny score rise make the damage probability go up but the loss go down here?",
+      "options": [
+        "Because dp/dz is positive (p goes up) and dL/dp is negative for a damaged panel (a higher p lowers the loss). The product dL/dz is negative.",
+        "Because the loss always goes down when the score goes up.",
+        "Because the label is 0.",
+        "Because the change is rounded."
+      ],
+      "answer": 0,
+      "explain": "The label is 1, so a higher damage probability is closer to the truth and the loss falls. For a panel with label 0, the same score rise would make the loss go up."
+    },
+    {
+      "type": "choice",
+      "question": "With p = 0.68, dL/dz = -0.32. Which short formula gives the same number?",
+      "options": [
+        "p - 1, because -1/p x p(1 - p) = -(1 - p)",
+        "p x (1 - p)",
+        "-ln(p)",
+        "1/p"
+      ],
+      "answer": 0,
+      "explain": "-1/p x p(1 - p) = -(1 - p) = p - 1 = 0.68 - 1 = -0.32. With the label y = 1 this is p - y. The next card shows that this short form holds for both labels."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare Step 2 and Step 3 with your output.",
+    "line_text": "return loss_slope(p) * dz  # loss slope times the small change",
+    "wrong_line": "Not this line. Follow the small change dz through the chain: what does dz change first?",
+    "question": "What does this mistake break?",
+    "options": [
+      "dL/dz gets the wrong sign.",
+      "It skips one link of the chain: it treats dz as a change of p. The predicted change is -0.00147 instead of -0.00032, almost 5 times too large.",
+      "The baseline loss is wrong.",
+      "Nothing: dL/dp and dL/dz are the same."
+    ],
+    "answer": 1,
+    "explain": "dz is a change of the score. It changes p by only 0.2176 x dz. Multiplying dz by dL/dp skips the sigmoid link. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Take a damaged panel that the model scores low: set `P = 0.20`. Then run the program again.",
+    "find": "^P = 0\\.68",
+    "replace": "P = 0.20",
+    "restore_find": "^P = 0\\.20",
+    "restore_replace": "P = 0.68",
+    "question": "Compare the two outputs. What is dL/dz now?",
+    "options": [
+      "-0.32, the same as before.",
+      "-0.80, which is p - 1 = 0.20 - 1.",
+      "-5.0, which is -1/p.",
+      "0.16, which is p(1 - p)."
+    ],
+    "answer": 1,
+    "explain": "dL/dz = -1/0.20 x 0.20 x 0.80 = -0.80 = p - 1. The further the probability is from the true label 1, the larger the size of the score gradient. The predicted loss change is -0.0008."
+  },
+  "explain": {
+    "prompt": "Why do we multiply dL/dp and dp/dz to get dL/dz? Answer in one sentence.",
+    "model_answer": "A small change of z first changes p by (dp/dz) times that change, and that change of p then changes the loss by (dL/dp) times it, so the loss changes by the product of the two slopes times the change of z.",
+    "self_check": [
+      "I said that z changes p first, and p then changes the loss.",
+      "I said that each link scales the small change by its slope.",
+      "I said that the two scalings multiply."
+    ]
+  }
+}

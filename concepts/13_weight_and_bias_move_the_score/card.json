@@ -1,0 +1,152 @@
+{
+  "id": "13_weight_and_bias_move_the_score",
+  "title": "How the weight and the bias move the score: change of z = f * change of w + change of b",
+  "short": "Weight and bias move the score",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 13,
+  "summary": "The feature stays fixed and you change one parameter at a time. A change of the weight changes the score by f times that change, so a panel with a larger f moves more. A change of the bias moves every score by the same amount. You write both rules and the program tests them on three panels.",
+  "terms": [
+    "Change (the sign Δ): new value minus old value. Δw = w_new - w_old, Δz = z_new - z_old.",
+    "Score: z = w * f + b.",
+    "Slope: the weight w. It says how much z rises when f rises by 1.",
+    "Intercept: the bias b. At f = 0 the score is z = b.",
+    "Rule: Δz = f * Δw + Δb. Only z changes: f is fixed, because it comes from the readings."
+  ],
+  "predict": {
+    "question": "The feature is f = 2 and the bias stays fixed. The weight increases from -0.5 to 0.5. What is the change of the score, Δz?",
+    "options": [
+      {
+        "id": "0.5",
+        "text": "0.5"
+      },
+      {
+        "id": "1",
+        "text": "1"
+      },
+      {
+        "id": "2",
+        "text": "2"
+      },
+      {
+        "id": "4",
+        "text": "4"
+      }
+    ],
+    "answer": "2",
+    "result": "Δz = f * Δw = 2 * 1 = 2. The score goes from -2.25 to -0.25. The weight multiplies f, so its change is multiplied by f too."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "scores_for_weights",
+      "title": "Step 1. Try several weights: f and b stay fixed",
+      "spec": "Write `scores_for_weights(f, b, weights)`.\n- `weights`: a list of weights. f and b are fixed.\n- Return the list of scores `w * f + b`, one for each weight, in the same order. Do not round.\n- Expected with f = 2, b = -1.25 and weights `[-1, -0.5, 0, 0.5, 1]`: `[-3.25, -2.25, -1.25, -0.25, 0.75]`.",
+      "hints": [
+        "One score per weight: a loop or a list comprehension over `weights`.",
+        "With f = 2: z = 2w - 1.25. Each step of 0.5 in w moves z by 2 * 0.5 = 1."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Weight and bias move the score\"). Write only Step 1.\n\nContext: A panel-inspection model with one feature: z = w * f + b. The feature f is fixed (it comes from the readings). We change only the weight w or only the bias b and look at the score z. Step 1 changes only the weight.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef scores_for_weights(f, b, weights):\n    \"\"\"Return [w * f + b for each w in weights]: only the weight changes.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `scores_for_weights(f, b, weights)`.\n- `weights`: a list of weights. f and b are fixed.\n- Return the list of scores `w * f + b`, one for each weight, in the same order. Do not round.\n- Expected with f = 2, b = -1.25 and weights `[-1, -0.5, 0, 0.5, 1]`: `[-3.25, -2.25, -1.25, -0.25, 0.75]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "scores_for_biases",
+      "title": "Step 2. Try several biases: f and w stay fixed",
+      "spec": "Write `scores_for_biases(f, w, biases)`.\n- `biases`: a list of biases. f and w are fixed.\n- Return the list of scores `w * f + b`, one for each bias, in the same order. Do not round.\n- Expected with f = 2, w = 0.50 and biases `[-2, -1, 0, 1, 2]`: `[-1.0, 0.0, 1.0, 2.0, 3.0]`.",
+      "hints": [
+        "Same shape as Step 1, but now the loop goes over the biases.",
+        "w * f is the same for every bias: here 0.50 * 2 = 1. Each bias is added to it."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Weight and bias move the score\"). Write only Step 2.\n\nContext: A panel-inspection model with one feature: z = w * f + b. The feature f is fixed (it comes from the readings). We change only the weight w or only the bias b and look at the score z. Step 2 changes only the bias.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef scores_for_biases(f, w, biases):\n    \"\"\"Return [w * f + b for each b in biases]: only the bias changes.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `scores_for_biases(f, w, biases)`.\n- `biases`: a list of biases. f and w are fixed.\n- Return the list of scores `w * f + b`, one for each bias, in the same order. Do not round.\n- Expected with f = 2, w = 0.50 and biases `[-2, -1, 0, 1, 2]`: `[-1.0, 0.0, 1.0, 2.0, 3.0]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "predicted_change",
+      "title": "Step 3. The rule: Δz = f * Δw + Δb",
+      "spec": "Write `predicted_change(f, dw, db)`.\n- Inputs: the fixed feature `f`, the change of the weight `dw` and the change of the bias `db`.\n- Return the change of the score: `f * dw + db`. Do not round.\n- The program compares your rule with the real change of z for three panels.\n- Expected: `predicted_change(2, 1.0, 0)` returns `2.0`. `predicted_change(3, 0, 0.10)` returns `0.1`.",
+      "hints": [
+        "The weight multiplies f, so a change of w is multiplied by f too. The bias is only added.",
+        "The bias change is not multiplied by f: every panel moves by the same db."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Weight and bias move the score\"). Write only Step 3.\n\nContext: A panel-inspection model with one feature: z = w * f + b. The feature f is fixed (it comes from the readings). We change only the weight w or only the bias b and look at the score z. Step 3 predicts the change of the score without computing the score itself.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef predicted_change(f, dw, db):\n    \"\"\"Return the change of the score z when w changes by dw and b changes by db.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `predicted_change(f, dw, db)`.\n- Inputs: the fixed feature `f`, the change of the weight `dw` and the change of the bias `db`.\n- Return the change of the score: `f * dw + db`. Do not round.\n- The program compares your rule with the real change of z for three panels.\n- Expected: `predicted_change(2, 1.0, 0)` returns `2.0`. `predicted_change(3, 0, 0.10)` returns `0.1`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Parts 1 to 3 of the output. Part 1: each step of 0.5 in w moves z by 1, because f = 2. Part 2: each step of 1 in b moves z by 1, and at f = 0 the score would be z = b. Part 3: the weight change moves the three panels by different amounts (2, 3, 4), the bias change moves them all by 0.10.",
+  "review": [
+    {
+      "type": "choice",
+      "question": "If b rises by 0.10, how much does each score rise?",
+      "options": [
+        "0.10 for every panel.",
+        "f * 0.10, so more for a larger f.",
+        "0.05.",
+        "It depends on w."
+      ],
+      "answer": 0,
+      "explain": "z = w * f + b. The bias is added, not multiplied. A change of b moves the whole score line up or down by the same amount, and w is unchanged."
+    },
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "\\*|\\+",
+      "question": "Click the line in your code that computes the predicted change.",
+      "wrong": "Not this line. Look in Step 3 for the line with f * dw.",
+      "explain": "f * dw is the part from the weight: it depends on the panel. db is the part from the bias: it is the same for every panel."
+    },
+    {
+      "type": "choice",
+      "question": "For P101 the score rises by 1.00, from -0.25 to 0.75. Does its probability rise by 1.00 too?",
+      "options": [
+        "Yes, p rises by 1.00.",
+        "No. p rises from 0.44 to 0.68: the sigmoid converts the score change into a smaller change of probability.",
+        "No, p does not change.",
+        "Yes, because p = z here."
+      ],
+      "answer": 1,
+      "explain": "A score change is not the same numerical change in probability. The sigmoid is a curve: the same Δz gives a different Δp at different scores, and p always stays between 0 and 1."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "return f * (dw + db)",
+    "wrong_line": "Not this line. Look at Part 3 of the output of this version: where do the predicted and the real change differ?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The weight change is predicted wrongly.",
+      "The bias change is multiplied by f: it predicts 0.20, 0.30, 0.40 for a bias change of 0.10, but every score really moves by 0.10.",
+      "The scores in Part 1 are wrong.",
+      "Nothing, because the bias is small."
+    ],
+    "answer": 1,
+    "explain": "z = w * f + b: only w is multiplied by f. The rule is Δz = f * Δw + Δb. With f * (dw + db) the weight experiment still looks right (db = 0), but the bias experiment does not. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Use a brighter panel: in the given numbers, set `F = 4.0`. Then run the program again.",
+    "find": "^F = 2\\.0\\b",
+    "replace": "F = 4.0",
+    "restore_find": "^F = 4\\.0\\b",
+    "restore_replace": "F = 2.0",
+    "question": "Compare Part 1 and Part 2 before and after. What changed?",
+    "options": [
+      "Nothing: the weights and biases are the same.",
+      "Part 1: the step between neighbouring scores doubles from 1.00 to 2.00. Part 2: every score rises by 1.00, but the step stays 1.00.",
+      "Part 2: the step between scores doubles too.",
+      "Only Part 3 changes."
+    ],
+    "answer": 1,
+    "explain": "A weight step moves z by f * 0.5: 2 * 0.5 = 1 before, 4 * 0.5 = 2 after. In Part 2, w * f = 0.50 * 4 = 2 instead of 1, so every score is 1 higher, but a bias step of 1 still moves z by exactly 1."
+  },
+  "explain": {
+    "prompt": "Why does a weight change move the scores of different panels by different amounts, but a bias change moves them all by the same amount? Answer in one sentence.",
+    "model_answer": "In z = w * f + b the weight is multiplied by the feature, so Δz = f * Δw is larger for a panel with a larger f, while the bias is only added, so Δz = Δb is the same for every panel.",
+    "self_check": [
+      "I said that the weight is multiplied by f.",
+      "I said that the bias is only added.",
+      "I gave the rule Δz = f * Δw + Δb or both of its parts."
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "57_crack_length_connected",
+  "title": "Look across the surface for a connected thin line: crack length L in mm",
+  "short": "Crack length from a connected thin line",
+  "minutes": "8 to 9",
+  "part": "Whole surface",
+  "order": 57,
+  "summary": "A camera image of the whole panel P306 has been turned into a thin-line mask: '#' marks a crack-like pixel. You find the neighbours of a pixel, group the '#' pixels into connected lines, and convert the longest line into a length: L = 80 pixels x 0.1 mm per pixel = 8 mm. A diagonal step still connects two pixels of one crack.",
+  "terms": [
+    "Mask: the image as rows of text. '#' = a crack-like pixel, '.' = background.",
+    "Neighbours (8-connected): the up to 8 pixels around a pixel, including the 4 diagonal ones.",
+    "Connected line: a group of '#' pixels where you can walk from any pixel to any other through neighbours.",
+    "L: the length of the longest connected crack-like line, in mm. For a traced line one pixel wide, its length in pixels is its number of pixels."
+  ],
+  "predict": {
+    "question": "The traced crack line on P306 has 80 pixels. The calibration is 0.1 mm per pixel. What is the crack length L?",
+    "options": [
+      {
+        "id": "0.8 mm",
+        "text": "0.8 mm"
+      },
+      {
+        "id": "8 mm",
+        "text": "8 mm"
+      },
+      {
+        "id": "80 mm",
+        "text": "80 mm"
+      }
+    ],
+    "answer": "8 mm",
+    "result": "L = 80 pixels x 0.1 mm = 8 mm. The mask also has a straight 12-pixel mark (1.2 mm) and single noise pixels; they are separate lines and do not add to L."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "neighbours",
+      "title": "Step 1. The 8 neighbours of a pixel",
+      "spec": "Write `neighbours(r, c, rows, cols)`.\n- Return the list of the positions `(row, col)` around `(r, c)`: `(r + dr, c + dc)` for dr and dc in -1, 0, 1, except (0, 0) itself.\n- Keep only positions inside the image: 0 <= row < rows and 0 <= col < cols.\n- Diagonal positions count: a thin crack often steps diagonally.\n- Expected: a pixel inside the image has 8 neighbours. The corner pixel (0, 0) has 3.",
+      "hints": [
+        "Two loops over (-1, 0, 1), one for the row step and one for the column step.",
+        "Skip (0, 0), and skip positions with a row or column outside the image."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Crack length from a connected thin line\"). Write only Step 1.\n\nContext: A thin-line mask of the whole panel P306 is a list of strings, one per image row: '#' = crack-like pixel, '.' = background. The calibration is 0.1 mm per pixel. Pixels that touch at a side or at a corner belong to the same line (8-connected). Step 1 lists the neighbours of one pixel, diagonals included.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef neighbours(r, c, rows, cols):\n    \"\"\"Return the list of the (row, col) positions around (r, c) inside the image: up to 8, diagonals included.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `neighbours(r, c, rows, cols)`.\n- Return the list of the positions `(row, col)` around `(r, c)`: `(r + dr, c + dc)` for dr and dc in -1, 0, 1, except (0, 0) itself.\n- Keep only positions inside the image: 0 <= row < rows and 0 <= col < cols.\n- Diagonal positions count: a thin crack often steps diagonally.\n- Expected: a pixel inside the image has 8 neighbours. The corner pixel (0, 0) has 3.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "line_sizes",
+      "title": "Step 2. Group the crack pixels into connected lines",
+      "spec": "Write `line_sizes(mask)`.\n- Input: the mask, a list of strings of equal length. `mask[r][c]` is '#' or '.'.\n- Group the '#' pixels: two '#' pixels are in the same line when you can walk from one to the other through neighbours (Step 1) that are all '#'.\n- Return the list of the line sizes (number of pixels), largest first.\n- Expected for MASK: `[80, 12, 1, 1, 1]`.",
+      "hints": [
+        "Keep a set `seen`. For each '#' pixel not in seen: start a new line with a to-do list [(r, c)], and take pixels from the list until it is empty.",
+        "For each pixel you take, add its '#' neighbours that are not seen yet to seen and to the to-do list. Count the pixels you take."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Crack length from a connected thin line\"). Write only Step 2.\n\nContext: A thin-line mask of the whole panel P306 is a list of strings, one per image row: '#' = crack-like pixel, '.' = background. The calibration is 0.1 mm per pixel. Pixels that touch at a side or at a corner belong to the same line (8-connected). Step 2 finds the connected lines in the mask. It may use neighbours from Step 1, which is already in the file.\n\nThe file already has these lines (outside Step 2):\n```python\ndef neighbours(r, c, rows, cols):\n    \"\"\"Return the list of the (row, col) positions around (r, c) inside the image: up to 8, diagonals included.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef line_sizes(mask):\n    \"\"\"Group the '#' pixels into connected lines (through neighbours). Return the sizes, largest first.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `line_sizes(mask)`.\n- Input: the mask, a list of strings of equal length. `mask[r][c]` is '#' or '.'.\n- Group the '#' pixels: two '#' pixels are in the same line when you can walk from one to the other through neighbours (Step 1) that are all '#'.\n- Return the list of the line sizes (number of pixels), largest first.\n- Expected for MASK: `[80, 12, 1, 1, 1]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "crack_length_mm",
+      "title": "Step 3. L in mm",
+      "spec": "Write `crack_length_mm(sizes, mm_per_pixel)`.\n- Input: the sizes from Step 2 and the calibration.\n- Return L = the largest size x mm_per_pixel. Only the longest line counts. Return 0.0 for an empty list.\n- Expected for MASK: 80 x 0.1 = `8.0` mm (in floating point about 8.000000000000002).",
+      "hints": [
+        "`max(sizes)` is the longest line.",
+        "A length uses mm per pixel once: pixels x 0.1."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Crack length from a connected thin line\"). Write only Step 3.\n\nContext: A thin-line mask of the whole panel P306 is a list of strings, one per image row: '#' = crack-like pixel, '.' = background. The calibration is 0.1 mm per pixel. Pixels that touch at a side or at a corner belong to the same line (8-connected). Step 3 converts the longest line into a length in mm.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef crack_length_mm(sizes, mm_per_pixel):\n    \"\"\"Return L: the size of the longest line (pixels) times mm_per_pixel. Return 0.0 when there is no line.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `crack_length_mm(sizes, mm_per_pixel)`.\n- Input: the sizes from Step 2 and the calibration.\n- Return L = the largest size x mm_per_pixel. Only the longest line counts. Return 0.0 for an empty list.\n- Expected for MASK: 80 x 0.1 = `8.0` mm (in floating point about 8.000000000000002).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output: pixel (6, 4) has 8 neighbours. The mask has 95 crack-like pixels in 5 lines: [80, 12, 1, 1, 1]. The crack is the line of 80 pixels, so L = 8.0 mm. It needs the diagonal neighbours: the crack steps diagonally many times.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "\\(0,\\s*0\\)|-\\s*1|\\+\\s*2|!=|==",
+      "question": "Click the line in your code that makes the diagonal pixels neighbours too.",
+      "wrong": "Not this line. Look in Step 1 for the loop over -1, 0, 1 (or the check that skips (0, 0)).",
+      "explain": "With dr and dc both in -1, 0, 1, the four corner positions are included. A one-pixel-wide crack that steps diagonally stays one connected line."
+    },
+    {
+      "type": "choice",
+      "question": "The largest line in a mask is a straight mark of 12 pixels along a machining seam. Is it a crack?",
+      "options": [
+        "Yes. Every connected line is a crack.",
+        "Not necessarily. Seams and scratches can resemble cracks; line contrast and shape checks are needed, and the inspector gives the label.",
+        "No, because 12 pixels is too short.",
+        "Yes, if it is the longest line."
+      ],
+      "answer": 1,
+      "explain": "L measures the longest crack-like candidate. It is evidence for the model, not a confirmed defect."
+    },
+    {
+      "type": "choice",
+      "question": "Why is the whole panel imaged, and not only the two sample spots?",
+      "options": [
+        "To make the image larger.",
+        "Because the crack on P306 is far from the two spots. The spot readings never contain it.",
+        "Because the spots are too bright.",
+        "To save computing time."
+      ],
+      "answer": 1,
+      "explain": "P306 had the same spot readings as the accepted P302. Only evidence from the whole surface can show the crack. Inspect the full region, not a location chosen by hand."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error, but it reports a much shorter crack. It has one mistake.",
+    "line_text": "for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):",
+    "wrong_line": "Not this line. Compare each function with its docstring. How many neighbours can a pixel have?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The calibration.",
+      "Only the 4 side neighbours are used. Every diagonal step cuts the crack, so the 80-pixel crack breaks into short pieces and the straight 12-pixel mark looks like the longest line: L = 1.2 mm.",
+      "Pixels outside the image are used.",
+      "The lines are sorted the wrong way."
+    ],
+    "answer": 1,
+    "explain": "The docstring says up to 8 neighbours, diagonals included. With 4 neighbours a thin diagonal crack falls apart, and the measured L becomes the length of a straight mark. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Make a one-pixel gap in the crack: in MASK, row 6 (the 7th string), change the '#' at column 31 (the 32nd character) to '.'. In the browser, \"Make the change for me\" does it. Then run the program again.",
+    "find": "^    \"\\.\\.\\.\\.#\\.#\\.\\.\\.##\\.#\\.##\\.\\.#\\.\\.#\\.#\\.\\.\\.##\\.#\\.##\\.\\.#\\.\\.#\\.#\\.\\.\\.##\\.#\\.##\\.\\.#\\.\\.#\\.#\\.\\.\\.\"",
+    "replace": "    \"....#.#...##.#.##..#..#.#...##...##..#..#.#...##.#.##..#..#.#...\"",
+    "restore_find": "^    \"\\.\\.\\.\\.#\\.#\\.\\.\\.##\\.#\\.##\\.\\.#\\.\\.#\\.#\\.\\.\\.##\\.\\.\\.##\\.\\.#\\.\\.#\\.#\\.\\.\\.##\\.#\\.##\\.\\.#\\.\\.#\\.#\\.\\.\\.\"",
+    "restore_replace": "    \"....#.#...##.#.##..#..#.#...##.#.##..#..#.#...##.#.##..#..#.#...\"",
+    "question": "Compare the two outputs. What happens to L?",
+    "options": [
+      "Nothing: one pixel does not matter.",
+      "The crack splits into two lines of 40 and 39 pixels, so L falls from 8.0 mm to 4.0 mm.",
+      "L becomes 7.9 mm.",
+      "L becomes 1.2 mm."
+    ],
+    "answer": 1,
+    "explain": "L measures the longest CONNECTED line. A one-pixel gap from blur or low contrast cuts the crack in two, and L halves. This is why a recipe can also use a fragmentation-tolerant length summary, chosen on training and validation data."
+  },
+  "explain": {
+    "prompt": "Why must diagonal pixels count as neighbours when you measure a thin crack? Answer in one sentence.",
+    "model_answer": "A crack one pixel wide often continues to a pixel that touches only at a corner, so with only side neighbours the crack breaks into short pieces and L is far too small.",
+    "self_check": [
+      "I said that a thin crack steps diagonally.",
+      "I said that side neighbours alone break the crack into pieces.",
+      "I said that L would then be too small."
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "53_frozen_test_fails",
+  "title": "The three-feature model misses defects outside its view: the frozen test fails",
+  "short": "The frozen test fails",
+  "minutes": "6 to 8",
+  "part": "Three features",
+  "order": 53,
+  "summary": "The frozen procedure (features f, h, d, the saved weights and the cutoff 0.50) is run once on eight untouched test panels P301 to P308. You list the damaged panels that it misses, compute the recall, and write the release decision. Only P307 is reviewed: recall 1/4 = 25%, so the test FAILS. The missed defects lie outside the two sampled spots.",
+  "terms": [
+    "Test set: panels that played no part in training or in any choice. It is opened once, after freezing.",
+    "Frozen procedure: the features (f, h, d), the saved weights and bias, and the cutoff 0.50.",
+    "Missed defect (FN): a damaged panel with p below the cutoff.",
+    "Recall: TP / (TP + FN), the fraction of the damaged panels that are reviewed."
+  ],
+  "predict": {
+    "question": "The test has 8 panels, 4 of them damaged. Three damaged panels have defects outside the two sampled spots: an edge chip, a crack and a rough texture. How many damaged panels does the frozen procedure send to review at the cutoff 0.50?",
+    "options": [
+      {
+        "id": "4",
+        "text": "4"
+      },
+      {
+        "id": "3",
+        "text": "3"
+      },
+      {
+        "id": "1",
+        "text": "1"
+      },
+      {
+        "id": "0",
+        "text": "0"
+      }
+    ],
+    "answer": "1",
+    "result": "Only 1: P307 (1, 5), p = 0.867, a broad brightness defect that the two spots do see. P304, P306 and P308 have readings like accepted panels, so they get low p. Recall = 1/4 = 25%: FAIL."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "missed_defects",
+      "title": "Step 1. List the missed damaged panels",
+      "spec": "Write `missed_defects(panels, probs, cutoff)`.\n- Inputs: the list of panel dicts, the list of probabilities (same order), and the cutoff.\n- Return the list of the ids of the damaged panels (label 1) with `p < cutoff`, in the order of the panels. These are the false negatives (FN).\n- Expected at the cutoff 0.50: `['P304', 'P306', 'P308']`.",
+      "hints": [
+        "`zip(panels, probs)` gives each panel with its p.",
+        "Two conditions together: label 1 AND p below the cutoff."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The frozen test fails\"). Write only Step 1.\n\nContext: A frozen three-feature model and the cutoff 0.50 are run once on eight test panels P301 to P308. Each panel dict has \"id\", \"readings\", \"label\" (1 = damaged) and \"defect\" (a short note). The list probs holds the probability of each panel, in the same order. REVIEW when p >= cutoff. The release gate is recall 100% AND FP <= 1. Step 1 finds the damaged test panels that the frozen procedure does not send to review.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef missed_defects(panels, probs, cutoff):\n    \"\"\"Return the ids of the damaged panels (label 1) with p below the cutoff, in the order of the panels.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `missed_defects(panels, probs, cutoff)`.\n- Inputs: the list of panel dicts, the list of probabilities (same order), and the cutoff.\n- Return the list of the ids of the damaged panels (label 1) with `p < cutoff`, in the order of the panels. These are the false negatives (FN).\n- Expected at the cutoff 0.50: `['P304', 'P306', 'P308']`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "recall",
+      "title": "Step 2. Recall on the test",
+      "spec": "Write `recall(panels, probs, cutoff)`.\n- Return TP / (TP + FN) as a fraction from 0 to 1: the number of damaged panels with `p >= cutoff`, divided by the number of all damaged panels.\n- Expected at the cutoff 0.50: `0.25` (1 of 4 damaged panels is reviewed).",
+      "hints": [
+        "First keep the p values of the damaged panels only. Then count the ones at or above the cutoff.",
+        "The accepted panels are not part of recall."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The frozen test fails\"). Write only Step 2.\n\nContext: A frozen three-feature model and the cutoff 0.50 are run once on eight test panels P301 to P308. Each panel dict has \"id\", \"readings\", \"label\" (1 = damaged) and \"defect\" (a short note). The list probs holds the probability of each panel, in the same order. REVIEW when p >= cutoff. The release gate is recall 100% AND FP <= 1. Step 2 computes the recall of the frozen procedure on the test panels.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef recall(panels, probs, cutoff):\n    \"\"\"Return TP / (TP + FN): the fraction of the damaged panels with p at or above the cutoff.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `recall(panels, probs, cutoff)`.\n- Return TP / (TP + FN) as a fraction from 0 to 1: the number of damaged panels with `p >= cutoff`, divided by the number of all damaged panels.\n- Expected at the cutoff 0.50: `0.25` (1 of 4 damaged panels is reviewed).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "release_decision",
+      "title": "Step 3. The release decision",
+      "spec": "Write `release_decision(recall_value, fp, max_fp)`.\n- Return the text `\"PASS\"` when recall_value is 1.0 (100%) AND fp <= max_fp. Otherwise return `\"FAIL\"`.\n- Use the parameter max_fp, not MAX_FP.\n- Expected for the test: `release_decision(0.25, 0, 1)` gives `\"FAIL\"`.",
+      "hints": [
+        "Both targets must hold: join the two comparisons with `and`.",
+        "FP = 0 alone does not make a PASS: 3 of 4 damaged panels are missed."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The frozen test fails\"). Write only Step 3.\n\nContext: A frozen three-feature model and the cutoff 0.50 are run once on eight test panels P301 to P308. Each panel dict has \"id\", \"readings\", \"label\" (1 = damaged) and \"defect\" (a short note). The list probs holds the probability of each panel, in the same order. REVIEW when p >= cutoff. The release gate is recall 100% AND FP <= 1. Step 3 applies the release gate to the test result.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef release_decision(recall_value, fp, max_fp):\n    \"\"\"Return \"PASS\" when recall is 100% AND fp <= max_fp. Otherwise return \"FAIL\".\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `release_decision(recall_value, fp, max_fp)`.\n- Return the text `\"PASS\"` when recall_value is 1.0 (100%) AND fp <= max_fp. Otherwise return `\"FAIL\"`.\n- Use the parameter max_fp, not MAX_FP.\n- Expected for the test: `release_decision(0.25, 0, 1)` gives `\"FAIL\"`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table: only P307 is reviewed. The three missed panels have a chip, a crack and a texture defect away from the two spots, so their readings look like those of accepted panels. Recall 25%, FP 0: the release decision is FAIL. Validation passed, but this frozen test failed.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "<|>=",
+      "question": "Click the line in your code that decides that a damaged panel is missed.",
+      "wrong": "Not this line. Look in Step 1 for the comparison of p with the cutoff.",
+      "explain": "A damaged panel with p below the cutoff gets no review: a missed defect. The gate allows none."
+    },
+    {
+      "type": "choice",
+      "question": "After the fail, someone proposes: \"Lower the cutoff to 0.06; then all 4 damaged test panels are reviewed.\" Is this a fair next step?",
+      "options": [
+        "Yes. The cutoff can be tuned until the test passes.",
+        "No. Choosing the cutoff from test results makes the test part of the development. Keep the failed result, use it as diagnostic evidence, and evaluate a new procedure on new panels.",
+        "Yes, if the new cutoff is written down.",
+        "No, because 0.06 is smaller than 0.50."
+      ],
+      "answer": 1,
+      "explain": "A test that is used to choose stops being an independent check. At 0.06 the procedure would also review at least three accepted panels (FP >= 3), so it would fail anyway."
+    },
+    {
+      "type": "choice",
+      "question": "Why does the model miss P304, P306 and P308?",
+      "options": [
+        "The learning rate was too small.",
+        "Their defects lie outside the two sampled spots, so the inputs (f, h, d) do not contain them.",
+        "The cutoff 0.50 is too high for every model.",
+        "The labels are wrong."
+      ],
+      "answer": 1,
+      "explain": "f, h and d are made from the two spot readings only. A crack, a chip or a texture defect elsewhere does not change these readings, so no weights can react to it."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error, but it prints a different release decision. It has one mistake.",
+    "line_text": "if recall_value == 1.0 or fp <= max_fp",
+    "wrong_line": "Not this line. Compare each function with its docstring. Read the word AND.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The recall is computed wrongly.",
+      "With `or`, FP = 0 alone gives PASS: a procedure that misses 3 of 4 damaged panels is released.",
+      "It reports FAIL for every test.",
+      "The missed panels are listed in the wrong order."
+    ],
+    "answer": 1,
+    "explain": "The gate needs both targets. With `or`, one target is enough. FP = 0 holds here, so the release decision says PASS, although recall is 25%. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "For diagnosis only (not to choose a cutoff): set `CUTOFF = 0.30` and run the program again.",
+    "find": "^CUTOFF = 0\\.50",
+    "replace": "CUTOFF = 0.30",
+    "restore_find": "^CUTOFF = 0\\.30",
+    "restore_replace": "CUTOFF = 0.50",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The test now passes.",
+      "P304 is caught, but P303 (accepted, same readings (2, 4)) is reviewed too. Recall 50%, FP 1: still FAIL. P306 and P308 stay missed.",
+      "All damaged panels are caught.",
+      "Nothing changed."
+    ],
+    "answer": 1,
+    "explain": "P303 and P304 have the same readings, so they always get the same action. A lower cutoff trades a false alarm for one catch, and P306 and P308 stay below. Put CUTOFF back to 0.50: the frozen procedure must not be tuned on the test."
+  },
+  "explain": {
+    "prompt": "Validation passed, but the frozen test failed. What does this tell you? Answer in one sentence.",
+    "model_answer": "The validation panels did not contain defects outside the two sampled spots, but the test panels do, and the inputs f, h and d cannot see such defects, so the procedure needs new evidence from the whole surface, not a new cutoff chosen on the test.",
+    "self_check": [
+      "I said that the missed defects are outside the two sampled spots.",
+      "I said that f, h and d are made only from the two spot readings.",
+      "I said that the fix is new evidence, not tuning on the test."
+    ]
+  }
+}

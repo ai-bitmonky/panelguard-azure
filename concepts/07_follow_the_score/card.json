@@ -1,0 +1,153 @@
+{
+  "id": "07_follow_the_score",
+  "title": "Follow one number through the calculation: f, then w * f, then z = w * f + b",
+  "short": "Follow the score",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 7,
+  "summary": "You follow panel P101 through the score calculation, one operation at a time. The feature f = 2 is multiplied by the weight w = 0.50. Then the bias b = -1.25 is added. The raw score is z = -0.25. Then you use the same functions for all three panels.",
+  "terms": [
+    "s1, s2: the brightness at two fixed spots of the panel (two readings).",
+    "Feature (f): the average brightness, f = (s1 + s2) / 2.",
+    "Weight (w): the number that multiplies f. Given here: w = 0.50.",
+    "Weighted contribution (wf): w * f.",
+    "Bias (b): the number added to wf. Given here: b = -1.25.",
+    "Raw score (z): z = wf + b = w * f + b."
+  ],
+  "predict": {
+    "question": "Panel P101 has s1 = 1 and s2 = 3. The model uses w = 0.50 and b = -1.25. What value of f is multiplied by w, and what is the final raw score z?",
+    "options": [
+      {
+        "id": "A",
+        "text": "f = 2 and z = -0.25"
+      },
+      {
+        "id": "B",
+        "text": "f = 4 and z = 0.75"
+      },
+      {
+        "id": "C",
+        "text": "f = 2 and z = 2.25"
+      },
+      {
+        "id": "D",
+        "text": "f = 3 and z = 0.25"
+      }
+    ],
+    "answer": "A",
+    "result": "A. f = (1 + 3) / 2 = 2 is the number that w multiplies: wf = 0.50 * 2 = 1. Then z = 1 + (-1.25) = -0.25. B uses the sum instead of the mean. C subtracts the bias. D uses the numbers of P102."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "weighted",
+      "title": "Step 1. Weighted contribution: wf = w * f",
+      "spec": "Write `weighted(f, w)`.\n- Inputs: the feature `f` and the weight `w`.\n- Return `w * f`, as a float. Do not round.\n- Use the parameter `w`, not `W` from the top of the file.\n- Expected for P101: `weighted(2.0, 0.50)` returns `1.0`.",
+      "hints": [
+        "The weight multiplies the feature. Nothing is added in this step.",
+        "One line: `return w * f`."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Follow the score\"). Write only Step 1.\n\nContext: A small panel-inspection model with one feature. The feature f is the mean of the two readings s1 and s2 of a panel. The model multiplies f by a weight w and adds a bias b: z = w * f + b. The same w and b are used for every panel. The file already has feature(readings), which returns the mean. Step 1 computes the weighted contribution of the feature.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef weighted(f, w):\n    \"\"\"Return the weighted contribution wf = w * f.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `weighted(f, w)`.\n- Inputs: the feature `f` and the weight `w`.\n- Return `w * f`, as a float. Do not round.\n- Use the parameter `w`, not `W` from the top of the file.\n- Expected for P101: `weighted(2.0, 0.50)` returns `1.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "score",
+      "title": "Step 2. Raw score: z = wf + b",
+      "spec": "Write `score(f, w, b)`.\n- Inputs: the feature `f`, the weight `w` and the bias `b`.\n- Return `z = w * f + b`, as a float. Use `weighted(f, w)` from Step 1 for the first term. Do not round.\n- Use the parameters `w` and `b`, not `W` and `B` from the top of the file. The checks call the function with other numbers.\n- Expected for P101: `score(2.0, 0.50, -1.25)` returns `-0.25`.",
+      "hints": [
+        "b is already negative here. Add it: `1.0 + (-1.25) = -0.25`.",
+        "Use the parameters of the function. `W` and `B` at the top of the file are only the numbers of this example."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Follow the score\"). Write only Step 2.\n\nContext: A small panel-inspection model with one feature. The feature f is the mean of the two readings s1 and s2 of a panel. The model multiplies f by a weight w and adds a bias b: z = w * f + b. The same w and b are used for every panel. The file already has feature(readings), which returns the mean. Step 2 adds the bias to the weighted contribution.\n\nThe file already has these lines (outside Step 2):\n```python\ndef weighted(f, w): ...  # Step 1: returns w * f\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef score(f, w, b):\n    \"\"\"Return the raw score z = w * f + b.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `score(f, w, b)`.\n- Inputs: the feature `f`, the weight `w` and the bias `b`.\n- Return `z = w * f + b`, as a float. Use `weighted(f, w)` from Step 1 for the first term. Do not round.\n- Use the parameters `w` and `b`, not `W` and `B` from the top of the file. The checks call the function with other numbers.\n- Expected for P101: `score(2.0, 0.50, -1.25)` returns `-0.25`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "trace",
+      "title": "Step 3. The trace: every intermediate value of one panel",
+      "spec": "Write `trace(readings, w, b)`.\n- Return a list of three `(name, value)` pairs, in this order: `(\"f\", f)`, `(\"wf\", wf)`, `(\"z\", z)`.\n- Compute f with the given `feature(readings)`, wf with Step 1 and z with Step 2. Do not round.\n- Expected for P101 `(1, 3)` with w = 0.50, b = -1.25: `[(\"f\", 2.0), (\"wf\", 1.0), (\"z\", -0.25)]`.",
+      "hints": [
+        "Compute f first. Then use f for both wf and z.",
+        "Return a list literal: `[(\"f\", f), (\"wf\", wf), (\"z\", z)]`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Follow the score\"). Write only Step 3.\n\nContext: A small panel-inspection model with one feature. The feature f is the mean of the two readings s1 and s2 of a panel. The model multiplies f by a weight w and adds a bias b: z = w * f + b. The same w and b are used for every panel. The file already has feature(readings), which returns the mean. Step 3 returns all intermediate values of one panel, so that each number can be followed.\n\nThe file already has these lines (outside Step 3):\n```python\ndef feature(readings): ...  # given: returns the mean of the readings\ndef weighted(f, w): ...      # Step 1\ndef score(f, w, b): ...      # Step 2\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef trace(readings, w, b):\n    \"\"\"Return [(\"f\", f), (\"wf\", wf), (\"z\", z)] for one panel.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `trace(readings, w, b)`.\n- Return a list of three `(name, value)` pairs, in this order: `(\"f\", f)`, `(\"wf\", wf)`, `(\"z\", z)`.\n- Compute f with the given `feature(readings)`, wf with Step 1 and z with Step 2. Do not round.\n- Expected for P101 `(1, 3)` with w = 0.50, b = -1.25: `[(\"f\", 2.0), (\"wf\", 1.0), (\"z\", -0.25)]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1 shows each operation for P101: f = 2.00, wf = 1.00, z = -0.25. Part 2 uses the same w and b for all three panels. Only f changes from panel to panel.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "\\+|sum\\(",
+      "question": "Click the line in your code that adds the bias.",
+      "wrong": "Not this line. Look in Step 2 for the addition.",
+      "explain": "The bias is added after the multiplication. b is the same for every panel, so it moves every score by the same amount."
+    },
+    {
+      "type": "choice",
+      "question": "Your score function gets f = 4, w = 2 and b = 1. What does it return?",
+      "options": [
+        "9.0",
+        "6.0",
+        "10.0",
+        "-0.25"
+      ],
+      "answer": 0,
+      "explain": "z = w * f + b = 2 * 4 + 1 = 9. 10.0 would be w * (f + b): the bias is not multiplied by the weight."
+    },
+    {
+      "type": "choice",
+      "question": "Why must score use its parameters w and b, and not W and B from the top of the file?",
+      "options": [
+        "Because Python does not allow capital letters.",
+        "Because the same function must work for other values of w and b. Training changes them.",
+        "Because W and B are rounded.",
+        "It makes no difference."
+      ],
+      "answer": 1,
+      "explain": "W and B are only the starting numbers of this example. Training changes w and b, and other cards call score with other values. A function that reads W and B gives the right result only for this one example."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and prints the same output. It has one mistake.",
+    "line_text": "return weighted(f, W) + B",
+    "wrong_line": "Not this line. Check which names each function uses: its parameters, or the numbers at the top of the file?",
+    "question": "What does this mistake break?",
+    "options": [
+      "Nothing, because the output is the same.",
+      "score ignores its parameters w and b and always uses W = 0.50 and B = -1.25. With other values of w or b it returns a wrong score.",
+      "The feature f is computed wrongly.",
+      "The score is rounded."
+    ],
+    "answer": 1,
+    "explain": "The output is the same only because the program calls score with W and B. Training changes w and b, and then this score function still returns the old score. The check of Step 2 calls score with other numbers and finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Double the weight: in the given numbers, set `W = 1.00`. Then run the program again.",
+    "find": "^W = 0\\.50",
+    "replace": "W = 1.00",
+    "restore_find": "^W = 1\\.00",
+    "restore_replace": "W = 0.50",
+    "question": "Compare the two outputs of Part 1. What changed?",
+    "options": [
+      "f changes from 2 to 4.",
+      "wf changes from 1.00 to 2.00, and z rises by 1.00 to 0.75. f stays 2.",
+      "Only z changes.",
+      "The bias changes."
+    ],
+    "answer": 1,
+    "explain": "f comes from the readings, so it does not change. wf = 1.00 * 2 = 2.00. z = 2.00 - 1.25 = 0.75. The score rose by f * 0.50 = 1.00, because w rose by 0.50."
+  },
+  "explain": {
+    "prompt": "In z = w * f + b, which number comes from the panel and which numbers are parameters? Answer in one sentence.",
+    "model_answer": "f comes from the panel, because it is the mean of the measured readings, and w and b are parameters: they are the same for every panel and training changes them.",
+    "self_check": [
+      "I said that f is computed from the measured readings.",
+      "I said that w and b are the same for every panel.",
+      "I said that training changes w and b, not f."
+    ]
+  }
+}

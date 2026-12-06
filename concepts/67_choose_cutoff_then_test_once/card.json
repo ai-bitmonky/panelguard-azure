@@ -1,0 +1,151 @@
+{
+  "id": "67_choose_cutoff_then_test_once",
+  "title": "Choose the cutoff on validation, freeze it, then test once",
+  "short": "Choose the cutoff, then test once",
+  "minutes": "7 to 9",
+  "part": "Whole surface",
+  "order": 67,
+  "summary": "The six-feature model is frozen. On validation (R501-R508) three candidate cutoffs pass the gate with the same counts, so a tie rule declared in advance chooses 0.50. Then the fresh test (R601-R608) is used once with the frozen cutoff: TP 4, FN 0, FP 0, TN 4, PASS. R602 and R606 have the same spot readings; the line length separates them.",
+  "terms": [
+    "Gate: the release targets. Here recall 100% AND at most 1 false positive (FP <= 1).",
+    "Tie rule: the rule, declared before validation, that chooses between cutoffs with equal results. Here: fewest FP, then closest to 0.50.",
+    "Frozen: fixed and not changed again. The preprocessing, the coefficients and the cutoff are frozen before the test.",
+    "Fresh test: records that were never used to train or to choose anything. They are used once."
+  ],
+  "predict": {
+    "question": "On validation, the cutoffs 0.30, 0.50 and 0.70 all give TP 4, FN 0, FP 0, TN 4. The rule declared in advance says: after the gate, fewest FP, then the cutoff closest to 0.50. Which cutoff is frozen?",
+    "options": [
+      {
+        "id": "0.30",
+        "text": "0.30, because it reviews the most panels"
+      },
+      {
+        "id": "0.50",
+        "text": "0.50"
+      },
+      {
+        "id": "0.70",
+        "text": "0.70, because it reviews the fewest panels"
+      },
+      {
+        "id": "test decides",
+        "text": "Try all three on the test records and keep the best"
+      }
+    ],
+    "answer": "0.50",
+    "result": "The rule freezes 0.50: all three pass the gate with FP 0, and 0.50 is closest to 0.50. The test records never choose: they are used once, with the frozen cutoff, and give PASS."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "passes_gate",
+      "title": "Step 1. The gate: recall 100% AND at most 1 false positive",
+      "spec": "Write `passes_gate(counts, max_fp=1)`.\n- `counts` is a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Return `True` only when both targets hold: recall is 100% (there is at least one damaged record, TP + FN > 0, and FN is 0) AND FP is at most `max_fp`.\n- Return `False` otherwise. With no damaged record, recall is not defined: return `False`.\n- Use the parameter `max_fp`, not the number 1 and not MAX_FP.\n- Expected: TP 4, FN 0, FP 0, TN 4 gives `True`. FP 2 gives `False`. FN 1 gives `False`.",
+      "hints": [
+        "Three conditions joined with `and`.",
+        "'At most' includes the limit: FP = 1 with max_fp = 1 passes."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Choose the cutoff, then test once\"). Write only Step 1.\n\nContext: A frozen metal-panel inspection model gives each record a probability p of damage. A record gets REVIEW when p >= cutoff. Outcomes are counted as TP, FN, FP, TN (TP = damaged and reviewed, FN = damaged and missed, FP = accepted but reviewed, TN = accepted and not reviewed). Validation chooses the cutoff; the fresh test is used once, only to judge. Step 1 is the inspection gate. A cutoff passes only when it misses no damaged record and gives at most max_fp false positives.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef passes_gate(counts, max_fp=1):\n    \"\"\"True when recall is 100% (at least one damaged record, FN = 0) and FP <= max_fp.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `passes_gate(counts, max_fp=1)`.\n- `counts` is a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Return `True` only when both targets hold: recall is 100% (there is at least one damaged record, TP + FN > 0, and FN is 0) AND FP is at most `max_fp`.\n- Return `False` otherwise. With no damaged record, recall is not defined: return `False`.\n- Use the parameter `max_fp`, not the number 1 and not MAX_FP.\n- Expected: TP 4, FN 0, FP 0, TN 4 gives `True`. FP 2 gives `False`. FN 1 gives `False`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "choose_cutoff",
+      "title": "Step 2. Choose the cutoff with the rule declared in advance",
+      "spec": "Write `choose_cutoff(table, max_fp=1)`.\n- `table` is a list of pairs `(cutoff, counts)`, one for each candidate cutoff on validation.\n- Rule 1: keep only the cutoffs whose counts pass the gate (`passes_gate` from Step 1).\n- If none passes, return `None`.\n- Rule 2: of these, keep the cutoffs with the fewest FP.\n- Rule 3: of these, return the cutoff closest to 0.50. If two are equally close, return the higher one.\n- Expected on validation: 0.30, 0.50 and 0.70 all give TP 4 FN 0 FP 0 TN 4, so the result is `0.5`.",
+      "hints": [
+        "First a list of the passing pairs. Then the smallest FP among them. Then the closest to 0.50.",
+        "`min(cutoffs, key=lambda c: (abs(c - 0.50), -c))` gives the closest one, and the higher one on a tie."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Choose the cutoff, then test once\"). Write only Step 2.\n\nContext: A frozen metal-panel inspection model gives each record a probability p of damage. A record gets REVIEW when p >= cutoff. Outcomes are counted as TP, FN, FP, TN (TP = damaged and reviewed, FN = damaged and missed, FP = accepted but reviewed, TN = accepted and not reviewed). Validation chooses the cutoff; the fresh test is used once, only to judge. Step 2 chooses the operating cutoff on validation with a rule that was declared before the results were seen.\n\nThe file already has these lines (outside Step 2):\n```python\ndef passes_gate(counts, max_fp=1): ...  # Step 1: True when FN = 0 (with at least one defect) and FP <= max_fp\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef choose_cutoff(table, max_fp=1):\n    \"\"\"Return the chosen cutoff from [(cutoff, counts), ...] by the declared rule, or None.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `choose_cutoff(table, max_fp=1)`.\n- `table` is a list of pairs `(cutoff, counts)`, one for each candidate cutoff on validation.\n- Rule 1: keep only the cutoffs whose counts pass the gate (`passes_gate` from Step 1).\n- If none passes, return `None`.\n- Rule 2: of these, keep the cutoffs with the fewest FP.\n- Rule 3: of these, return the cutoff closest to 0.50. If two are equally close, return the higher one.\n- Expected on validation: 0.30, 0.50 and 0.70 all give TP 4 FN 0 FP 0 TN 4, so the result is `0.5`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "final_test",
+      "title": "Step 3. Test once with the frozen cutoff",
+      "spec": "Write `final_test(ps, labels, cutoff, max_fp=1)`.\n- If `cutoff` is `None` (validation froze no cutoff), raise `ValueError`.\n- Count the outcomes with the given `outcome_counts(ps, labels, cutoff)`.\n- Return a pair `(counts, verdict)`. The verdict is `\"PASS\"` when the counts pass the gate of Step 1, else `\"HOLD\"`.\n- Use the cutoff you get. Do not try other cutoffs on the test records: the test only judges.\n- Expected on the fresh test with the cutoff 0.50: TP 4, FN 0, FP 0, TN 4 and `\"PASS\"`.",
+      "hints": [
+        "Two lines do the work: one call of outcome_counts, one call of passes_gate.",
+        "There is no loop over cutoffs in this function."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Choose the cutoff, then test once\"). Write only Step 3.\n\nContext: A frozen metal-panel inspection model gives each record a probability p of damage. A record gets REVIEW when p >= cutoff. Outcomes are counted as TP, FN, FP, TN (TP = damaged and reviewed, FN = damaged and missed, FP = accepted but reviewed, TN = accepted and not reviewed). Validation chooses the cutoff; the fresh test is used once, only to judge. Step 3 applies the frozen model and the frozen cutoff once to fresh test records.\n\nThe file already has these lines (outside Step 3):\n```python\ndef outcome_counts(ps, labels, cutoff): ...  # given: REVIEW when p >= cutoff; returns {\"TP\", \"FN\", \"FP\", \"TN\"}\ndef passes_gate(counts, max_fp=1): ...  # Step 1\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef final_test(ps, labels, cutoff, max_fp=1):\n    \"\"\"Apply the frozen cutoff once. Return (counts, \"PASS\" or \"HOLD\").\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `final_test(ps, labels, cutoff, max_fp=1)`.\n- If `cutoff` is `None` (validation froze no cutoff), raise `ValueError`.\n- Count the outcomes with the given `outcome_counts(ps, labels, cutoff)`.\n- Return a pair `(counts, verdict)`. The verdict is `\"PASS\"` when the counts pass the gate of Step 1, else `\"HOLD\"`.\n- Use the cutoff you get. Do not try other cutoffs on the test records: the test only judges.\n- Expected on the fresh test with the cutoff 0.50: TP 4, FN 0, FP 0, TN 4 and `\"PASS\"`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the validation table: all three cutoffs pass, and the rule freezes 0.5. The fresh test gives TP 4, FN 0, FP 0, TN 4: PASS. The last lines show R602 (accepted) and R606 (cracked): the same spots (2.3, 3.3), but L = 0.8 mm and L = 8 mm, so p = 0.246 and p = 0.988.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:abs\\s*\\(|0\\.5))",
+      "question": "Click the line in Step 2 that applies 'closest to 0.50'.",
+      "wrong": "Not this line. Look in Step 2 for the line that measures the distance to 0.50.",
+      "explain": "This line uses only the declared rule. No test record is used. This is what makes the later test result fresh evidence."
+    },
+    {
+      "type": "choice",
+      "question": "R602 (accepted) and R606 (cracked) have the same spot readings (2.3, 3.3). Why does the model give them p = 0.246 and p = 0.988?",
+      "options": [
+        "The model remembers the panel ids.",
+        "Their line lengths differ: L = 0.8 mm and L = 8 mm. The whole-surface features see the crack.",
+        "The cutoff is different for each panel.",
+        "The labels are part of the input."
+      ],
+      "answer": 1,
+      "explain": "With the spot features only, these two panels have identical inputs and must get the same p. The new observation L separates them: the length slot adds 6.36 to the score of R606."
+    },
+    {
+      "type": "choice",
+      "question": "The test gives PASS on these 8 panels. What does this show?",
+      "options": [
+        "Recall will be 100% on every future panel.",
+        "The frozen procedure passed this eight-panel gate. It is not proof of perfect recall on all panels.",
+        "The cutoff 0.50 is the best possible cutoff.",
+        "The test can now be used to tune the model."
+      ],
+      "answer": 1,
+      "explain": "4 of 4 caught is an observed recall of 100% on four defects. Keep this frozen result as the baseline. The next questions need new, independent panels."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "return min(passing, key=lambda row: row[1][\"FP\"])[0]",
+    "wrong_line": "Not this line. Compare Step 2 with the three rules of its spec.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The gate accepts a cutoff with a missed defect.",
+      "The tie rule is missing: with equal FP, min() returns the first cutoff in the table (0.30), not the one closest to 0.50.",
+      "The test uses a different cutoff than validation.",
+      "No cutoff is chosen."
+    ],
+    "answer": 1,
+    "explain": "min() with only the FP as key keeps the first of the equal rows. The frozen cutoff becomes 0.3, only because 0.30 is listed first. The test still passes here, so the output looks fine. A declared rule must give the same choice in any order. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Suppose the line of R606 was not captured: in TEST, change the L of R606 from 8.0 to 0.8, so that the line reads `{\"id\": \"R606\", \"s1\": 2.3, \"s2\": 3.3, \"L\": 0.8, ...}`. Then run again.",
+    "find": "^    \\{\"id\": \"R606\", \"s1\": 2\\.3, \"s2\": 3\\.3, \"L\": 8\\.0,",
+    "replace": "    {\"id\": \"R606\", \"s1\": 2.3, \"s2\": 3.3, \"L\": 0.8,",
+    "restore_find": "^    \\{\"id\": \"R606\", \"s1\": 2\\.3, \"s2\": 3\\.3, \"L\": 0\\.8,",
+    "restore_replace": "    {\"id\": \"R606\", \"s1\": 2.3, \"s2\": 3.3, \"L\": 8.0,",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The chosen cutoff changes to catch R606.",
+      "R606 now gets p = 0.207, below 0.50: FN 1, and the test verdict is HOLD. The cutoff stays 0.5.",
+      "Nothing changes, because R606 is labelled damaged.",
+      "Validation fails."
+    ],
+    "answer": 1,
+    "explain": "Without the long line, R606 looks almost like R602. The frozen model gives it p = 0.207 and misses it. Validation and the frozen cutoff do not change: the test only judges. The verdict HOLD says that the evidence (L) matters, not that the cutoff should be moved on the test."
+  },
+  "explain": {
+    "prompt": "Why is the cutoff chosen on validation and never on the test records? Answer in one sentence.",
+    "model_answer": "The test must be fresh evidence about the frozen procedure, so if the test records chose the cutoff, the test result would describe a choice fitted to those same records and would no longer show how the procedure works on new panels.",
+    "self_check": [
+      "I said that validation chooses and the test only judges.",
+      "I said that a choice made on the test records is fitted to them.",
+      "I said that then the test no longer shows performance on new panels."
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "76_cost_and_release_gate",
+  "title": "Cost minimization and a hard release gate are different goals",
+  "short": "Cost and the release gate",
+  "minutes": "6 to 7",
+  "part": "Rare defects",
+  "order": 76,
+  "summary": "Choose the class weight and the cutoff as one procedure on validation. Two possible outcomes: A has 1 miss and 4 false alarms, B has 0 misses and 7 false alarms. With a miss cost of 5 and a false-alarm cost of 1, B is cheaper (7 against 9), but both fail the gate 'no miss AND at most 1 false alarm'. You write the cost, the gate, and a selection that puts the gate first.",
+  "terms": [
+    "Outcome: the counts of one candidate procedure on validation, here misses (FN) and false alarms (FP).",
+    "Cost rule: a price per error type. Here a miss costs 5 and a false alarm costs 1.",
+    "Release gate: hard limits that must all hold. Here 0 misses AND at most 1 false alarm.",
+    "INVESTIGATE: the decision when no candidate passes. Improve the evidence or the model; do not pick a failing candidate."
+  ],
+  "predict": {
+    "question": "Outcome A: 1 miss and 4 false alarms. Outcome B: 0 misses and 7 false alarms. A miss costs 5, a false alarm costs 1. The release gate is: 0 misses AND at most 1 false alarm. Which outcome may be released?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A"
+      },
+      {
+        "id": "B",
+        "text": "B, because it is cheaper"
+      },
+      {
+        "id": "neither",
+        "text": "Neither"
+      }
+    ],
+    "answer": "neither",
+    "result": "Neither. A costs 5 x 1 + 1 x 4 = 9 and B costs 5 x 0 + 1 x 7 = 7, so B is cheaper under this cost rule. But A misses a crack and B has 7 false alarms: both fail the gate. The decision is INVESTIGATE."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "outcome_cost",
+      "title": "Step 1. The cost of one outcome",
+      "spec": "Write `outcome_cost(misses, false_alarms, miss_cost, false_alarm_cost)`.\n- Return `misses * miss_cost + false_alarms * false_alarm_cost`.\n- Use the parameters, not MISS_COST and FALSE_ALARM_COST from the top of the file.\n- Expected with a miss cost of 5 and a false-alarm cost of 1: A (1 miss, 4 false alarms) gives `9`; B (0 misses, 7 false alarms) gives `7`.",
+      "hints": [
+        "Two products and one sum.",
+        "Keep each error type with its own cost: misses with miss_cost."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Cost and the release gate\"). Write only Step 1.\n\nContext: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule prices each error type. A release gate sets hard limits: max_misses and max_false_alarms. Step 1 computes the cost of one validation outcome from a cost rule.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef outcome_cost(misses, false_alarms, miss_cost, false_alarm_cost):\n    \"\"\"Return misses * miss_cost + false_alarms * false_alarm_cost.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `outcome_cost(misses, false_alarms, miss_cost, false_alarm_cost)`.\n- Return `misses * miss_cost + false_alarms * false_alarm_cost`.\n- Use the parameters, not MISS_COST and FALSE_ALARM_COST from the top of the file.\n- Expected with a miss cost of 5 and a false-alarm cost of 1: A (1 miss, 4 false alarms) gives `9`; B (0 misses, 7 false alarms) gives `7`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "passes_release_gate",
+      "title": "Step 2. The release gate: every limit must hold",
+      "spec": "Write `passes_release_gate(outcome, gate)`.\n- `outcome` is a dict with the keys `misses` and `false_alarms`. `gate` is a dict with the keys `max_misses` and `max_false_alarms`.\n- Return `True` only when misses <= max_misses AND false_alarms <= max_false_alarms. Else `False`.\n- Use the limits from `gate`, not fixed numbers.\n- Expected with the gate 0 misses, at most 1 false alarm: A gives `False`, B gives `False`.",
+      "hints": [
+        "One line with `and`.",
+        "A limit includes its value: 1 false alarm passes 'at most 1'."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Cost and the release gate\"). Write only Step 2.\n\nContext: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule prices each error type. A release gate sets hard limits: max_misses and max_false_alarms. Step 2 is the hard release gate: 100% recall (0 misses) and at most 1 false alarm.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef passes_release_gate(outcome, gate):\n    \"\"\"True when misses <= gate[\"max_misses\"] AND false_alarms <= gate[\"max_false_alarms\"].\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `passes_release_gate(outcome, gate)`.\n- `outcome` is a dict with the keys `misses` and `false_alarms`. `gate` is a dict with the keys `max_misses` and `max_false_alarms`.\n- Return `True` only when misses <= max_misses AND false_alarms <= max_false_alarms. Else `False`.\n- Use the limits from `gate`, not fixed numbers.\n- Expected with the gate 0 misses, at most 1 false alarm: A gives `False`, B gives `False`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "select_outcome",
+      "title": "Step 3. Gate first, then cost",
+      "spec": "Write `select_outcome(outcomes, gate, miss_cost, false_alarm_cost)`.\n- `outcomes` is a list of dicts with the keys `name`, `misses`, `false_alarms`.\n- First keep only the outcomes that pass the gate (Step 2).\n- If none passes, return the text `\"INVESTIGATE\"`.\n- Else return the `name` of the passing outcome with the lowest cost (Step 1). On a tie, the first.\n- Expected for A and B: `\"INVESTIGATE\"`. B is cheaper (7 < 9), but both fail the gate.",
+      "hints": [
+        "A list comprehension with passes_release_gate keeps the passing outcomes.",
+        "`min(passing, key=lambda o: outcome_cost(...))` gives the cheapest; return its name."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Cost and the release gate\"). Write only Step 3.\n\nContext: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule prices each error type. A release gate sets hard limits: max_misses and max_false_alarms. Step 3 selects the outcome to release: the gate decides first, the cost only among passing outcomes.\n\nThe file already has these lines (outside Step 3):\n```python\ndef outcome_cost(misses, false_alarms, miss_cost, false_alarm_cost): ...  # Step 1\ndef passes_release_gate(outcome, gate): ...  # Step 2\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef select_outcome(outcomes, gate, miss_cost, false_alarm_cost):\n    \"\"\"Return the name of the cheapest outcome that passes the gate, or \"INVESTIGATE\" if none passes.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `select_outcome(outcomes, gate, miss_cost, false_alarm_cost)`.\n- `outcomes` is a list of dicts with the keys `name`, `misses`, `false_alarms`.\n- First keep only the outcomes that pass the gate (Step 2).\n- If none passes, return the text `\"INVESTIGATE\"`.\n- Else return the `name` of the passing outcome with the lowest cost (Step 1). On a tie, the first.\n- Expected for A and B: `\"INVESTIGATE\"`. B is cheaper (7 < 9), but both fail the gate.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table: A costs 9 and fails the gate; B costs 7 and fails the gate. Cost alone would choose B. The decision with the gate first is INVESTIGATE.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:passes_release_gate))",
+      "question": "Click the line in Step 3 that keeps only the outcomes that pass the gate.",
+      "wrong": "Not this line. Look in Step 3 for the line that calls passes_release_gate.",
+      "explain": "This line runs before any cost is compared. A cheap outcome that fails the gate never competes."
+    },
+    {
+      "type": "choice",
+      "question": "If you change only the cutoff, do you retrain the model? If you change the training class weight?",
+      "options": [
+        "Retrain for both.",
+        "Cutoff: no retraining. Class weight: yes, refit the model, because the weight changes the training objective.",
+        "Retrain for neither.",
+        "Cutoff: retrain. Class weight: no."
+      ],
+      "answer": 1,
+      "explain": "The cutoff acts on the scores of a fitted model. The class weight acts during fitting. So each candidate weight is a separately trained candidate, and for each one you sweep the cutoffs on validation."
+    },
+    {
+      "type": "choice",
+      "question": "May the final test choose the winner among the candidates?",
+      "options": [
+        "Yes, the test is the most honest set.",
+        "No. Validation selects the (model, weight, cutoff). Then everything is frozen and the fresh test is used once.",
+        "Yes, if the validation results are tied.",
+        "No, the training set chooses."
+      ],
+      "answer": 1,
+      "explain": "If the test chooses, its result is no longer fresh evidence about the frozen procedure."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "best = min(outcomes, key=lambda o: outcome_cost(o[\"misses\"], o[\"false_alarms\"], miss_cost, false_alarm_cost))",
+    "wrong_line": "Not this line. Compare Step 3 with its spec: which outcomes may compete on cost?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The costs are computed wrongly.",
+      "The cheapest outcome is taken from ALL outcomes, so B is released although it fails the gate.",
+      "The gate rejects outcome A wrongly.",
+      "INVESTIGATE is returned too often."
+    ],
+    "answer": 1,
+    "explain": "The function never applies the gate: it picks the cheapest of all outcomes. B wins on cost and is released with 7 false alarms. A cost rule cannot replace a hard release gate. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Suppose a better candidate gives outcome B only 1 false alarm: in OUTCOMES, set B to `{\"name\": \"B\", \"misses\": 0, \"false_alarms\": 1}`. Then run the program again.",
+    "find": "^    \\{\"name\": \"B\", \"misses\": 0, \"false_alarms\": 7\\},",
+    "replace": "    {\"name\": \"B\", \"misses\": 0, \"false_alarms\": 1},",
+    "restore_find": "^    \\{\"name\": \"B\", \"misses\": 0, \"false_alarms\": 1\\},",
+    "restore_replace": "    {\"name\": \"B\", \"misses\": 0, \"false_alarms\": 7},",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing, B was already the cheapest.",
+      "B now costs 1 and passes the gate, so the decision becomes B.",
+      "A now passes too.",
+      "The decision stays INVESTIGATE."
+    ],
+    "answer": 1,
+    "explain": "With 0 misses and 1 false alarm, B meets both limits. It is the only passing outcome, so it is selected. Its cost, 1, matters only now that it passes."
+  },
+  "explain": {
+    "prompt": "Why must the release gate be checked before the cost is compared? Answer in one sentence.",
+    "model_answer": "The gate states limits that every released procedure must meet, while the cost only ranks procedures, so a cheaper procedure that fails the gate must not be released, and when none passes the right decision is to investigate.",
+    "self_check": [
+      "I said that the gate is a hard limit and the cost is a ranking.",
+      "I said that a cheaper but failing outcome must not be released.",
+      "I said what to do when nothing passes: investigate."
+    ]
+  }
+}

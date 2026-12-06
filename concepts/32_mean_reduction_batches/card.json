@@ -1,0 +1,151 @@
+{
+  "id": "32_mean_reduction_batches",
+  "title": "Mean reduction: average the batch contributions with the actual record count",
+  "short": "Mean reduction over a batch",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 32,
+  "summary": "The shared model receives one gradient per batch. You compare the sum and the mean of the contributions, see what happens when every record is duplicated, and compute the mean loss of each batch when the last batch is incomplete. The mean always divides by the actual number of records.",
+  "terms": [
+    "Reduction: the rule that turns the values of many records into one number. Sum reduction adds them. Mean reduction adds them and divides by their count.",
+    "Batch: the records used together for one update.",
+    "Incomplete final batch: the last batch has fewer records than the planned batch size, because the records ran out.",
+    "Duplicated record: a copy of a record. It is not a new, independent panel."
+  ],
+  "predict": {
+    "question": "The weight contributions are 0.88, 1.68 and -1.28. Now every record is duplicated once, so there are six contributions. What happens to the sum and to the mean?",
+    "options": [
+      {
+        "id": "mean doubles",
+        "text": "The mean doubles; the sum stays the same."
+      },
+      {
+        "id": "sum doubles",
+        "text": "The sum doubles; the mean stays the same."
+      },
+      {
+        "id": "both double",
+        "text": "Both double."
+      },
+      {
+        "id": "nothing",
+        "text": "Nothing changes."
+      }
+    ],
+    "answer": "sum doubles",
+    "result": "The sum goes from 1.28 to 2.56. The mean stays 0.426667, because the sum and the record count both double. The duplicates are not new, independent panels, so they add no new evidence."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "mean_reduction",
+      "title": "Step 1. Mean reduction with the actual count",
+      "spec": "Write `mean_reduction(values)`.\n- Input: a list of numbers, for example `[0.88, 1.68, -1.28]`.\n- Return their sum divided by the number of values in the list, as a float. Do not round.\n- Expected: `[0.88, 1.68, -1.28]` gives `0.426667`. `[0.20, 0.60]` gives `0.40`.",
+      "hints": [
+        "Use `len(values)`, not a fixed number.",
+        "Keep the signs: -1.28 lowers the sum."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Mean reduction over a batch\"). Write only Step 1.\n\nContext: A batch of three training panels gives the weight-gradient contributions 0.88, 1.68 and -1.28 and the losses 0.58, 0.82 and 0.39. A second, incomplete batch has only two losses: 0.20 and 0.60. One shared model receives one value per batch. Step 1 is the mean reduction: one number for the whole batch.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef mean_reduction(values):\n    \"\"\"Return the sum of the values divided by the number of values.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `mean_reduction(values)`.\n- Input: a list of numbers, for example `[0.88, 1.68, -1.28]`.\n- Return their sum divided by the number of values in the list, as a float. Do not round.\n- Expected: `[0.88, 1.68, -1.28]` gives `0.426667`. `[0.20, 0.60]` gives `0.40`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "reductions",
+      "title": "Step 2. Sum and mean, before and after duplicating",
+      "spec": "Write `reductions(values)`.\n- Make a duplicated list in which every value appears twice (for example the list followed by itself).\n- Return the tuple `(sum, mean, sum_duplicated, mean_duplicated)`. Use `mean_reduction` from Step 1 for the means.\n- Do not change the input list.\n- Expected for `[0.88, 1.68, -1.28]`: `(1.28, 0.426667, 2.56, 0.426667)`.",
+      "hints": [
+        "`values + values` makes a new list with every value twice. `values * 2` does the same.",
+        "Do not use `values.extend(values)` or `+=` on the input: that changes the caller's list."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Mean reduction over a batch\"). Write only Step 2.\n\nContext: A batch of three training panels gives the weight-gradient contributions 0.88, 1.68 and -1.28 and the losses 0.58, 0.82 and 0.39. A second, incomplete batch has only two losses: 0.20 and 0.60. One shared model receives one value per batch. Step 2 shows what duplicated records do to the sum and to the mean.\n\nThe file already has these lines (outside Step 2). Use them; do not write them again:\n```python\ndef mean_reduction(values):\n    \"\"\"Return the sum of the values divided by the number of values.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef reductions(values):\n    \"\"\"Return (sum, mean, sum_duplicated, mean_duplicated); duplicated = every value twice.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `reductions(values)`.\n- Make a duplicated list in which every value appears twice (for example the list followed by itself).\n- Return the tuple `(sum, mean, sum_duplicated, mean_duplicated)`. Use `mean_reduction` from Step 1 for the means.\n- Do not change the input list.\n- Expected for `[0.88, 1.68, -1.28]`: `(1.28, 0.426667, 2.56, 0.426667)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "batch_means",
+      "title": "Step 3. One mean per batch; the last batch can be shorter",
+      "spec": "Write `batch_means(values, batch_size)`.\n- Split the values into batches in their order: the first `batch_size` values, then the next `batch_size` values, and so on. The last batch has the values that are left; it can be shorter.\n- Return a list with the mean of each batch. Divide by the actual number of values in that batch (use `mean_reduction`).\n- Expected: `[0.58, 0.82, 0.39, 0.20, 0.60]` with batch_size 3 gives `[0.596667, 0.40]`.",
+      "hints": [
+        "`range(0, len(values), batch_size)` gives the start index of each batch. A slice `values[a:a + batch_size]` stops at the end of the list without an error.",
+        "The incomplete batch [0.20, 0.60] has 2 records: its mean is 0.80 / 2."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Mean reduction over a batch\"). Write only Step 3.\n\nContext: A batch of three training panels gives the weight-gradient contributions 0.88, 1.68 and -1.28 and the losses 0.58, 0.82 and 0.39. A second, incomplete batch has only two losses: 0.20 and 0.60. One shared model receives one value per batch. Step 3 computes the mean loss of each batch. The last batch is incomplete.\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\ndef mean_reduction(values):\n    \"\"\"Return the sum of the values divided by the number of values.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef batch_means(values, batch_size):\n    \"\"\"Split the values into batches of batch_size, in order (the last batch may be shorter); return each batch mean.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `batch_means(values, batch_size)`.\n- Split the values into batches in their order: the first `batch_size` values, then the next `batch_size` values, and so on. The last batch has the values that are left; it can be shorter.\n- Return a list with the mean of each batch. Divide by the actual number of values in that batch (use `mean_reduction`).\n- Expected: `[0.58, 0.82, 0.39, 0.20, 0.60]` with batch_size 3 gives `[0.596667, 0.40]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: the mean 0.426667 is the same before and after duplicating; only the sum doubles. Read Part 2: batch 1 has 3 records and the mean 0.596667 (shown as 0.60). Batch 2 has only 2 records, and its mean is 0.80 / 2 = 0.40.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "len\\s*\\(",
+      "question": "Click the line in your code that makes the mean depend on the actual number of records.",
+      "wrong": "Not this line. Look in Step 1 for the line that divides by len(values).",
+      "explain": "len(values) counts the records that are really there. A fixed number would give a wrong mean for any batch of another size."
+    },
+    {
+      "type": "choice",
+      "question": "Why does the shared model receive the mean of the contributions and not the sum?",
+      "options": [
+        "The mean is always smaller.",
+        "With the mean, the size of the gradient does not grow with the batch size, so one learning rate means the same step for every batch size.",
+        "The sum cannot be negative.",
+        "The mean removes the damaged panels."
+      ],
+      "answer": 1,
+      "explain": "A sum of 6 records is about twice a sum of 3 records. With the sum, the learning rate would have to change with the batch size. A sum reduction is possible, but then the learning rate must be read with it."
+    },
+    {
+      "type": "choice",
+      "question": "The duplicated records gave the same mean. Are they new, independent panels?",
+      "options": [
+        "Yes: there are now six records.",
+        "No: they are copies of the same three panels. They add no new evidence.",
+        "Yes, if their labels are kept.",
+        "Only for the bias."
+      ],
+      "answer": 1,
+      "explain": "A copy of P101 has the same readings and the same label. It repeats evidence; it does not add any."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare batch 2 with your output.",
+    "line_text": "means.append(sum(batch) / batch_size)  # mean of the batch",
+    "wrong_line": "Not this line. Look at the incomplete final batch: how many records does it have?",
+    "question": "What does this mistake break?",
+    "options": [
+      "Batch 1 gets a wrong mean.",
+      "The incomplete final batch is divided by the planned size 3 instead of its actual count 2. Its mean becomes 0.27 instead of 0.40.",
+      "The batches are taken in the wrong order.",
+      "The sum is used instead of the mean."
+    ],
+    "answer": 1,
+    "explain": "batch_size is the plan, not the count. The last batch [0.20, 0.60] has 2 records, so its mean is 0.80 / 2 = 0.40. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Use smaller batches: set `BATCH_SIZE = 2`. Then run the program again.",
+    "find": "^BATCH_SIZE = 3",
+    "replace": "BATCH_SIZE = 2",
+    "restore_find": "^BATCH_SIZE = 2",
+    "restore_replace": "BATCH_SIZE = 3",
+    "question": "Compare the two outputs. What changed in Part 2?",
+    "options": [
+      "Nothing.",
+      "There are 3 batches now: [0.58, 0.82], [0.39, 0.20] and [0.60]. The last batch has 1 record, and its mean is 0.60.",
+      "There are 2 batches, both with 2 records.",
+      "Part 1 changed too."
+    ],
+    "answer": 1,
+    "explain": "5 records in batches of 2 give 2 full batches and 1 incomplete batch with 1 record. Each mean divides by its actual count. Part 1 does not use BATCH_SIZE."
+  },
+  "explain": {
+    "prompt": "Why must the mean of the last batch divide by its actual count? Answer in one sentence.",
+    "model_answer": "The mean must describe the records that are in the batch, so the last batch with 2 records divides by 2; dividing by the planned size 3 makes its mean too small and gives its records less weight.",
+    "self_check": [
+      "I said that the last batch has fewer records than planned.",
+      "I said that the mean divides by the count of records in that batch.",
+      "I said what goes wrong with the planned size."
+    ]
+  }
+}

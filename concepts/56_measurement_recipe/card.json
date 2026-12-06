@@ -1,0 +1,152 @@
+{
+  "id": "56_measurement_recipe",
+  "title": "Write the measurement recipe before comparing models: calibration, patches, candidate rule",
+  "short": "The measurement recipe",
+  "minutes": "7 to 9",
+  "part": "Whole surface",
+  "order": 56,
+  "summary": "Before any model is compared, the capture and extraction settings are fixed: a 640 x 480 image at 0.1 mm per pixel, 32 x 32 pixel patches with a stride of 16 pixels, and a crack candidate rule contrast >= 3. You convert a crack width to pixels, place patches that cover the whole panel, and write the candidate rule. A candidate is evidence, not a confirmed defect.",
+  "terms": [
+    "Calibration: 0.1 mm per pixel. One pixel is 0.1 mm wide.",
+    "Patch: a square part of the image, here 32 x 32 pixels.",
+    "Stride: the step between the start positions of two neighbouring patches, here 16 pixels (50% overlap).",
+    "Contrast: background brightness minus local brightness. A crack is darker than the surface around it.",
+    "Candidate: a place that passes the candidate rule. Only the inspection gives the true label."
+  ],
+  "predict": {
+    "question": "The aligned image is 640 x 480 pixels. Patches are 32 x 32 pixels, and a new patch starts every 16 pixels (stride 16), across and down, over the whole image. How many patches are there?",
+    "options": [
+      {
+        "id": "300",
+        "text": "300"
+      },
+      {
+        "id": "600",
+        "text": "600"
+      },
+      {
+        "id": "1131",
+        "text": "1131"
+      },
+      {
+        "id": "1200",
+        "text": "1200"
+      }
+    ],
+    "answer": "1131",
+    "result": "1131 patches: 39 starts across (0, 16, ..., 608) x 29 starts down (0, 16, ..., 448). 300 would be patches without overlap (stride 32). 1200 = 40 x 30 would put patches outside the image."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "width_in_pixels",
+      "title": "Step 1. Resolution: a width in pixels",
+      "spec": "Write `width_in_pixels(width_mm, mm_per_pixel)`.\n- Return `width_mm / mm_per_pixel` as a float. Do not cut or round it to a whole number.\n- Expected: `width_in_pixels(0.3, 0.1)` gives about `3.0` (in floating point 2.9999999999999996). `width_in_pixels(8.0, 0.1)` gives `80.0`.",
+      "hints": [
+        "One division.",
+        "Do not use int(): int(2.9999999999999996) is 2."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The measurement recipe\"). Write only Step 1.\n\nContext: A measurement recipe for a camera image of a panel: aligned 640 x 480 pixel image, calibration 0.1 mm per pixel, 32 x 32 pixel patches with a stride of 16 pixels that must cover the whole panel, and a crack candidate rule: contrast = background - local >= 3. Brightness is on a 0 to 10 scale. Step 1 converts a physical width into pixels with the calibration.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef width_in_pixels(width_mm, mm_per_pixel):\n    \"\"\"Return the width in pixels: width_mm / mm_per_pixel, as a float (not cut to a whole number).\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `width_in_pixels(width_mm, mm_per_pixel)`.\n- Return `width_mm / mm_per_pixel` as a float. Do not cut or round it to a whole number.\n- Expected: `width_in_pixels(0.3, 0.1)` gives about `3.0` (in floating point 2.9999999999999996). `width_in_pixels(8.0, 0.1)` gives `80.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "patch_starts",
+      "title": "Step 2. Patches that cover the whole panel",
+      "spec": "Write `patch_starts(length, patch, stride)`.\n- Return the list of start positions of the patches along one side of the image.\n- Starts are 0, stride, 2 * stride, ... as long as `start + patch <= length` (the patch lies inside the image).\n- If the last of these patches ends before the edge, add one more start at `length - patch`, so that the whole length is covered.\n- Expected: `patch_starts(640, 32, 16)` gives 39 starts, 0 to 608. `patch_starts(100, 32, 16)` gives `[0, 16, 32, 48, 64, 68]`.",
+      "hints": [
+        "`range(0, length - patch + 1, stride)` gives every start whose patch fits. Note the + 1.",
+        "Then test: does the last patch end at the edge (start + patch == length)? If not, add length - patch."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The measurement recipe\"). Write only Step 2.\n\nContext: A measurement recipe for a camera image of a panel: aligned 640 x 480 pixel image, calibration 0.1 mm per pixel, 32 x 32 pixel patches with a stride of 16 pixels that must cover the whole panel, and a crack candidate rule: contrast = background - local >= 3. Brightness is on a 0 to 10 scale. Step 2 places the patches along one side so that no part of the panel is left out.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef patch_starts(length, patch, stride):\n    \"\"\"Return the start positions of the patches along one side. They must cover the whole length:\n    0, stride, 2 * stride, ... while start + patch <= length, plus one last patch at length - patch if needed.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `patch_starts(length, patch, stride)`.\n- Return the list of start positions of the patches along one side of the image.\n- Starts are 0, stride, 2 * stride, ... as long as `start + patch <= length` (the patch lies inside the image).\n- If the last of these patches ends before the edge, add one more start at `length - patch`, so that the whole length is covered.\n- Expected: `patch_starts(640, 32, 16)` gives 39 starts, 0 to 608. `patch_starts(100, 32, 16)` gives `[0, 16, 32, 48, 64, 68]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "is_candidate",
+      "title": "Step 3. The crack candidate rule",
+      "spec": "Write `is_candidate(local, background, min_contrast)`.\n- A crack is darker than the surface around it. contrast = background - local.\n- Return `True` when the contrast is at least `min_contrast` (>=), else `False`.\n- Expected with min_contrast 3: crack (local 2, background 7) gives `True`; shadow (3, 7) gives `True`; scratch mark (5, 7) gives `False`.",
+      "hints": [
+        "One comparison, returned directly.",
+        "Do not use abs(): a place brighter than the background is not a dark line."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The measurement recipe\"). Write only Step 3.\n\nContext: A measurement recipe for a camera image of a panel: aligned 640 x 480 pixel image, calibration 0.1 mm per pixel, 32 x 32 pixel patches with a stride of 16 pixels that must cover the whole panel, and a crack candidate rule: contrast = background - local >= 3. Brightness is on a 0 to 10 scale. Step 3 writes the rule that selects crack candidates.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef is_candidate(local, background, min_contrast):\n    \"\"\"Return True when contrast = background - local is at least min_contrast.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `is_candidate(local, background, min_contrast)`.\n- A crack is darker than the surface around it. contrast = background - local.\n- Return `True` when the contrast is at least `min_contrast` (>=), else `False`.\n- Expected with min_contrast 3: crack (local 2, background 7) gives `True`; shadow (3, 7) gives `True`; scratch mark (5, 7) gives `False`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: 0.3 mm is 3.0 pixels at 0.1 mm per pixel. Part 2: 39 x 29 = 1131 patches; the last patch ends exactly at 640 and at 480, so the whole panel is covered with 50% overlap. Part 3: the crack and the shadow both pass contrast >= 3: the rule finds candidates, not confirmed defects.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "length\\s*-\\s*patch",
+      "question": "Click the line in your code that makes sure the patches reach the edge of the panel.",
+      "wrong": "Not this line. Look in Step 2 for the line that uses length - patch.",
+      "explain": "Without full coverage, a defect near the edge could lie in no patch at all. The recipe covers the whole panel; it never uses a crop chosen around a known test defect."
+    },
+    {
+      "type": "choice",
+      "question": "The shadow passes the rule contrast >= 3. Does this mean that the panel has a crack?",
+      "options": [
+        "Yes. The rule identifies the true defect label.",
+        "No. The rule finds candidate evidence. The inspection supplies the label.",
+        "Yes, if the contrast is 4 or more.",
+        "No, because shadows have no contrast."
+      ],
+      "answer": 1,
+      "explain": "A threshold measures evidence. Seams, scratches and shadows can pass it too. The model is trained and checked against inspected labels."
+    },
+    {
+      "type": "choice",
+      "question": "When are the recipe settings (calibration, patch size, stride, candidate rule) chosen?",
+      "options": [
+        "After the final test, so they fit the test panels.",
+        "On training and validation data. Then the recipe is frozen and applied unchanged to the final test.",
+        "They are changed for every panel.",
+        "Only after the model is released."
+      ],
+      "answer": 1,
+      "explain": "The recipe is part of the procedure. If it is changed after looking at test panels, the test is no longer an independent check."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Look at Part 2 of its output.",
+    "line_text": "return list(range(0, length - patch, stride))",
+    "wrong_line": "Not this line. Compare each function with its docstring. Where does the last patch end?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The patches overlap too much.",
+      "range stops one stride too early: the last patch ends at 624 of 640 and at 464 of 480, so a strip at the right and bottom edges is never inspected.",
+      "Patches lie outside the image.",
+      "The crack width in pixels is wrong."
+    ],
+    "answer": 1,
+    "explain": "range(0, 608, 16) does not include 608. Without the last start, the last 16 pixels on each side lie in no patch. A chip on the bottom edge would never be measured. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Remove the overlap: in the given numbers, set `STRIDE = 32`. Then run the program again.",
+    "find": "^STRIDE = 16",
+    "replace": "STRIDE = 32",
+    "restore_find": "^STRIDE = 32",
+    "restore_replace": "STRIDE = 16",
+    "question": "Compare the two outputs. What changed in Part 2?",
+    "options": [
+      "Nothing.",
+      "20 x 15 = 300 patches and 0% overlap. A short crack that lies across a patch border is now split between two patches.",
+      "The panel is no longer covered.",
+      "There are more patches."
+    ],
+    "answer": 1,
+    "explain": "With stride 32 the patches touch but do not overlap. The whole panel is still covered, but a defect on a border is cut in two, and each half may look too weak. With 50% overlap, a small defect lies fully inside at least one patch."
+  },
+  "explain": {
+    "prompt": "Why is the measurement recipe written down and frozen before models are compared? Answer in one sentence.",
+    "model_answer": "The recipe decides what the model can see, so if calibration, patches or the candidate rule changed between runs or after looking at the test, a difference in the results could come from the measurement and not from the model.",
+    "self_check": [
+      "I said that the recipe decides what evidence the model receives.",
+      "I said that the settings are chosen on training and validation data, then frozen.",
+      "I said that changing them between runs or after the test makes comparisons unfair."
+    ]
+  }
+}

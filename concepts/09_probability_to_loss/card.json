@@ -1,0 +1,144 @@
+{
+  "id": "09_probability_to_loss",
+  "title": "Turn a probability into a loss: q is the probability of the recorded label, loss = -ln(q)",
+  "short": "Probability to loss",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 9,
+  "summary": "The loss says how wrong the model was for one record. You write it in two operations. First q: the probability that the model gave to the label that the inspector recorded. Then loss = -ln(q). A confident wrong prediction gets a large loss.",
+  "terms": [
+    "Binary: two labels. Accepted y = 0, damaged y = 1.",
+    "Probability (p): the model's probability that the panel is damaged (y = 1).",
+    "q: the probability that the model gave to the recorded label. y = 1: q = p. y = 0: q = 1 - p.",
+    "ln: the natural logarithm, the inverse of exp: ln(exp(a)) = a. In Python: math.log.",
+    "Loss: -ln(q). A penalty: 0 when q = 1, larger when q is smaller. It is not a probability and not an amount of physical damage."
+  ],
+  "predict": {
+    "question": "The inspector accepted a panel (y = 0). The model gives p = 0.90 for damaged. Is the loss small?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes, because 0.90 is a high probability."
+      },
+      {
+        "id": "no",
+        "text": "No, the loss is large."
+      }
+    ],
+    "answer": "no",
+    "result": "No. The recorded label is accepted, so q = 1 - 0.90 = 0.10, and the loss is -ln(0.10) = 2.303. The model was confident and wrong. A confident wrong prediction gets a large penalty."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "loss",
+      "title": "Step 1. Loss: -ln(q)",
+      "spec": "Write `loss(q)`.\n- Input: `q`, a probability with 0 < q <= 1.\n- Return `-ln(q)`, as a float. Use `math.log` (the natural logarithm). Do not round.\n- Expected: q = 0.10 gives `2.3026`, q = 0.50 gives `0.6931`, q = 1 gives `0` (here rounded to 4 decimals).",
+      "hints": [
+        "`math.log(x)` is the natural logarithm ln. `math.log10` is a different function.",
+        "ln(q) is negative for q below 1. The minus sign makes the loss positive."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Probability to loss\"). Write only Step 1.\n\nContext: A panel-inspection model gives p, the probability that a panel is damaged (label y = 1). The inspector records the label y: 0 = accepted, 1 = damaged. q is the probability that the model gave to the recorded label, and the loss of one record is -ln(q). The file already imports math. Step 1 turns q into the loss.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef loss(q):\n    \"\"\"Return the loss -ln(q), not rounded.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `loss(q)`.\n- Input: `q`, a probability with 0 < q <= 1.\n- Return `-ln(q)`, as a float. Use `math.log` (the natural logarithm). Do not round.\n- Expected: q = 0.10 gives `2.3026`, q = 0.50 gives `0.6931`, q = 1 gives `0` (here rounded to 4 decimals).\n\nRules:\n- Use only the Python standard library. The file already imports math.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "q_for_label",
+      "title": "Step 2. q: the probability of the recorded label",
+      "spec": "Write `q_for_label(p, y)`.\n- Inputs: `p`, the probability of damaged (y = 1), and `y`, the recorded label (0 or 1).\n- Return `p` when y = 1. Return `1 - p` when y = 0.\n- Expected: `q_for_label(0.90, 0)` returns `0.1` (about: 1 - 0.90). `q_for_label(0.90, 1)` returns `0.9`.",
+      "hints": [
+        "The label says which side of the probability bar counts: damaged (p) or accepted (1 - p).",
+        "One `if` on y is enough. Do not compare p with 0.5: the label decides, not the larger side."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Probability to loss\"). Write only Step 2.\n\nContext: A panel-inspection model gives p, the probability that a panel is damaged (label y = 1). The inspector records the label y: 0 = accepted, 1 = damaged. q is the probability that the model gave to the recorded label, and the loss of one record is -ln(q). The file already imports math. Step 2 uses the recorded label to choose q.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef q_for_label(p, y):\n    \"\"\"Return the probability of the recorded label: p when y = 1, 1 - p when y = 0.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `q_for_label(p, y)`.\n- Inputs: `p`, the probability of damaged (y = 1), and `y`, the recorded label (0 or 1).\n- Return `p` when y = 1. Return `1 - p` when y = 0.\n- Expected: `q_for_label(0.90, 0)` returns `0.1` (about: 1 - 0.90). `q_for_label(0.90, 1)` returns `0.9`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "loss_rows",
+      "title": "Step 3. The loss of each record",
+      "spec": "Write `loss_rows(cases)`.\n- `cases`: a list of `(p, y)` pairs.\n- Return a list of dicts with the keys `\"p\"`, `\"y\"`, `\"q\"`, `\"loss\"`, one per pair, in the same order. Use `q_for_label` (Step 2) and `loss` (Step 1). Do not round.\n- Expected for `(0.90, 0)`: `{\"p\": 0.9, \"y\": 0, \"q\": 0.1, \"loss\": 2.3026...}`.",
+      "hints": [
+        "For each pair: first q, then the loss of q.",
+        "Unpack each pair in the loop: `for p, y in cases:`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Probability to loss\"). Write only Step 3.\n\nContext: A panel-inspection model gives p, the probability that a panel is damaged (label y = 1). The inspector records the label y: 0 = accepted, 1 = damaged. q is the probability that the model gave to the recorded label, and the loss of one record is -ln(q). The file already imports math. Step 3 computes the loss of several records.\n\nThe file already has these lines (outside Step 3):\n```python\ndef loss(q): ...            # Step 1: returns -ln(q)\ndef q_for_label(p, y): ...  # Step 2: returns p or 1 - p\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef loss_rows(cases):\n    \"\"\"Return one dict {\"p\", \"y\", \"q\", \"loss\"} per (p, y) pair, in the same order.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `loss_rows(cases)`.\n- `cases`: a list of `(p, y)` pairs.\n- Return a list of dicts with the keys `\"p\"`, `\"y\"`, `\"q\"`, `\"loss\"`, one per pair, in the same order. Use `q_for_label` (Step 2) and `loss` (Step 1). Do not round.\n- Expected for `(0.90, 0)`: `{\"p\": 0.9, \"y\": 0, \"q\": 0.1, \"loss\": 2.3026...}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1: the loss is 0 for q = 1 and grows when q gets smaller. Part 2: the same p = 0.90 gives the loss 2.303 for an accepted panel and 0.105 for a damaged panel. The label decides which q counts.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "\\by\\b|label",
+      "question": "Click the line in your code that uses the label to choose q.",
+      "wrong": "Not this line. Look in Step 2 for the line that tests y.",
+      "explain": "The label is used here, after the prediction: it chooses which probability is judged. The model's p does not change."
+    },
+    {
+      "type": "choice",
+      "question": "Your loss function gets q = 1. What does it return, and what does it mean?",
+      "options": [
+        "1: the model was fully right.",
+        "0: the model gave the whole probability to the recorded label, so there is no penalty.",
+        "A very large number.",
+        "It stops with an error."
+      ],
+      "answer": 1,
+      "explain": "ln(1) = 0, so the loss is 0. Any q below 1 gives a positive loss."
+    },
+    {
+      "type": "choice",
+      "question": "The loss of the record (p = 0.90, y = 0) is 2.303. What is 2.303?",
+      "options": [
+        "A probability.",
+        "The amount of damage on the panel.",
+        "A penalty: it is large because the model gave only 0.10 to the recorded label.",
+        "The number of defects."
+      ],
+      "answer": 2,
+      "explain": "The loss is a penalty for the model. It is not a probability (it can be above 1) and it says nothing about the size of a defect."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "return 1 - p if y == 1 else p",
+    "wrong_line": "Not this line. Check which probability is chosen for each label.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The loss is negative.",
+      "q is the probability of the other label. The confident wrong prediction (p = 0.90, y = 0) gets the small loss 0.105 instead of 2.303.",
+      "The loss of q = 1 is not 0.",
+      "Nothing, because the sum of both probabilities is 1."
+    ],
+    "answer": 1,
+    "explain": "For y = 0 the recorded label is accepted, so q = 1 - p. This version swaps the two cases. A model that is confident and wrong now looks good. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Make the model more confident and still wrong: in the given numbers, change the first case to `(0.99, 0)`. Then run the program again.",
+    "find": "^    \\(0\\.90, 0\\),",
+    "replace": "    (0.99, 0),",
+    "restore_find": "^    \\(0\\.99, 0\\),",
+    "restore_replace": "    (0.90, 0),",
+    "question": "Compare the two outputs of Part 2. What happened to the loss of the first case?",
+    "options": [
+      "It fell, because p is higher.",
+      "It doubled from 2.303 to 4.605: q fell from 0.10 to 0.01.",
+      "It stayed the same.",
+      "It became 0.99."
+    ],
+    "answer": 1,
+    "explain": "q = 1 - 0.99 = 0.01 and -ln(0.01) = 4.605. When q goes towards 0, the loss grows without limit. The more confident the wrong prediction, the larger the penalty."
+  },
+  "explain": {
+    "prompt": "Why does a confident wrong prediction get a large loss? Answer in one sentence.",
+    "model_answer": "A confident wrong prediction gives only a small probability q to the recorded label, and -ln(q) grows fast when q gets small: q = 0.10 gives 2.303 and q = 0.01 gives 4.605.",
+    "self_check": [
+      "I said that q is the probability of the recorded label.",
+      "I said that q is small when the prediction is confident and wrong.",
+      "I said that -ln(q) grows when q gets small, with a number."
+    ]
+  }
+}

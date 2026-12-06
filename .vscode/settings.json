@@ -10,7 +10,8 @@
   "python.testing.cwd": "${workspaceFolder}",
   "python.testing.pytestArgs": [
     "labs",
-    "tests"
+    "tests",
+    "concepts"
   ],
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",

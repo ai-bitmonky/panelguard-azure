@@ -1,0 +1,145 @@
+{
+  "id": "16_calibration_on_groups",
+  "title": "Does a probability of 0.68 mean what it says? Calibration checks groups of predictions",
+  "short": "Calibration on groups",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 16,
+  "summary": "One panel is damaged or not: it cannot show if 0.68 is right. Calibration takes a group of independent panels with similar probabilities and compares their average predicted probability with the observed fraction of damaged labels. You compute both and build a small calibration table for three score ranges.",
+  "terms": [
+    "Calibration: the predicted probabilities match the observed frequencies. In a group with an average prediction of 0.68, about 68% of the panels are damaged.",
+    "Observed fraction: the number of panels with the label damaged (y = 1), divided by the number of panels in the group. The labels come from the independent inspector.",
+    "Gap: observed fraction minus average predicted probability.",
+    "Ranking: do damaged panels tend to get higher scores? A different question.",
+    "Cutoff: which probabilities trigger a review? Also a different question.",
+    "Sampling variation: a group of 100 panels will not have exactly 68 defects. The counts vary."
+  ],
+  "predict": {
+    "question": "One panel gets p = 0.68 and the inspector finds that it is damaged. Does this one panel prove that the model's 0.68 is calibrated?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes"
+      },
+      {
+        "id": "no",
+        "text": "No"
+      }
+    ],
+    "answer": "no",
+    "result": "No. One panel is damaged (1) or not (0); it can never show 0.68. Compare groups of predictions with independent labels: 100 panels near 0.68 have 70 damaged, an observed fraction of 0.70. The gap is 0.02: close in this group. Check the other score ranges too."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "mean_predicted",
+      "title": "Step 1. The average predicted probability of a group",
+      "spec": "Write `mean_predicted(group)`.\n- `group`: a list of `(p, y)` pairs.\n- Return the mean of the p values. Do not round.\n- Expected for the 100 panels near 0.68: `0.68`.",
+      "hints": [
+        "Use only the first value of each pair: `for p, y in group`.",
+        "Divide by `len(group)`."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Calibration on groups\"). Write only Step 1.\n\nContext: A calibration check for a panel-inspection model. Each prediction is a pair (p, y): p is the model's probability of damaged, y is the label recorded by the independent inspector (1 = damaged, 0 = accepted). The check compares groups of predictions with their labels. Step 1 summarises what the model predicted for a group.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef mean_predicted(group):\n    \"\"\"Return the mean of the p values of the (p, y) pairs.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `mean_predicted(group)`.\n- `group`: a list of `(p, y)` pairs.\n- Return the mean of the p values. Do not round.\n- Expected for the 100 panels near 0.68: `0.68`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "observed_fraction",
+      "title": "Step 2. The observed fraction of damaged labels",
+      "spec": "Write `observed_fraction(group)`.\n- `group`: a list of `(p, y)` pairs.\n- Return the number of pairs with y = 1, divided by the number of pairs. Use the labels y only: they come from the independent inspector. Do not use p here.\n- Expected for the 100 panels near 0.68: 70 damaged, so `0.7`.",
+      "hints": [
+        "`sum(y for p, y in group)` counts the labels 1.",
+        "Do not compare p with 0.5: that counts the model's own calls, not the real labels."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Calibration on groups\"). Write only Step 2.\n\nContext: A calibration check for a panel-inspection model. Each prediction is a pair (p, y): p is the model's probability of damaged, y is the label recorded by the independent inspector (1 = damaged, 0 = accepted). The check compares groups of predictions with their labels. Step 2 counts what the independent inspector actually found in the group.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef observed_fraction(group):\n    \"\"\"Return the fraction of pairs with the label y = 1.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `observed_fraction(group)`.\n- `group`: a list of `(p, y)` pairs.\n- Return the number of pairs with y = 1, divided by the number of pairs. Use the labels y only: they come from the independent inspector. Do not use p here.\n- Expected for the 100 panels near 0.68: 70 damaged, so `0.7`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "calibration_table",
+      "title": "Step 3. A calibration table for several score ranges",
+      "spec": "Write `calibration_table(predictions, ranges)`.\n- `ranges`: a list of `(lo, hi)` pairs. A prediction belongs to a range when `lo < p <= hi`.\n- For each range, in order: take the pairs of that range. Skip a range that has no pairs.\n- For each range with pairs, return a dict with the keys `\"range\"` (the `(lo, hi)` pair), `\"count\"`, `\"predicted\"` (Step 1), `\"observed\"` (Step 2) and `\"gap\"` = observed - predicted.\n- Expected for the range (0.5, 0.8): count `100`, predicted `0.68`, observed `0.7`, gap `0.02`.",
+      "hints": [
+        "For one range: `part = [(p, y) for p, y in predictions if lo < p <= hi]`.",
+        "The gap is observed minus predicted. A positive gap: more defects than the model predicted."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Calibration on groups\"). Write only Step 3.\n\nContext: A calibration check for a panel-inspection model. Each prediction is a pair (p, y): p is the model's probability of damaged, y is the label recorded by the independent inspector (1 = damaged, 0 = accepted). The check compares groups of predictions with their labels. Step 3 checks other score ranges too, not only the group near 0.68.\n\nThe file already has these lines (outside Step 3):\n```python\ndef mean_predicted(group): ...     # Step 1\ndef observed_fraction(group): ...  # Step 2\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef calibration_table(predictions, ranges):\n    \"\"\"Return one dict {\"range\", \"count\", \"predicted\", \"observed\", \"gap\"} per range that has pairs.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `calibration_table(predictions, ranges)`.\n- `ranges`: a list of `(lo, hi)` pairs. A prediction belongs to a range when `lo < p <= hi`.\n- For each range, in order: take the pairs of that range. Skip a range that has no pairs.\n- For each range with pairs, return a dict with the keys `\"range\"` (the `(lo, hi)` pair), `\"count\"`, `\"predicted\"` (Step 1), `\"observed\"` (Step 2) and `\"gap\"` = observed - predicted.\n- Expected for the range (0.5, 0.8): count `100`, predicted `0.68`, observed `0.7`, gap `0.02`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Parts 1 and 2 of the output. Part 1 is the worked count: average prediction 0.68, observed 70 / 100 = 0.70, gap 0.02. Part 2 checks three score ranges. These counts explain the check. They are not a new test of the model.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "\\by\\b|label",
+      "question": "Click the line in your code that uses the inspector labels.",
+      "wrong": "Not this line. Look in Step 2 for the line that adds up y.",
+      "explain": "The observed fraction must come from the independent labels. The model's own probabilities are the other side of the comparison."
+    },
+    {
+      "type": "choice",
+      "question": "A second group of 100 independent panels near 0.68 has 66 damaged. Does this show that the model is badly calibrated?",
+      "options": [
+        "Yes, because 66 is not 68.",
+        "No. Counts vary from group to group (sampling). 0.66 is close to 0.68.",
+        "Yes, the model must be retrained.",
+        "No, because calibration does not use labels."
+      ],
+      "answer": 1,
+      "explain": "Do not demand exactly 68 defects in every 100 panels. Sampling causes variation. A large gap, or the same direction of gap in many groups, is a reason to check the model."
+    },
+    {
+      "type": "choice",
+      "question": "Your table has a range with predicted 0.30 and observed 0.27. Which question does this row answer?",
+      "options": [
+        "Ranking: do defects get higher scores?",
+        "Calibration: do predicted probabilities match observed frequencies?",
+        "Cutoff: which scores trigger review?",
+        "Accuracy."
+      ],
+      "answer": 1,
+      "explain": "Calibration compares the predicted probability with the observed frequency in a group. Ranking and the cutoff are separate questions."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "damaged = sum(1 for p, y in group if p >= 0.5)",
+    "wrong_line": "Not this line. Look at Step 2: what does it count?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The average prediction is wrong.",
+      "The observed fraction counts the model's own calls (p >= 0.5) instead of the inspector's labels. The model is compared with itself.",
+      "The gap has the wrong sign.",
+      "Ranges with no pairs are not skipped."
+    ],
+    "answer": 1,
+    "explain": "Calibration compares the predictions with independent labels. This version never reads y: the group near 0.68 gets the observed fraction 1.00, because every p there is above 0.5. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Suppose the inspector had found only 60 damaged panels in the group near 0.68: in the given numbers, set `DAMAGED_PER_20 = 12`. Then run the program again.",
+    "find": "^DAMAGED_PER_20 = 14\\b",
+    "replace": "DAMAGED_PER_20 = 12",
+    "restore_find": "^DAMAGED_PER_20 = 12\\b",
+    "restore_replace": "DAMAGED_PER_20 = 14",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The average prediction falls to 0.60.",
+      "Only the observed fraction of that group: 0.60, gap -0.08. The model predicted more defects than the inspector found.",
+      "All three ranges change.",
+      "Nothing, because the probabilities are the same."
+    ],
+    "answer": 1,
+    "explain": "The model's probabilities did not change, only the labels. A negative gap means that the probabilities in this range are too high: the model is over-confident there."
+  },
+  "explain": {
+    "prompt": "Why can one panel not show that a probability of 0.68 is calibrated? Answer in one sentence.",
+    "model_answer": "One panel has the label 0 or 1 and never 0.68, so calibration compares the average predicted probability of a group of independent panels with the observed fraction of damaged labels in that group.",
+    "self_check": [
+      "I said that one label is only 0 or 1.",
+      "I said that calibration uses a group of independent panels.",
+      "I said that it compares the average prediction with the observed fraction."
+    ]
+  }
+}

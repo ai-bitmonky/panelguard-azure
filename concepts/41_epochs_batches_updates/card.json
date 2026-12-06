@@ -1,0 +1,151 @@
+{
+  "id": "41_epochs_batches_updates",
+  "title": "Epochs, batches and updates: one epoch is one complete pass through the training set",
+  "short": "Epochs, batches and updates",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 41,
+  "summary": "A batch is the set of records used together for one update. An epoch ends when every training record has been used once. You split an epoch's order of records into batches, count the updates per epoch, and log two epochs of training: first with our three panels in one batch, then with six records in batches of two.",
+  "terms": [
+    "Batch: the records used together for one update. Batch size B: the planned number of records in a batch.",
+    "Update: one change of the parameters, after one batch.",
+    "Epoch: one complete pass through the training set. Every record is used once. It counts a pass, not a time.",
+    "Shuffling: a new order of the same records for the next epoch. The records and labels do not change."
+  ],
+  "predict": {
+    "question": "Six training records A to F, two records per batch, one update after each batch. How many updates are made in 2 epochs?",
+    "options": [
+      {
+        "id": "2",
+        "text": "2: one per epoch"
+      },
+      {
+        "id": "3",
+        "text": "3"
+      },
+      {
+        "id": "6",
+        "text": "6"
+      },
+      {
+        "id": "12",
+        "text": "12: one per record and epoch"
+      }
+    ],
+    "answer": "6",
+    "result": "6 records / 2 per batch = 3 batches = 3 updates per epoch. 2 epochs give 6 updates, and every record is used twice. With our three panels in one batch of 3, 1 batch = 1 update = 1 epoch."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "make_batches",
+      "title": "Step 1. Split one epoch's order into batches",
+      "spec": "Write `make_batches(order, batch_size)`.\n- Input: a list of record names in the order of this epoch, and the batch size.\n- Return a list of batches. Each batch is a list of consecutive records: the first `batch_size` records, then the next `batch_size`, and so on. The last batch has the records that are left; it can be shorter.\n- Keep the order. Do not drop any record.\n- Expected: `make_batches([\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"], 2)` gives `[[\"A\", \"B\"], [\"C\", \"D\"], [\"E\", \"F\"]]`. Our three panels with batch size 3 give one batch: `[[\"P101\", \"P102\", \"P103\"]]`.",
+      "hints": [
+        "`range(0, len(order), batch_size)` gives the start index of every batch.",
+        "A slice `order[i:i + batch_size]` stops at the end of the list without an error."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Epochs, batches and updates\"). Write only Step 1.\n\nContext: A training set of N records is used in epochs. In each epoch the records come in a given order, are split into batches of batch_size records (the last batch can be shorter), and one parameter update follows each batch. Example: six records A to F, batch size 2; epoch 1 uses the order A B C D E F, epoch 2 the shuffled order D A F B C E. Step 1 splits the records of one epoch into batches.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef make_batches(order, batch_size):\n    \"\"\"Split the list order into consecutive batches of batch_size records; the last batch may be shorter.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `make_batches(order, batch_size)`.\n- Input: a list of record names in the order of this epoch, and the batch size.\n- Return a list of batches. Each batch is a list of consecutive records: the first `batch_size` records, then the next `batch_size`, and so on. The last batch has the records that are left; it can be shorter.\n- Keep the order. Do not drop any record.\n- Expected: `make_batches([\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"], 2)` gives `[[\"A\", \"B\"], [\"C\", \"D\"], [\"E\", \"F\"]]`. Our three panels with batch size 3 give one batch: `[[\"P101\", \"P102\", \"P103\"]]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "updates_per_epoch",
+      "title": "Step 2. How many updates does one epoch have?",
+      "spec": "Write `updates_per_epoch(n_records, batch_size)`.\n- Return the number of batches in one epoch: one update follows each batch.\n- A shorter last batch also counts: 7 records with batch size 2 give 4 updates.\n- Expected: (3, 3) gives `1`. (6, 2) gives `3`. (7, 2) gives `4`.",
+      "hints": [
+        "6 records / 2 per batch = 3 batches. With 7 records, the 7th record needs its own batch.",
+        "`math.ceil` rounds up. The file already imports math. Integer division `//` rounds down."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Epochs, batches and updates\"). Write only Step 2.\n\nContext: A training set of N records is used in epochs. In each epoch the records come in a given order, are split into batches of batch_size records (the last batch can be shorter), and one parameter update follows each batch. Example: six records A to F, batch size 2; epoch 1 uses the order A B C D E F, epoch 2 the shuffled order D A F B C E. Step 2 counts the updates in one epoch from the number of records and the batch size.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef updates_per_epoch(n_records, batch_size):\n    \"\"\"Return the number of updates in one epoch: one per batch, including a shorter last batch.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `updates_per_epoch(n_records, batch_size)`.\n- Return the number of batches in one epoch: one update follows each batch.\n- A shorter last batch also counts: 7 records with batch size 2 give 4 updates.\n- Expected: (3, 3) gives `1`. (6, 2) gives `3`. (7, 2) gives `4`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "training_log",
+      "title": "Step 3. Log two epochs: the update number continues",
+      "spec": "Write `training_log(orders, batch_size)`.\n- Input: a list of orders, one per epoch (for example the order of epoch 1 and the shuffled order of epoch 2).\n- For each epoch (numbered from 1), split its order with `make_batches` from Step 1. For each batch, add 1 to the update counter and append `(epoch, update, batch)`.\n- The update counter does not restart in a new epoch.\n- Expected for the six records, batch size 2: 6 entries; the first is `(1, 1, [\"A\", \"B\"])`, the fourth `(2, 4, [\"D\", \"A\"])`, the last `(2, 6, [\"C\", \"E\"])`.",
+      "hints": [
+        "Two loops: over the epochs, and inside it over the batches of that epoch.",
+        "Create the update counter once, before the epoch loop."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Epochs, batches and updates\"). Write only Step 3.\n\nContext: A training set of N records is used in epochs. In each epoch the records come in a given order, are split into batches of batch_size records (the last batch can be shorter), and one parameter update follows each batch. Example: six records A to F, batch size 2; epoch 1 uses the order A B C D E F, epoch 2 the shuffled order D A F B C E. Step 3 runs through all epochs and logs every update.\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\ndef make_batches(order, batch_size):\n    \"\"\"Split the list order into consecutive batches of batch_size records; the last batch may be shorter.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef training_log(orders, batch_size):\n    \"\"\"Return a list of (epoch, update, batch): epochs count from 1, update numbers continue across epochs.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `training_log(orders, batch_size)`.\n- Input: a list of orders, one per epoch (for example the order of epoch 1 and the shuffled order of epoch 2).\n- For each epoch (numbered from 1), split its order with `make_batches` from Step 1. For each batch, add 1 to the update counter and append `(epoch, update, batch)`.\n- The update counter does not restart in a new epoch.\n- Expected for the six records, batch size 2: 6 entries; the first is `(1, 1, [\"A\", \"B\"])`, the fourth `(2, 4, [\"D\", \"A\"])`, the last `(2, 6, [\"C\", \"E\"])`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Case 1: one batch with all three panels, so each epoch has exactly 1 update. Read Case 2: 3 updates per epoch; epoch 2 uses the shuffled order D A F B C E and continues with updates 4, 5 and 6. Every record was used twice.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "\\+=\\s*1|=\\s*update\\s*\\+\\s*1",
+      "question": "Click the line in your code that counts one update.",
+      "wrong": "Not this line. Look in Step 3 for the line that adds 1 to the update counter.",
+      "explain": "The counter grows once per batch and is never reset, so the update numbers continue across epochs: 1 to 3 in epoch 1, 4 to 6 in epoch 2."
+    },
+    {
+      "type": "choice",
+      "question": "Did epoch 2 add new panels to the training set?",
+      "options": [
+        "Yes: D, A, F, B, C, E are new records.",
+        "No. The records and labels stay fixed; epoch 2 uses the same records in another order. Only the model parameters change.",
+        "Yes, if the order is shuffled.",
+        "No, because epoch 2 uses only half of the records."
+      ],
+      "answer": 1,
+      "explain": "Shuffling changes the order, not the records or labels. Each record still appears once in the pass."
+    },
+    {
+      "type": "choice",
+      "question": "With our three panels, why is 1 batch = 1 update = 1 epoch?",
+      "options": [
+        "Because an epoch is one update by definition.",
+        "Because the batch contains the whole training set (B = N = 3). With B = 2 and N = 6, one epoch has 3 updates.",
+        "Because there are three panels.",
+        "Because the learning rate is 0.50."
+      ],
+      "answer": 1,
+      "explain": "The equality holds only when one batch is the whole training set. Smaller batches let the model update before it has seen the whole set."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and prints the same output for both cases. It has one mistake. Think of a training set with 7 records.",
+    "line_text": "return n_records // batch_size  # number of batches",
+    "wrong_line": "Not this line. The output is the same, so look for a case that this data does not show: N = 7, B = 2.",
+    "question": "What does this mistake break?",
+    "options": [
+      "Case 2 prints the wrong number of updates.",
+      "Integer division rounds down: with 7 records and batch size 2 it says 3 updates, but there are 4 batches. The shorter last batch is not counted.",
+      "The epochs are counted from 0.",
+      "Nothing: // and ceil always give the same result."
+    ],
+    "answer": 1,
+    "explain": "6 / 2 and 3 / 3 divide exactly, so the output does not show the mistake. The check of Step 2 tests 7 records and finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Use larger batches in Case 2: set `BATCH_SIZE = 4`. Then run the program again.",
+    "find": "^BATCH_SIZE = 2",
+    "replace": "BATCH_SIZE = 4",
+    "restore_find": "^BATCH_SIZE = 4",
+    "restore_replace": "BATCH_SIZE = 2",
+    "question": "Compare the two outputs. What changed in Case 2?",
+    "options": [
+      "Nothing.",
+      "Each epoch has 2 batches now: 4 records and a shorter batch of 2. There are 4 updates after 2 epochs, and each record is still used twice.",
+      "Each record is used four times.",
+      "Each epoch has 4 updates."
+    ],
+    "answer": 1,
+    "explain": "6 / 4 rounded up is 2 updates per epoch. A larger batch size means fewer updates per epoch. The number of times each record is used depends only on the number of epochs."
+  },
+  "explain": {
+    "prompt": "What is the difference between a batch, an update and an epoch? Answer in one sentence.",
+    "model_answer": "A batch is the group of records used together, an update is the one change of the parameters that follows each batch, and an epoch is one complete pass in which every training record is used once.",
+    "self_check": [
+      "I said that a batch is a group of records.",
+      "I said that one update follows each batch.",
+      "I said that an epoch uses every record once."
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "51_features_vs_coverage",
+  "title": "Separate the effect of better features from better training coverage",
+  "short": "Better features or better coverage?",
+  "minutes": "8 to 9",
+  "part": "Three features",
+  "order": 51,
+  "summary": "Two things changed at the same time: the features (f only -> f, h, d) and the training set (3 original records -> 12 records). You run all four combinations with the same training settings and the same validation panels, and you write a function that lists which settings differ between two runs. An improvement can be credited to one change only when that change is the only difference.",
+  "terms": [
+    "Run: one training with fixed settings, then one check on the same six validation panels at the cutoff 0.50.",
+    "Feature set: \"f\" = (f,) or \"fhd\" = (f, h, d).",
+    "Training set: \"original\" = P101 to P103, or \"expanded\" = the 12 records with varied h and d.",
+    "Matched comparison: two runs that differ in exactly one setting."
+  ],
+  "predict": {
+    "question": "Before: mean only (f), 3 original training records: the gate fails. After: f, h, d with 12 training records: the gate passes. Which run passes the gate?",
+    "options": [
+      {
+        "id": "features",
+        "text": "f, h, d with the 3 original records already passes."
+      },
+      {
+        "id": "coverage",
+        "text": "f only with the 12 records already passes."
+      },
+      {
+        "id": "both",
+        "text": "Only f, h, d with the 12 records passes."
+      }
+    ],
+    "answer": "both",
+    "result": "Only the run with f, h, d AND the 12 records passes. f, h, d with the 3 original records fails (TP 2, FN 1, FP 2): those records show no variation in h and d. f only with 12 records fails (TP 3, FP 2): the four f = 3 panels still share one score."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "make_inputs",
+      "title": "Step 1. One input tuple per record, for a feature set",
+      "spec": "Write `make_inputs(records, feature_set)`.\n- Input: a list of `(readings, label)` pairs, for example `((2, 4), 0)`, and `feature_set`, `\"f\"` or `\"fhd\"`.\n- Return a list with one tuple per record: `(f,)` for `\"f\"`, `(f, h, d)` for `\"fhd\"`, with f = (s1 + s2) / 2, h = |s1 - s2|, d = s1 - s2. Also one feature is a tuple: `(f,)`.\n- Expected: `make_inputs([((4, 2), 1)], \"fhd\")` gives `[(3.0, 2, 2)]`; with `\"f\"`: `[(3.0,)]`.",
+      "hints": [
+        "Unpack each record as `(s1, s2), label`.",
+        "`(f,)` with a comma is a tuple with one value. `(f)` is only a number."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Better features or better coverage?\"). Write only Step 1.\n\nContext: A logistic model is trained (zero start, full batch, learning rate 0.05, 4000 updates) and then checked on six validation panels at the cutoff 0.50 against the gate recall 100% AND FP <= 1. A run is described by its feature set (\"f\" or \"fhd\") and its training set (\"original\" or \"expanded\"). Step 1 turns records into model inputs for one feature set.\n\nThe file already has these lines (outside Step 1):\n```python\nTRAINING_SETS = {\"original\": [((1, 3), 0), ...], \"expanded\": [...]}  # (readings, label)\nVALIDATION = [((2, 4), 0), ...]   # six panels P201 to P206: (readings, label)\nLEARNING_RATE, UPDATES, CUTOFF = 0.05, 4000, 0.50\n\ndef train(X, Y, learning_rate, updates):\n    \"\"\"Zero start, full-batch updates. Return (weights, bias).\"\"\"\n\ndef probability_of(x, weights, bias):\n    \"\"\"Return p = 1 / (1 + exp(-(weights . x + bias))).\"\"\"\n\ndef confusion(probs, labels, cutoff):\n    \"\"\"Return {\"TP\": .., \"FN\": .., \"FP\": .., \"TN\": ..}. REVIEW when p >= cutoff.\"\"\"\n\ndef passes_gate(counts):\n    \"\"\"Return True when FN == 0 (recall 100%) and FP <= 1.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef make_inputs(records, feature_set):\n    \"\"\"Return one feature tuple per record: (f,) for \"f\", or (f, h, d) for \"fhd\".\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `make_inputs(records, feature_set)`.\n- Input: a list of `(readings, label)` pairs, for example `((2, 4), 0)`, and `feature_set`, `\"f\"` or `\"fhd\"`.\n- Return a list with one tuple per record: `(f,)` for `\"f\"`, `(f, h, d)` for `\"fhd\"`, with f = (s1 + s2) / 2, h = |s1 - s2|, d = s1 - s2. Also one feature is a tuple: `(f,)`.\n- Expected: `make_inputs([((4, 2), 1)], \"fhd\")` gives `[(3.0, 2, 2)]`; with `\"f\"`: `[(3.0,)]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "run",
+      "title": "Step 2. One run: train, then check on validation",
+      "spec": "Write `run(feature_set, training)`.\n- Train with the given `train(X, Y, LEARNING_RATE, UPDATES)` on `TRAINING_SETS[training]`, with X from `make_inputs(records, feature_set)` (Step 1) and Y = the labels.\n- Score the `VALIDATION` records with the frozen weights: the same feature set, and `probability_of(x, weights, bias)`. Count with `confusion(probs, labels, CUTOFF)`.\n- Return the dict `{\"features\": feature_set, \"training\": training, \"learning_rate\": LEARNING_RATE, \"updates\": UPDATES, \"counts\": counts, \"pass\": passes_gate(counts)}`.\n- Expected: `run(\"fhd\", \"expanded\")` has the counts TP 3, FN 0, FP 0, TN 3 and pass `True`.",
+      "hints": [
+        "Use the parameter `training` to choose the records: `TRAINING_SETS[training]`.",
+        "The validation records are only scored. They never go into train()."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Better features or better coverage?\"). Write only Step 2.\n\nContext: A logistic model is trained (zero start, full batch, learning rate 0.05, 4000 updates) and then checked on six validation panels at the cutoff 0.50 against the gate recall 100% AND FP <= 1. A run is described by its feature set (\"f\" or \"fhd\") and its training set (\"original\" or \"expanded\"). Step 2 runs one combination of a feature set and a training set with the shared settings. It may use make_inputs from Step 1, which is already in the file.\n\nThe file already has these lines (outside Step 2):\n```python\nTRAINING_SETS = {\"original\": [((1, 3), 0), ...], \"expanded\": [...]}  # (readings, label)\nVALIDATION = [((2, 4), 0), ...]   # six panels P201 to P206: (readings, label)\nLEARNING_RATE, UPDATES, CUTOFF = 0.05, 4000, 0.50\n\ndef train(X, Y, learning_rate, updates):\n    \"\"\"Zero start, full-batch updates. Return (weights, bias).\"\"\"\n\ndef probability_of(x, weights, bias):\n    \"\"\"Return p = 1 / (1 + exp(-(weights . x + bias))).\"\"\"\n\ndef confusion(probs, labels, cutoff):\n    \"\"\"Return {\"TP\": .., \"FN\": .., \"FP\": .., \"TN\": ..}. REVIEW when p >= cutoff.\"\"\"\n\ndef passes_gate(counts):\n    \"\"\"Return True when FN == 0 (recall 100%) and FP <= 1.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef run(feature_set, training):\n    \"\"\"Train on TRAINING_SETS[training] with feature_set, score VALIDATION at CUTOFF.\n    Return {\"features\": .., \"training\": .., \"learning_rate\": .., \"updates\": .., \"counts\": {..}, \"pass\": ..}.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `run(feature_set, training)`.\n- Train with the given `train(X, Y, LEARNING_RATE, UPDATES)` on `TRAINING_SETS[training]`, with X from `make_inputs(records, feature_set)` (Step 1) and Y = the labels.\n- Score the `VALIDATION` records with the frozen weights: the same feature set, and `probability_of(x, weights, bias)`. Count with `confusion(probs, labels, CUTOFF)`.\n- Return the dict `{\"features\": feature_set, \"training\": training, \"learning_rate\": LEARNING_RATE, \"updates\": UPDATES, \"counts\": counts, \"pass\": passes_gate(counts)}`.\n- Expected: `run(\"fhd\", \"expanded\")` has the counts TP 3, FN 0, FP 0, TN 3 and pass `True`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "changed_settings",
+      "title": "Step 3. Which settings differ between two runs?",
+      "spec": "Write `changed_settings(run_a, run_b)`.\n- Inputs: two dicts like the ones from Step 2.\n- Compare only the four settings `\"features\"`, `\"training\"`, `\"learning_rate\"` and `\"updates\"`. `\"counts\"` and `\"pass\"` are results, not settings.\n- Return the sorted list of the settings whose values differ.\n- Expected: run (\"f\", \"original\") vs run (\"fhd\", \"expanded\") gives `['features', 'training']`.",
+      "hints": [
+        "Loop over the four setting names and keep a name when run_a[name] != run_b[name].",
+        "`sorted(...)` returns a sorted list."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Better features or better coverage?\"). Write only Step 3.\n\nContext: A logistic model is trained (zero start, full batch, learning rate 0.05, 4000 updates) and then checked on six validation panels at the cutoff 0.50 against the gate recall 100% AND FP <= 1. A run is described by its feature set (\"f\" or \"fhd\") and its training set (\"original\" or \"expanded\"). Step 3 tells if a comparison of two runs is matched (exactly one difference).\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef changed_settings(run_a, run_b):\n    \"\"\"Return the sorted list of the settings that differ: features, training, learning_rate, updates.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `changed_settings(run_a, run_b)`.\n- Inputs: two dicts like the ones from Step 2.\n- Compare only the four settings `\"features\"`, `\"training\"`, `\"learning_rate\"` and `\"updates\"`. `\"counts\"` and `\"pass\"` are results, not settings.\n- Return the sorted list of the settings whose values differ.\n- Expected: run (\"f\", \"original\") vs run (\"fhd\", \"expanded\") gives `['features', 'training']`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: three runs FAIL and one run PASSES. Part 2 compares the first run with the last run: two settings differ, features and training. So the improvement cannot be credited to the new features alone. Part 1 shows that neither change alone was enough here.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "!=|==",
+      "question": "Click the line in your code that compares one setting of the two runs.",
+      "wrong": "Not this line. Look in Step 3 for the comparison with !=.",
+      "explain": "This comparison finds every difference between two runs. Only when exactly one setting differs can the change of the result be credited to that setting."
+    },
+    {
+      "type": "choice",
+      "question": "The team reports: \"The new features h and d made the gate pass.\" What is wrong with this sentence?",
+      "options": [
+        "Nothing. The new features were added, and the gate passes.",
+        "The training set also changed. Part 1 shows that the features alone (3 records) fail.",
+        "The validation panels changed.",
+        "The cutoff changed."
+      ],
+      "answer": 1,
+      "explain": "The before and after runs differ in two settings. The matched run (f, h, d with 3 records) fails, so the 12 training records with varied h and d are part of the improvement."
+    },
+    {
+      "type": "choice",
+      "question": "Why do all four runs use the same learning rate, the same updates and the same validation panels?",
+      "options": [
+        "To make the program faster.",
+        "So that each pair of runs that differs in one setting is a matched comparison.",
+        "Because the training set has 12 records.",
+        "Because a different learning rate is not allowed."
+      ],
+      "answer": 1,
+      "explain": "If the budget or the validation panels changed too, a difference in the result could come from them. Keep training groups, validation records and the comparison budget the same."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Look at Part 1 of its output.",
+    "line_text": "records = TRAINING_SETS[\"expanded\"]",
+    "wrong_line": "Not this line. Compare each function with its docstring. Check where each value comes from.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The validation panels are used for training.",
+      "Every run trains on the 12 expanded records, also the runs named \"original\". So the table says that f, h, d with the 3 original records passes, which is false.",
+      "The cutoff is ignored.",
+      "The features are computed in the wrong order."
+    ],
+    "answer": 1,
+    "explain": "run() ignores its parameter `training`. The rows named \"original\" show the results of the expanded set, and the false conclusion is \"the new features alone fix the gate\". The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Make the comparison matched: in the given numbers, set `COMPARE = ((\"f\", \"expanded\"), (\"fhd\", \"expanded\"))`. Then run the program again.",
+    "find": "^COMPARE = \\(\\(\"f\", \"original\"\\), \\(\"fhd\", \"expanded\"\\)\\)",
+    "replace": "COMPARE = ((\"f\", \"expanded\"), (\"fhd\", \"expanded\"))",
+    "restore_find": "^COMPARE = \\(\\(\"f\", \"expanded\"\\), \\(\"fhd\", \"expanded\"\\)\\)",
+    "restore_replace": "COMPARE = ((\"f\", \"original\"), (\"fhd\", \"expanded\"))",
+    "question": "Compare the two outputs. What does Part 2 say now?",
+    "options": [
+      "Nothing changed.",
+      "Only 'features' differs, so on the 12 records the pass can be credited to the features f, h, d.",
+      "Only 'training' differs.",
+      "The runs in Part 1 changed."
+    ],
+    "answer": 1,
+    "explain": "Both runs use the 12 records now, so the only difference is the feature set. With the same training data, f, h, d passes and f alone fails. Part 1 does not change: the runs are the same."
+  },
+  "explain": {
+    "prompt": "When can you credit an improvement to the new features? Answer in one sentence.",
+    "model_answer": "Only when the two runs differ in the features and in nothing else, with the same training records, the same training settings and the same validation panels; here the training set also changed, so the features alone cannot take the credit.",
+    "self_check": [
+      "I said that the two runs must differ in exactly one setting.",
+      "I named what must stay the same: training records, training settings, validation panels.",
+      "I said that here the training set also changed."
+    ]
+  }
+}

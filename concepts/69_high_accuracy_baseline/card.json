@@ -1,0 +1,152 @@
+{
+  "id": "69_high_accuracy_baseline",
+  "title": "Rare defects: a 99% accuracy that catches no defect",
+  "short": "High accuracy, no defect caught",
+  "minutes": "6 to 8",
+  "part": "Rare defects",
+  "order": 69,
+  "summary": "A separate stream has 1,000 panels: 990 accepted and 10 damaged. A model that always answers 'accepted' gets 99% accuracy and catches 0 of the 10 defects. You write the three numbers that show this: the majority-class baseline, the defect recall, and the precision, which is undefined when nothing is reviewed.",
+  "terms": [
+    "Class: all panels with the same inspector label. Imbalance: the classes have very different counts.",
+    "Majority-class baseline: the accuracy of always answering the most common class. Here 990 / 1000 = 99%.",
+    "Defect recall: TP / (TP + FN), the share of damaged panels that were sent for review.",
+    "Precision: TP / (TP + FP), the share of damaged panels among the reviewed panels.",
+    "Undefined: 0 / 0 has no value. The program shows it as 'undefined', not as 0."
+  ],
+  "predict": {
+    "question": "The stream has 990 accepted and 10 damaged panels. A model answers 'accepted' (NO REVIEW) for every panel. What is its accuracy?",
+    "options": [
+      {
+        "id": "1%",
+        "text": "1%"
+      },
+      {
+        "id": "50%",
+        "text": "50%"
+      },
+      {
+        "id": "99%",
+        "text": "99%"
+      },
+      {
+        "id": "100%",
+        "text": "100%"
+      }
+    ],
+    "answer": "99%",
+    "result": "The accuracy is 990 / 1000 = 99%, the same as the majority-class baseline. The defect recall is 0 / 10 = 0%: all 10 damaged panels are missed. High accuracy alone cannot show useful defect detection."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "majority_baseline",
+      "title": "Step 1. The majority-class baseline",
+      "spec": "Write `majority_baseline(labels)`.\n- `labels` is a list of 0 (accepted) and 1 (damaged).\n- Return the accuracy of a rule that always answers the most common class: the count of the larger class divided by the number of labels, as a fraction.\n- The most common class can be 0 or 1. Do not assume that it is 0.\n- Expected for the stream (990 accepted, 10 damaged): `0.99`.",
+      "hints": [
+        "Count the damaged labels with `sum`. The accepted count is the rest.",
+        "`max(accepted, damaged)` is the count of the most common class."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"High accuracy, no defect caught\"). Write only Step 1.\n\nContext: A metal-panel inspection stream has 1,000 panels: 990 accepted (label 0) and 10 damaged (label 1). A model gives each panel the action REVIEW or NO REVIEW. The outcomes are counted in a dict with the keys TP (damaged, reviewed), FN (damaged, missed), FP (accepted, reviewed), TN (accepted, not reviewed). Step 1 computes the baseline: the accuracy that needs no model at all.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef majority_baseline(labels):\n    \"\"\"Return the accuracy of always answering the most common class, as a fraction.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `majority_baseline(labels)`.\n- `labels` is a list of 0 (accepted) and 1 (damaged).\n- Return the accuracy of a rule that always answers the most common class: the count of the larger class divided by the number of labels, as a fraction.\n- The most common class can be 0 or 1. Do not assume that it is 0.\n- Expected for the stream (990 accepted, 10 damaged): `0.99`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "defect_recall",
+      "title": "Step 2. Defect recall: caught of all damaged",
+      "spec": "Write `defect_recall(counts)`.\n- `counts` is a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Return `TP / (TP + FN)`, a fraction from 0 to 1.\n- When `TP + FN` is 0 (no damaged panel), return `None`: recall is not defined.\n- Expected for 'always accepted' (TP 0, FN 10): `0.0`.",
+      "hints": [
+        "Recall divides by the damaged panels only, not by all panels.",
+        "Test the denominator for 0 before you divide."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"High accuracy, no defect caught\"). Write only Step 2.\n\nContext: A metal-panel inspection stream has 1,000 panels: 990 accepted (label 0) and 10 damaged (label 1). A model gives each panel the action REVIEW or NO REVIEW. The outcomes are counted in a dict with the keys TP (damaged, reviewed), FN (damaged, missed), FP (accepted, reviewed), TN (accepted, not reviewed). Step 2 computes the recall of the rare class: which share of the damaged panels was caught.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef defect_recall(counts):\n    \"\"\"Return TP / (TP + FN), or None when there is no damaged panel.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `defect_recall(counts)`.\n- `counts` is a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Return `TP / (TP + FN)`, a fraction from 0 to 1.\n- When `TP + FN` is 0 (no damaged panel), return `None`: recall is not defined.\n- Expected for 'always accepted' (TP 0, FN 10): `0.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "review_precision",
+      "title": "Step 3. Precision: undefined when nothing is reviewed",
+      "spec": "Write `review_precision(counts)`.\n- Return `TP / (TP + FP)`: the share of damaged panels among the reviewed panels.\n- When `TP + FP` is 0 (no panel reviewed), return `None`. 0 / 0 is undefined. Do not return 0: some software shows 0 here, but that is a display convention, not evidence.\n- Expected for 'always accepted': `None` (printed as undefined). For TP 8, FP 5: about `0.615`.",
+      "hints": [
+        "The structure is the same as Step 2, with a different denominator.",
+        "Return None, the Python value, not the text \"None\" and not 0."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"High accuracy, no defect caught\"). Write only Step 3.\n\nContext: A metal-panel inspection stream has 1,000 panels: 990 accepted (label 0) and 10 damaged (label 1). A model gives each panel the action REVIEW or NO REVIEW. The outcomes are counted in a dict with the keys TP (damaged, reviewed), FN (damaged, missed), FP (accepted, reviewed), TN (accepted, not reviewed). Step 3 computes the precision of the review queue, and handles the case with no review.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef review_precision(counts):\n    \"\"\"Return TP / (TP + FP), or None when no panel was reviewed (0 / 0 is undefined).\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `review_precision(counts)`.\n- Return `TP / (TP + FP)`: the share of damaged panels among the reviewed panels.\n- When `TP + FP` is 0 (no panel reviewed), return `None`. 0 / 0 is undefined. Do not return 0: some software shows 0 here, but that is a display convention, not evidence.\n- Expected for 'always accepted': `None` (printed as undefined). For TP 8, FP 5: about `0.615`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output. The model's accuracy, 99.0%, equals the baseline, 99.0%: the model adds nothing. The defect recall is 0.0%. The precision is undefined, because the workload is 0 panels.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:\\bNone\\b))",
+      "question": "Click the line in Step 3 that handles 'no panel was reviewed'.",
+      "wrong": "Not this line. Look in Step 3 for the line that returns None.",
+      "explain": "When nothing is reviewed, precision is 0 / 0. None keeps this visible. A 0 would look like a measured result."
+    },
+    {
+      "type": "choice",
+      "question": "A different model catches 10 of the 10 damaged panels in this stream. What does this show?",
+      "options": [
+        "It will catch every future defect.",
+        "An observed recall of 100% on ten defects. It is not a guarantee for every future defect.",
+        "Its accuracy must be 100%.",
+        "Its precision must be 100%."
+      ],
+      "answer": 1,
+      "explain": "Ten defects are a small sample. Report the counts with the rate: 10/10 caught. Then check the false alarms, the precision and the workload too."
+    },
+    {
+      "type": "choice",
+      "question": "Why compare the model's accuracy with the majority-class baseline?",
+      "options": [
+        "Because the baseline is always 50%.",
+        "Because the baseline shows the accuracy that needs no model. Here it is already 99%.",
+        "Because the baseline is the recall.",
+        "Because a model must always beat 99%."
+      ],
+      "answer": 1,
+      "explain": "On an imbalanced stream, the baseline is high. A model that only matches it has learned nothing useful about defects."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "return 0.0  # avoid division by zero",
+    "wrong_line": "Not this line. Compare each function with the spec of its step. Look at the case with no review.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The recall becomes undefined.",
+      "Precision shows 0.0% when nothing was reviewed. It looks like a measured result, but no panel was reviewed.",
+      "The accuracy changes.",
+      "The baseline is wrong."
+    ],
+    "answer": 1,
+    "explain": "With no review, TP + FP = 0 and precision is 0 / 0. Returning 0.0 prints '0.0%', which reads as 'all reviewed panels were false alarms'. The honest output is 'undefined'. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Change the model to the opposite rule: always review. Set `ALWAYS_ACTION = \"REVIEW\"`. Then run the program again.",
+    "find": "^ALWAYS_ACTION = \"NO REVIEW\"",
+    "replace": "ALWAYS_ACTION = \"REVIEW\"",
+    "restore_find": "^ALWAYS_ACTION = \"REVIEW\"",
+    "restore_replace": "ALWAYS_ACTION = \"NO REVIEW\"",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing, because the stream is the same.",
+      "Accuracy 1.0%, recall 100.0%, precision 1.0%, workload 1000 panels. The baseline stays 99.0%.",
+      "Accuracy 99.0% and recall 100.0%.",
+      "The baseline changes to 1.0%."
+    ],
+    "answer": 1,
+    "explain": "Always review catches all 10 defects, but 990 of the 1,000 reviews are false alarms: precision 1%, workload 1,000 panels. Neither rule is useful. You must look at recall, precision and workload together. The baseline depends only on the labels, so it does not change."
+  },
+  "explain": {
+    "prompt": "Why can a 99% accuracy hide a useless defect detector? Answer in one sentence.",
+    "model_answer": "When 99% of the panels are accepted, always answering 'accepted' already gives 99% accuracy while it misses every defect, so accuracy must be read next to the baseline, the defect recall, the precision and the workload.",
+    "self_check": [
+      "I said that the common class alone gives 99% accuracy.",
+      "I said that this rule misses every defect (recall 0%).",
+      "I said which numbers to report next to accuracy."
+    ]
+  }
+}

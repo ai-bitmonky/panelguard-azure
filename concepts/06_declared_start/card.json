@@ -1,0 +1,144 @@
+{
+  "id": "06_declared_start",
+  "title": "The starting weight and bias are declared values: w = 0 still gets a gradient",
+  "short": "Declared starting state",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 6,
+  "summary": "The record of P101 is fixed: f = 2, y = 0. The weight w and the bias b are not measured: they are starting values that we declare, and training changes them. You compute the gradient of w and compare two declared starts. With w = 0 the gradient is 1.00, so training can begin.",
+  "terms": [
+    "Fixed record: the panel's measured feature f and its recorded label y. Training does not change them.",
+    "Parameter: a value that training changes. Here: the weight w and the bias b.",
+    "Declared starting state: the values of w and b before training. We choose them and write them down.",
+    "Gradient of w (g_w): how much the loss of this record changes when w changes a little. For this model g_w = (p - y) * f. In this card the formula is given.",
+    "Setting: a value that we choose, for example the learning rate or the cutoff. A setting is not a measured feature of the panel."
+  ],
+  "predict": {
+    "question": "A second declared start sets w = 0 and b = 0. The record of P101 stays f = 2, y = 0. Does w = 0 mean that training cannot begin?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes. With w = 0 the gradient of w is 0."
+      },
+      {
+        "id": "no",
+        "text": "No. The gradient of w is not 0."
+      }
+    ],
+    "answer": "no",
+    "result": "No. With w = 0 and b = 0: z = 0, p = 0.50 and g_w = (0.50 - 0) * 2 = 1.00. The gradient uses the feature f, not the weight w. So training can change w. Caution: this single logistic unit does not show that all weights of a network with hidden units may start at zero."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "weight_gradient",
+      "title": "Step 1. The gradient of w: g_w = (p - y) * f",
+      "spec": "Write `weight_gradient(p, y, f)`.\n- Inputs: the probability `p`, the label `y` (0 or 1) and the feature `f`.\n- Return `g_w = (p - y) * f`, as a float. Do not round it.\n- Expected: `weight_gradient(0.50, 0, 2.0)` returns `1.0`. `weight_gradient(0.30, 1, 4.0)` returns `-2.8`.",
+      "hints": [
+        "First the difference between the probability and the label, then multiply by the feature.",
+        "The difference needs brackets: `(p - y) * f`. Without them, Python computes `p - y * f`."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Declared starting state\"). Write only Step 1.\n\nContext: One logistic unit for panel inspection. A fixed training record has the feature f and the label y (0 = accepted, 1 = damaged). The score is z = w * f + b and the probability is p = 1 / (1 + exp(-z)). The weight w and the bias b are declared starting values. The gradient of w for one record is g_w = (p - y) * f. Step 1 computes the gradient of the weight for one record.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef weight_gradient(p, y, f):\n    \"\"\"Return the gradient of w for one record: g_w = (p - y) * f.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `weight_gradient(p, y, f)`.\n- Inputs: the probability `p`, the label `y` (0 or 1) and the feature `f`.\n- Return `g_w = (p - y) * f`, as a float. Do not round it.\n- Expected: `weight_gradient(0.50, 0, 2.0)` returns `1.0`. `weight_gradient(0.30, 1, 4.0)` returns `-2.8`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "start_report",
+      "title": "Step 2. One declared start: z, p and g_w for the fixed record",
+      "spec": "Write `start_report(record, w, b)`.\n- `record`: a dict with the keys `\"panel\"`, `\"f\"` and `\"y\"`. Do not change it.\n- Compute `z = score(f, w, b)` and `p = probability(z)` with the given functions, and `g_w = weight_gradient(p, y, f)` with Step 1. f and y come from the record.\n- Return a dict with exactly five keys: `\"w\"`, `\"b\"`, `\"z\"`, `\"p\"`, `\"g_w\"`. Do not round.\n- Expected for P101 with w = 0.50, b = -1.25: z `-0.25`, p `0.4378`, g_w `0.8756` (here rounded to 4 decimals). With w = 0, b = 0: z `0.0`, p `0.5`, g_w `1.0`.",
+      "hints": [
+        "Read f and y from the record: `record[\"f\"]`, `record[\"y\"]`. w and b are the parameters.",
+        "The gradient uses the feature f of the record. Check the order of the arguments: `weight_gradient(p, y, f)`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Declared starting state\"). Write only Step 2.\n\nContext: One logistic unit for panel inspection. A fixed training record has the feature f and the label y (0 = accepted, 1 = damaged). The score is z = w * f + b and the probability is p = 1 / (1 + exp(-z)). The weight w and the bias b are declared starting values. The gradient of w for one record is g_w = (p - y) * f. Step 2 computes the numbers of one declared starting state for the fixed record.\n\nThe file already has these lines (outside Step 2):\n```python\nimport math\ndef score(f, w, b): ...        # given: returns z = w * f + b\ndef probability(z): ...        # given: returns p = 1 / (1 + exp(-z))\ndef weight_gradient(p, y, f): ...  # Step 1: returns (p - y) * f\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef start_report(record, w, b):\n    \"\"\"Return {\"w\", \"b\", \"z\", \"p\", \"g_w\"} for one declared start and the fixed record.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `start_report(record, w, b)`.\n- `record`: a dict with the keys `\"panel\"`, `\"f\"` and `\"y\"`. Do not change it.\n- Compute `z = score(f, w, b)` and `p = probability(z)` with the given functions, and `g_w = weight_gradient(p, y, f)` with Step 1. f and y come from the record.\n- Return a dict with exactly five keys: `\"w\"`, `\"b\"`, `\"z\"`, `\"p\"`, `\"g_w\"`. Do not round.\n- Expected for P101 with w = 0.50, b = -1.25: z `-0.25`, p `0.4378`, g_w `0.8756` (here rounded to 4 decimals). With w = 0, b = 0: z `0.0`, p `0.5`, g_w `1.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "compare_starts",
+      "title": "Step 3. Compare declared starts on the same record",
+      "spec": "Write `compare_starts(record, starts)`.\n- `starts`: a list of `(w, b)` pairs, for example `[(0.50, -1.25), (0.0, 0.0)]`.\n- Return a list with one `start_report(record, w, b)` for each pair, in the order of `starts`.\n- Each start uses the same fixed record. Do not change w or b between the starts.\n- Expected with the given starts: two reports. The second one has g_w `1.0`.",
+      "hints": [
+        "One loop over `starts`. Unpack each pair: `for w, b in starts:`.",
+        "A list comprehension also works: `[start_report(record, w, b) for w, b in starts]`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Declared starting state\"). Write only Step 3.\n\nContext: One logistic unit for panel inspection. A fixed training record has the feature f and the label y (0 = accepted, 1 = damaged). The score is z = w * f + b and the probability is p = 1 / (1 + exp(-z)). The weight w and the bias b are declared starting values. The gradient of w for one record is g_w = (p - y) * f. Step 3 compares several declared starting states with the same record and the same rule.\n\nThe file already has these lines (outside Step 3):\n```python\ndef start_report(record, w, b): ...  # Step 2: returns {\"w\", \"b\", \"z\", \"p\", \"g_w\"}\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef compare_starts(record, starts):\n    \"\"\"Return one start_report for each (w, b) pair in starts, in the same order.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `compare_starts(record, starts)`.\n- `starts`: a list of `(w, b)` pairs, for example `[(0.50, -1.25), (0.0, 0.0)]`.\n- Return a list with one `start_report(record, w, b)` for each pair, in the order of `starts`.\n- Each start uses the same fixed record. Do not change w or b between the starts.\n- Expected with the given starts: two reports. The second one has g_w `1.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1 is the formula with the numbers: g_w = (0.50 - 0) * 2.0 = 1.00. Part 2 has the same record for both starts. Only w and b differ, and so z, p and g_w differ.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "\\*",
+      "question": "Click the line in your code that computes the gradient of w.",
+      "wrong": "Not this line. Look in Step 1 for the multiplication.",
+      "explain": "g_w = (p - y) * f. The factor is the feature f. The weight w is not in the formula, so w = 0 does not make the gradient 0."
+    },
+    {
+      "type": "choice",
+      "question": "Where do the values w = 0.50 and b = -1.25 come from?",
+      "options": [
+        "They are measured on the panel.",
+        "They are declared starting values. Training changes them.",
+        "They are chosen with the labels of the final test.",
+        "The inspector records them."
+      ],
+      "answer": 1,
+      "explain": "Measurements are recorded. Parameters are adjustable starting values. Declare the start, and compare alternatives with the same training data and rule. Never choose them from the labels of the final test."
+    },
+    {
+      "type": "choice",
+      "question": "Your compare_starts ran two starts on the same record. What stayed the same in both reports?",
+      "options": [
+        "z",
+        "p",
+        "f and y of the record",
+        "g_w"
+      ],
+      "answer": 2,
+      "explain": "The record is fixed: f = 2 and y = 0 are measured and recorded. Only the declared values w and b change, and with them z, p and g_w."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "g_w = weight_gradient(p, record[\"y\"], w)",
+    "wrong_line": "Not this line. Compare the arguments of each call with the parameters of the function.",
+    "question": "What does this mistake break?",
+    "options": [
+      "z is computed with the wrong bias.",
+      "The gradient uses w instead of the feature f. With w = 0 it shows g_w = 0, and training seems unable to begin.",
+      "The label y is changed.",
+      "p is no longer between 0 and 1."
+    ],
+    "answer": 1,
+    "explain": "weight_gradient(p, y, f) needs the feature f as its third argument. With w it gives (0.50 - 0) * 0 = 0 for the second start. This is the wrong idea that w = 0 blocks training. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Suppose the inspector had found a defect on P101: in the given numbers, set `\"y\": 1` in `RECORD`. Then run the program again.",
+    "find": "^RECORD = \\{\"panel\": \"P101\", \"f\": 2\\.0, \"y\": 0\\}",
+    "replace": "RECORD = {\"panel\": \"P101\", \"f\": 2.0, \"y\": 1}",
+    "restore_find": "^RECORD = \\{\"panel\": \"P101\", \"f\": 2\\.0, \"y\": 1\\}",
+    "restore_replace": "RECORD = {\"panel\": \"P101\", \"f\": 2.0, \"y\": 0}",
+    "question": "Compare the two outputs of Part 2. What changed?",
+    "options": [
+      "z and p of both starts.",
+      "Only g_w: it becomes negative (-1.00 at w = 0). z and p stay the same, because they do not use the label.",
+      "Nothing, because the gradient does not use y.",
+      "Only the first start changes."
+    ],
+    "answer": 1,
+    "explain": "z and p come from f, w and b only. The label enters only the gradient: (0.50 - 1) * 2 = -1.00. A negative gradient means that a larger w lowers the loss of this record."
+  },
+  "explain": {
+    "prompt": "Why can training begin from w = 0 in this single logistic unit? Answer in one sentence.",
+    "model_answer": "The gradient g_w = (p - y) * f uses the feature f and not the weight w, so at w = 0 it is (0.50 - 0) * 2 = 1.00 for P101, and training can change w.",
+    "self_check": [
+      "I gave the formula or said that the gradient uses f, not w.",
+      "I gave the number: g_w = 1.00 for P101 at w = 0.",
+      "I said that this is about one logistic unit, not about networks with hidden units."
+    ]
+  }
+}

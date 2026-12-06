@@ -1,0 +1,147 @@
+{
+  "id": "77_prevalence_and_precision",
+  "title": "Rarer defects make false alarms dominate the review queue",
+  "short": "Prevalence and precision",
+  "minutes": "6 to 7",
+  "part": "Rare defects",
+  "order": 77,
+  "summary": "Two streams of 10,000 panels. The model's rates stay fixed: defect recall 90% and a false-positive rate of 1% of the accepted panels. With 10% damaged panels the review queue has 900 true hits and 90 false alarms: precision 90.9%. With 1% damaged it has 90 true hits and 99 false alarms: precision 47.6%. Only the class mix changed.",
+  "terms": [
+    "Prevalence: the fraction of incoming panels that are actually damaged.",
+    "False-positive rate: FP / (FP + TN), the share of ACCEPTED panels that are wrongly reviewed.",
+    "Precision: TP / (TP + FP), the share of true hits in the review queue. It is different from the false-positive rate.",
+    "Review queue: all panels sent for review, TP + FP. Its size is the review workload."
+  ],
+  "predict": {
+    "question": "Defect recall stays 90% and the false-positive rate stays 1% of the accepted panels. The share of damaged panels drops from 10% to 1%. What happens to the precision of the review queue (90.9% at 10%)?",
+    "options": [
+      {
+        "id": "90.9%",
+        "text": "It stays 90.9%, because the rates did not change"
+      },
+      {
+        "id": "about 47.6%",
+        "text": "It drops to about 47.6%"
+      },
+      {
+        "id": "about 99%",
+        "text": "It rises to about 99%"
+      }
+    ],
+    "answer": "about 47.6%",
+    "result": "Precision drops to 90 / (90 + 99) = 47.6%. There are fewer damaged panels to find (90 true hits), but more accepted panels that can raise a false alarm (99). More than half of the queue is now false alarms."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "class_counts",
+      "title": "Step 1. Damaged and accepted panels from the prevalence",
+      "spec": "Write `class_counts(total, prevalence)`.\n- Prevalence is the fraction of panels that are actually damaged, for example 0.10.\n- Return `(damaged, accepted)` as whole numbers: `damaged = round(total * prevalence)` and `accepted = total - damaged`.\n- Use `round()`, not `int()`: `int()` cuts off decimals, and a product such as 100 x 0.29 is 28.999... in floating point.\n- Expected for 10,000 panels: 10% gives `(1000, 9000)`; 1% gives `(100, 9900)`.",
+      "hints": [
+        "Two lines: the damaged count, then the rest.",
+        "round(x) without a second argument returns an int."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Prevalence and precision\"). Write only Step 1.\n\nContext: An inspection model sends panels to a review queue. Its rates are held fixed for an arithmetic comparison: defect recall 0.90 (share of damaged panels reviewed) and a false-positive rate of 0.01 (share of ACCEPTED panels reviewed). Two streams of 10,000 panels differ only in prevalence, the fraction of damaged panels. Step 1 turns a prevalence into the number of damaged and accepted panels in one stream.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef class_counts(total, prevalence):\n    \"\"\"Return (damaged, accepted) panels for a stream of `total` panels.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `class_counts(total, prevalence)`.\n- Prevalence is the fraction of panels that are actually damaged, for example 0.10.\n- Return `(damaged, accepted)` as whole numbers: `damaged = round(total * prevalence)` and `accepted = total - damaged`.\n- Use `round()`, not `int()`: `int()` cuts off decimals, and a product such as 100 x 0.29 is 28.999... in floating point.\n- Expected for 10,000 panels: 10% gives `(1000, 9000)`; 1% gives `(100, 9900)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "expected_queue",
+      "title": "Step 2. True hits and false alarms in the review queue",
+      "spec": "Write `expected_queue(damaged, accepted, recall, fp_rate)`.\n- TP (true hits) = `recall * damaged`.\n- FP (false alarms) = `fp_rate * accepted`. The false-positive rate is a share of the ACCEPTED panels, FP / (FP + TN), not of all panels.\n- Return the tuple `(TP, FP)`. Do not round.\n- Expected with recall 0.90 and fp_rate 0.01: 10% prevalence gives `(900, 90)`; 1% gives `(90, 99)`.",
+      "hints": [
+        "Each rate multiplies its own class.",
+        "False alarms can only come from accepted panels."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Prevalence and precision\"). Write only Step 2.\n\nContext: An inspection model sends panels to a review queue. Its rates are held fixed for an arithmetic comparison: defect recall 0.90 (share of damaged panels reviewed) and a false-positive rate of 0.01 (share of ACCEPTED panels reviewed). Two streams of 10,000 panels differ only in prevalence, the fraction of damaged panels. Step 2 computes how many true hits and false alarms enter the review queue, with fixed rates.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef expected_queue(damaged, accepted, recall, fp_rate):\n    \"\"\"Return (TP, FP): true hits = recall x damaged; false alarms = fp_rate x ACCEPTED.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `expected_queue(damaged, accepted, recall, fp_rate)`.\n- TP (true hits) = `recall * damaged`.\n- FP (false alarms) = `fp_rate * accepted`. The false-positive rate is a share of the ACCEPTED panels, FP / (FP + TN), not of all panels.\n- Return the tuple `(TP, FP)`. Do not round.\n- Expected with recall 0.90 and fp_rate 0.01: 10% prevalence gives `(900, 90)`; 1% gives `(90, 99)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "queue_precision",
+      "title": "Step 3. Precision of the review queue",
+      "spec": "Write `queue_precision(tp, fp)`.\n- Return `tp / (tp + fp)`: the share of true hits in the review queue.\n- Return a fraction, not a percent.\n- Expected: (900, 90) gives about `0.909`; (90, 99) gives about `0.476`.",
+      "hints": [
+        "The queue is TP + FP.",
+        "One line is enough."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Prevalence and precision\"). Write only Step 3.\n\nContext: An inspection model sends panels to a review queue. Its rates are held fixed for an arithmetic comparison: defect recall 0.90 (share of damaged panels reviewed) and a false-positive rate of 0.01 (share of ACCEPTED panels reviewed). Two streams of 10,000 panels differ only in prevalence, the fraction of damaged panels. Step 3 computes the precision: how many of the reviewed panels are really damaged.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef queue_precision(tp, fp):\n    \"\"\"Return TP / (TP + FP), the share of true hits in the review queue.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `queue_precision(tp, fp)`.\n- Return `tp / (tp + fp)`: the share of true hits in the review queue.\n- Return a fraction, not a percent.\n- Expected: (900, 90) gives about `0.909`; (90, 99) gives about `0.476`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the two rows. 10%: TP 900, FP 90, queue 990, precision 90.9%. 1%: TP 90, FP 99, queue 189, precision 47.6%. The recall and the false-positive rate are the same in both rows.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:accepted))",
+      "question": "Click the line in Step 2 that computes the false alarms.",
+      "wrong": "Not this line. Look in Step 2 for the line that multiplies fp_rate.",
+      "explain": "fp_rate multiplies the accepted panels only. When defects get rarer, there are more accepted panels, so the same rate gives more false alarms."
+    },
+    {
+      "type": "choice",
+      "question": "What is the difference between the false-positive rate (1%) and the share of false alarms in the queue (52.4% at 1% prevalence)?",
+      "options": [
+        "There is none.",
+        "FP / (FP + TN) is a share of the accepted panels. FP / (TP + FP) is a share of the reviewed panels.",
+        "The first is a percent, the second a fraction.",
+        "The second is the recall."
+      ],
+      "answer": 1,
+      "explain": "The two divide FP by different groups. A small rate on a very large accepted group can still fill the queue with false alarms."
+    },
+    {
+      "type": "choice",
+      "question": "Where must precision and workload be measured?",
+      "options": [
+        "On a balanced 50 : 50 audit set.",
+        "On a representative class mix, like the operating stream.",
+        "On the training set.",
+        "It does not matter."
+      ],
+      "answer": 1,
+      "explain": "Precision depends on prevalence. A balanced diagnostic set can show weaknesses, but its precision need not match the operating stream."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "fp = fp_rate * (damaged + accepted)  # false alarms in the stream",
+    "wrong_line": "Not this line. Compare Step 2 with its spec. Look at which panels the false-positive rate applies to.",
+    "question": "What does this mistake break?",
+    "options": [
+      "TP is wrong.",
+      "The false-positive rate is applied to all panels, not to the accepted panels: FP is 100 in both streams instead of 90 and 99.",
+      "Precision becomes a percent.",
+      "The class counts are swapped."
+    ],
+    "answer": 1,
+    "explain": "1% of 10,000 is 100 in both streams. The correct counts are 1% of 9,000 = 90 and 1% of 9,900 = 99. The precision changes a little (90.0% and 47.4%), so the mistake is easy to miss. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Make defects even rarer: set `PREVALENCES = [0.10, 0.001]`. Then run the program again.",
+    "find": "^PREVALENCES = \\[0\\.10, 0\\.01\\]",
+    "replace": "PREVALENCES = [0.10, 0.001]",
+    "restore_find": "^PREVALENCES = \\[0\\.10, 0\\.001\\]",
+    "restore_replace": "PREVALENCES = [0.10, 0.01]",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing, the rates are the same.",
+      "The second row: 10 damaged, TP 9, FP 99.9 (printed 100), precision 8.3%.",
+      "Both rows change.",
+      "Precision rises."
+    ],
+    "answer": 1,
+    "explain": "At 0.1% only 10 panels are damaged and 9 are caught, but 1% of 9,990 accepted panels still gives 99.9 false alarms. About 11 of every 12 reviewed panels are false alarms. The first row does not change."
+  },
+  "explain": {
+    "prompt": "Why does precision fall when defects get rarer, even if the model's rates do not change? Answer in one sentence.",
+    "model_answer": "True hits scale with the number of damaged panels and false alarms scale with the number of accepted panels, so when damaged panels get rarer the true hits shrink while the false alarms grow, and precision falls.",
+    "self_check": [
+      "I said that true hits depend on the damaged panels.",
+      "I said that false alarms depend on the accepted panels.",
+      "I said that the class mix, not the model, changed."
+    ]
+  }
+}

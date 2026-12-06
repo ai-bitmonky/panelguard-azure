@@ -1,0 +1,149 @@
+{
+  "id": "10_forward_pass_batch",
+  "title": "One forward pass: the same w and b for all three panels, then the mean loss",
+  "short": "Forward pass over a batch",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 10,
+  "summary": "You follow one panel from f to its loss, and then reuse the same rule for all three panels. The model stays fixed for the whole batch: w = 0.50 and b = -1.25 for every panel. At the end you compute the mean loss of the batch.",
+  "terms": [
+    "Training record: panel id, feature f and recorded label y.",
+    "Forward pass: the calculation from f to the loss: z, p, q, loss.",
+    "Batch: the group of records that one forward pass uses. Here: P101, P102, P103.",
+    "Fixed model: w and b do not change during the forward pass over the batch.",
+    "Mean loss: the sum of the losses divided by the number of records.",
+    "Worksheet rule: round each arithmetic operation to 2 decimals, half up. The program does not round."
+  ],
+  "predict": {
+    "question": "P101 (y = 0), P102 (y = 0) and P103 (y = 1) go through the same model, w = 0.50 and b = -1.25. Their probabilities of damaged are about 0.44, 0.56 and 0.68. Which panel has the largest loss?",
+    "options": [
+      {
+        "id": "P101",
+        "text": "P101"
+      },
+      {
+        "id": "P102",
+        "text": "P102"
+      },
+      {
+        "id": "P103",
+        "text": "P103"
+      }
+    ],
+    "answer": "P102",
+    "result": "P102. It is accepted (y = 0), but the model gives it p = 0.56 for damaged. So q = 0.44, the smallest q of the three, and the loss is -ln(0.44) = 0.83 (exact 0.8259). P101 has q = 0.56 and P103 has q = 0.68."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "forward",
+      "title": "Step 1. One record: f -> z -> p -> q -> loss",
+      "spec": "Write `forward(record, w, b)`.\n- `record`: a dict with the keys `\"panel\"`, `\"f\"` and `\"y\"`.\n- Compute with the given functions: `z = score(f, w, b)`, `p = probability(z)`, `q = q_for_label(p, y)`, and the loss `loss(q)`.\n- Return a dict with exactly the keys `\"panel\"`, `\"z\"`, `\"p\"`, `\"q\"`, `\"loss\"`. Do not round.\n- Expected for P101 (f = 2, y = 0): z `-0.25`, p `0.4378`, q `0.5622`, loss `0.5759` (here rounded to 4 decimals).",
+      "hints": [
+        "Four lines, one per operation, in the order z, p, q, loss. Each line uses the result of the line before.",
+        "The label y is used only for q. z and p do not use it."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Forward pass over a batch\"). Write only Step 1.\n\nContext: A panel-inspection model with one feature. Each training record is a dict with the keys \"panel\", \"f\" (the feature) and \"y\" (the recorded label, 0 = accepted, 1 = damaged). The file already has score(f, w, b) = w * f + b, probability(z) = 1 / (1 + exp(-z)), q_for_label(p, y) (p for y = 1, 1 - p for y = 0) and loss(q) = -ln(q). Step 1 is the forward pass of one record.\n\nThe file already has these lines (outside Step 1):\n```python\ndef score(f, w, b): ...      # given: w * f + b\ndef probability(z): ...      # given: 1 / (1 + exp(-z))\ndef q_for_label(p, y): ...   # given: p for y = 1, 1 - p for y = 0\ndef loss(q): ...             # given: -ln(q)\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef forward(record, w, b):\n    \"\"\"Return {\"panel\", \"z\", \"p\", \"q\", \"loss\"} for one record, not rounded.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `forward(record, w, b)`.\n- `record`: a dict with the keys `\"panel\"`, `\"f\"` and `\"y\"`.\n- Compute with the given functions: `z = score(f, w, b)`, `p = probability(z)`, `q = q_for_label(p, y)`, and the loss `loss(q)`.\n- Return a dict with exactly the keys `\"panel\"`, `\"z\"`, `\"p\"`, `\"q\"`, `\"loss\"`. Do not round.\n- Expected for P101 (f = 2, y = 0): z `-0.25`, p `0.4378`, q `0.5622`, loss `0.5759` (here rounded to 4 decimals).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "batch_rows",
+      "title": "Step 2. The batch: the same w and b for every record",
+      "spec": "Write `batch_rows(records, w, b)`.\n- Return a list with `forward(record, w, b)` for each record, in the order of `records`.\n- Use the same `w` and `b` for every record. Do not change w or b inside the loop: the parameters are updated only after the whole batch.\n- Expected: three rows. Their losses are about 0.5759, 0.8259 and 0.3869.",
+      "hints": [
+        "One loop, or one list comprehension: `[forward(r, w, b) for r in records]`.",
+        "Nothing in this function assigns a new value to w or b."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Forward pass over a batch\"). Write only Step 2.\n\nContext: A panel-inspection model with one feature. Each training record is a dict with the keys \"panel\", \"f\" (the feature) and \"y\" (the recorded label, 0 = accepted, 1 = damaged). The file already has score(f, w, b) = w * f + b, probability(z) = 1 / (1 + exp(-z)), q_for_label(p, y) (p for y = 1, 1 - p for y = 0) and loss(q) = -ln(q). Step 2 runs the forward pass over the whole batch with a fixed model.\n\nThe file already has these lines (outside Step 2):\n```python\ndef forward(record, w, b): ...  # Step 1: returns {\"panel\", \"z\", \"p\", \"q\", \"loss\"}\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef batch_rows(records, w, b):\n    \"\"\"Return forward(record, w, b) for every record, with the same w and b.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `batch_rows(records, w, b)`.\n- Return a list with `forward(record, w, b)` for each record, in the order of `records`.\n- Use the same `w` and `b` for every record. Do not change w or b inside the loop: the parameters are updated only after the whole batch.\n- Expected: three rows. Their losses are about 0.5759, 0.8259 and 0.3869.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "mean_loss",
+      "title": "Step 3. The mean loss of the batch",
+      "spec": "Write `mean_loss(rows)`.\n- `rows`: the list from Step 2.\n- Return the sum of the `\"loss\"` values divided by the number of rows. Do not round.\n- It must work for any number of rows.\n- Expected for the three panels: sum `1.7887`, mean `0.5962` (here rounded to 4 decimals).",
+      "hints": [
+        "`sum(row[\"loss\"] for row in rows)` adds the losses.",
+        "Divide by `len(rows)`, not by the number 3: a batch can have more or fewer records."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Forward pass over a batch\"). Write only Step 3.\n\nContext: A panel-inspection model with one feature. Each training record is a dict with the keys \"panel\", \"f\" (the feature) and \"y\" (the recorded label, 0 = accepted, 1 = damaged). The file already has score(f, w, b) = w * f + b, probability(z) = 1 / (1 + exp(-z)), q_for_label(p, y) (p for y = 1, 1 - p for y = 0) and loss(q) = -ln(q). Step 3 summarises the batch in one number.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef mean_loss(rows):\n    \"\"\"Return the mean of the \"loss\" values of the rows.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `mean_loss(rows)`.\n- `rows`: the list from Step 2.\n- Return the sum of the `\"loss\"` values divided by the number of rows. Do not round.\n- It must work for any number of rows.\n- Expected for the three panels: sum `1.7887`, mean `0.5962` (here rounded to 4 decimals).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output. The line 'w and b' is the same for all three rows: the model stays fixed. The mean loss is 1.7887 / 3 = 0.5962. The worksheet rounds every operation to 2 decimals and shows 0.58, 0.82, 0.39, sum 1.79, mean 0.60. Its P102 loss is 0.82 because it uses the rounded q = 0.44; the exact loss is 0.8259.",
+  "review": [
+    {
+      "type": "choice",
+      "question": "Did w change before your program processed P102?",
+      "options": [
+        "Yes, after P101.",
+        "No. All three records use the same w and b.",
+        "Only b changed.",
+        "It depends on the loss of P101."
+      ],
+      "answer": 1,
+      "explain": "The forward pass uses one fixed model for the whole batch. The parameters are updated only after the batch gradients are collected."
+    },
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "/|len\\(",
+      "question": "Click the line in your code that divides by the number of records.",
+      "wrong": "Not this line. Look in Step 3 for the division.",
+      "explain": "The mean divides by the number of rows. With len(rows) the same function works for a batch of any size."
+    },
+    {
+      "type": "choice",
+      "question": "A batch has 4 records with the losses 0.2, 0.4, 0.6 and 0.8. What does your mean_loss return?",
+      "options": [
+        "2.0",
+        "0.5",
+        "0.667",
+        "0.8"
+      ],
+      "answer": 1,
+      "explain": "(0.2 + 0.4 + 0.6 + 0.8) / 4 = 2.0 / 4 = 0.5. Dividing by 3 would give 0.667."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake.",
+    "line_text": "w -= 0.5 * (row[\"p\"] - record[\"y\"]) * record[\"f\"]",
+    "wrong_line": "Not this line. Look at the loop over the records: does anything change while it runs?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The loss of P101 is wrong.",
+      "w changes after each record, so P102 and P103 are computed with another model than P101. The mean loss belongs to no single model.",
+      "The mean divides by the wrong number.",
+      "Nothing: updating w is what training does."
+    ],
+    "answer": 1,
+    "explain": "The rule is: the parameters are updated only after the batch gradients are collected. Here w changes inside the forward pass. The rows of P102 and P103 change, and the mean loss no longer measures the model w = 0.50, b = -1.25. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Suppose the inspector had recorded P102 as damaged: in the given numbers, set `\"y\": 1` for P102. Then run the program again.",
+    "find": "^    \\{\"panel\": \"P102\", \"f\": 3\\.0, \"y\": 0\\},",
+    "replace": "    {\"panel\": \"P102\", \"f\": 3.0, \"y\": 1},",
+    "restore_find": "^    \\{\"panel\": \"P102\", \"f\": 3\\.0, \"y\": 1\\},",
+    "restore_replace": "    {\"panel\": \"P102\", \"f\": 3.0, \"y\": 0},",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "z and p of P102.",
+      "Only q and the loss of P102 (q 0.44 -> 0.56, loss 0.83 -> 0.58), and so the mean loss.",
+      "The losses of all three panels.",
+      "w and b."
+    ],
+    "answer": 1,
+    "explain": "z and p use only f, w and b. The label enters at q. The mean loss falls from 0.5962 to 0.5129, because the model's p = 0.56 now points to the recorded label."
+  },
+  "explain": {
+    "prompt": "Why must w and b stay the same for every record of one forward pass? Answer in one sentence.",
+    "model_answer": "The mean loss must measure one fixed model, so all records of the batch are computed with the same w and b, and the parameters are updated only after the whole batch.",
+    "self_check": [
+      "I said that the mean loss measures one fixed model.",
+      "I said that every record uses the same w and b.",
+      "I said that the update comes after the whole batch."
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "78_oversample_undersample",
+  "title": "Repeat rare records or use fewer common records",
+  "short": "Oversampling and undersampling",
+  "minutes": "7 to 8",
+  "part": "Rare defects",
+  "order": 78,
+  "summary": "The training pool has 990 accepted and 10 damaged physical panels. Random oversampling repeats damaged records until there are 990 damaged entries: 1,980 entries, but still only 10 distinct damaged panels. Random undersampling keeps 10 of the 990 accepted records: 20 entries. You write both, with a fixed seed, and count the distinct panels.",
+  "terms": [
+    "Entry: one row in the training list. Several entries can come from the same physical panel.",
+    "Random oversampling: repeat records of the rare class, drawn with replacement, until the classes have equal entries.",
+    "Random undersampling: keep a random subset of the common class, drawn without replacement.",
+    "Seed: a fixed start value of the random generator. The same seed gives the same draws in every run."
+  ],
+  "predict": {
+    "question": "The 10 damaged panels D01-D10 are oversampled with replacement until there are 990 damaged entries. How many DISTINCT damaged panels are in these 990 entries?",
+    "options": [
+      {
+        "id": "10",
+        "text": "10"
+      },
+      {
+        "id": "980",
+        "text": "980"
+      },
+      {
+        "id": "990",
+        "text": "990"
+      }
+    ],
+    "answer": "10",
+    "result": "10. Oversampling repeats the same 10 records; it observes no new crack. 980 entries are copies. Each id appears a different number of times, because the copies are drawn at random."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "oversample",
+      "title": "Step 1. Random oversampling: repeat damaged records",
+      "spec": "Write `oversample(minority, target, rng)`.\n- `minority` is a list of records (dicts with `id` and `label`). `rng` is a `random.Random` object.\n- If `target` is smaller than `len(minority)`, raise `ValueError`.\n- Start a new list with every original record once, in the original order.\n- Then append `rng.choice(minority)` until the list has `target` entries. Call `rng.choice` once for each new entry, so that the checks can reproduce your result.\n- Use the `rng` parameter. Do not call `random.choice` directly and do not make a new generator.\n- Expected for the 10 damaged records and target 990: 990 entries.",
+      "hints": [
+        "`entries = list(minority)` makes a new list with the originals.",
+        "A `while len(entries) < target:` loop appends one random choice at a time."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Oversampling and undersampling\"). Write only Step 1.\n\nContext: A training pool for metal-panel inspection has 990 accepted and 10 damaged physical panels. Each record is a dict {\"id\": ..., \"label\": 0 or 1}. The physical panels were already split into train, validation and test; resampling happens only inside training. A random.Random object with a fixed seed is passed in as rng. Step 1 oversamples the rare damaged class: records are drawn with replacement until both classes have the same number of entries.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef oversample(minority, target, rng):\n    \"\"\"Return a new list of `target` entries: every original once, then rng.choice(minority) until full.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `oversample(minority, target, rng)`.\n- `minority` is a list of records (dicts with `id` and `label`). `rng` is a `random.Random` object.\n- If `target` is smaller than `len(minority)`, raise `ValueError`.\n- Start a new list with every original record once, in the original order.\n- Then append `rng.choice(minority)` until the list has `target` entries. Call `rng.choice` once for each new entry, so that the checks can reproduce your result.\n- Use the `rng` parameter. Do not call `random.choice` directly and do not make a new generator.\n- Expected for the 10 damaged records and target 990: 990 entries.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "undersample",
+      "title": "Step 2. Random undersampling: keep fewer accepted records",
+      "spec": "Write `undersample(majority, size, rng)`.\n- Return `size` records chosen at random WITHOUT replacement: no record twice.\n- Use `rng.sample(majority, size)`. Do not use `rng.choices`: it draws with replacement.\n- Expected for the 990 accepted records and size 10: 10 different accepted records.",
+      "hints": [
+        "One line: `return rng.sample(majority, size)`.",
+        "sample = without replacement, choices = with replacement."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Oversampling and undersampling\"). Write only Step 2.\n\nContext: A training pool for metal-panel inspection has 990 accepted and 10 damaged physical panels. Each record is a dict {\"id\": ..., \"label\": 0 or 1}. The physical panels were already split into train, validation and test; resampling happens only inside training. A random.Random object with a fixed seed is passed in as rng. Step 2 undersamples the common accepted class: a random subset is kept for this training run.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef undersample(majority, size, rng):\n    \"\"\"Return `size` records chosen at random WITHOUT replacement (no record twice).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `undersample(majority, size, rng)`.\n- Return `size` records chosen at random WITHOUT replacement: no record twice.\n- Use `rng.sample(majority, size)`. Do not use `rng.choices`: it draws with replacement.\n- Expected for the 990 accepted records and size 10: 10 different accepted records.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "distinct_panels",
+      "title": "Step 3. Count distinct physical panels, not entries",
+      "spec": "Write `distinct_panels(entries)`.\n- Return the number of different `id` values among the entries.\n- A repeated record is the same physical panel: it counts once.\n- Expected after oversampling: 990 damaged entries but `10` distinct damaged panels.",
+      "hints": [
+        "A set keeps each value only once.",
+        "`len({e[\"id\"] for e in entries})`."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Oversampling and undersampling\"). Write only Step 3.\n\nContext: A training pool for metal-panel inspection has 990 accepted and 10 damaged physical panels. Each record is a dict {\"id\": ..., \"label\": 0 or 1}. The physical panels were already split into train, validation and test; resampling happens only inside training. A random.Random object with a fixed seed is passed in as rng. Step 3 counts how many independent physical panels the entries really contain.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef distinct_panels(entries):\n    \"\"\"Return the number of different physical panel ids among the entries.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `distinct_panels(entries)`.\n- Return the number of different `id` values among the entries.\n- A repeated record is the same physical panel: it counts once.\n- Expected after oversampling: 990 damaged entries but `10` distinct damaged panels.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output. Oversampling: 990 + 990 = 1,980 entries, 10 distinct damaged panels; the line 'entries per damaged id' shows that the repetitions per id differ. Undersampling: 10 + 10 = 20 entries; 980 accepted panels are not used in this run.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:\\.sample\\s*\\())",
+      "question": "Click the line in Step 2 that draws without replacement.",
+      "wrong": "Not this line. Look in Step 2 for the call of rng.sample.",
+      "explain": "rng.sample never returns a record twice. rng.choices could, and then fewer than 10 distinct accepted panels would be kept."
+    },
+    {
+      "type": "choice",
+      "question": "Can undersampling remove useful information?",
+      "options": [
+        "No, the accepted panels are all the same.",
+        "Yes. It can drop important normal finishes or borderline accepted panels from this run.",
+        "No, because it keeps 10 panels.",
+        "Yes, it removes damaged panels."
+      ],
+      "answer": 1,
+      "explain": "Undersampling is smaller and faster, but 980 accepted panels are not seen in this run, and some of them may be the hard cases."
+    },
+    {
+      "type": "choice",
+      "question": "When may you oversample?",
+      "options": [
+        "Before the split, so that every split has more defects.",
+        "After the split by physical panel, inside the training split only (and inside each training fold of cross-validation).",
+        "On the test set, to make the test balanced.",
+        "At any time."
+      ],
+      "answer": 1,
+      "explain": "Copies of one panel in training and in validation or test would leak information. Validation and test must stay as they are, with their real class mix."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "return rng.choices(majority, k=size)  # random subset",
+    "wrong_line": "Not this line. Compare each function with the spec of its step. Look at how records are drawn.",
+    "question": "What does this mistake break?",
+    "options": [
+      "Oversampling keeps too few entries.",
+      "Undersampling draws WITH replacement, so the same accepted panel can be kept twice.",
+      "The seed is ignored.",
+      "distinct_panels counts entries."
+    ],
+    "answer": 1,
+    "explain": "rng.choices draws with replacement. With 10 draws from 990 records a repeat is rare, so the output often looks fine, but the method is wrong, and the kept records differ from rng.sample. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Use a different seed: set `SEED = 8`. Then run the program again.",
+    "find": "^SEED = 7",
+    "replace": "SEED = 8",
+    "restore_find": "^SEED = 8",
+    "restore_replace": "SEED = 7",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "The number of entries.",
+      "Only which records were drawn: the repetitions per damaged id and the kept accepted ids. The counts 1,980 / 10 / 20 stay the same.",
+      "The number of distinct damaged panels.",
+      "Nothing."
+    ],
+    "answer": 1,
+    "explain": "A different seed gives different random draws. The sizes are fixed by the method, and the number of distinct damaged panels stays 10, because no new panel was observed. Fix the seed when you compare methods, so that a difference comes from the method and not from the draw."
+  },
+  "explain": {
+    "prompt": "Why are 990 oversampled damaged entries not 990 independent defects? Answer in one sentence.",
+    "model_answer": "Oversampling only repeats the 10 damaged records that were observed, so the 990 entries contain the same 10 physical panels many times and add more defect exposures during learning, not new evidence about other defects.",
+    "self_check": [
+      "I said that the entries are copies of the same 10 panels.",
+      "I said that no new defect is observed.",
+      "I said what oversampling does add: more exposures of the rare class during training."
+    ]
+  }
+}

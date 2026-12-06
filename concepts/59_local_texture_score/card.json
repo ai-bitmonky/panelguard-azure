@@ -1,0 +1,147 @@
+{
+  "id": "59_local_texture_score",
+  "title": "Measure local variation before averaging it away: T = the largest patch texture score",
+  "short": "Local texture score",
+  "minutes": "7 to 9",
+  "part": "Whole surface",
+  "order": 59,
+  "summary": "A rough spot on P308 changes the texture, not the mean brightness. You write the patch texture score T_patch = mean |difference of horizontal neighbours| / 10, cut patches from the image, and take the largest patch score as the panel score T. One score for the whole image dilutes the small rough area; the largest local score keeps it.",
+  "terms": [
+    "Brightness scale: 0 to 10. The image is a list of rows of brightness values.",
+    "Horizontal neighbours: two pixels next to each other in one row.",
+    "T_patch: the mean absolute difference of horizontal neighbours in a patch, divided by 10.",
+    "T (panel score): the largest T_patch over fixed-size overlapping patches."
+  ],
+  "predict": {
+    "question": "The rows [5, 5, 5, 5] and [1, 9, 1, 9] both have the mean brightness 5. T_patch = mean |difference of horizontal neighbours| / 10. What are their scores?",
+    "options": [
+      {
+        "id": "both 0",
+        "text": "both 0"
+      },
+      {
+        "id": "0 and 0.8",
+        "text": "0 and 0.8"
+      },
+      {
+        "id": "both 0.8",
+        "text": "both 0.8"
+      }
+    ],
+    "answer": "0 and 0.8",
+    "result": "0 and 0.8. [5, 5, 5, 5] has the differences 0, 0, 0. [1, 9, 1, 9] has 8, 8, 8, so the mean is 8 and T_patch = 8 / 10 = 0.8. The mean brightness is the same; the texture is not."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "patch_texture",
+      "title": "Step 1. The patch texture score T_patch",
+      "spec": "Write `patch_texture(patch)`.\n- Input: a patch, a list of rows of brightness values (0 to 10).\n- For every row, take the absolute difference of each pair of horizontal neighbours: `|row[i + 1] - row[i]|`. A row of 4 values has 3 pairs.\n- Return the mean of all these differences, divided by 10.\n- Expected: `[[5, 5, 5, 5]]` gives `0.0`. `[[1, 9, 1, 9]]` gives `0.8` (differences 8, 8, 8).",
+      "hints": [
+        "Use abs(): without it, +8 and -8 cancel out.",
+        "Divide by the number of pairs, not by the number of pixels."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Local texture score\"). Write only Step 1.\n\nContext: A brightness image of panel P308 is a list of rows (lists of numbers from 0 to 10). Most of the surface is the normal finish (values 5 and 6); a small area has a local rough texture (1, 9, 1, 9, ...). Patches are square parts of the image. The given function patch_starts(length, patch, stride) returns the start positions of patches that cover one side. Step 1 measures how much neighbouring pixels differ inside one patch.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef patch_texture(patch):\n    \"\"\"Return T_patch: the mean of |row[i + 1] - row[i]| over all rows of the patch, divided by 10.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `patch_texture(patch)`.\n- Input: a patch, a list of rows of brightness values (0 to 10).\n- For every row, take the absolute difference of each pair of horizontal neighbours: `|row[i + 1] - row[i]|`. A row of 4 values has 3 pairs.\n- Return the mean of all these differences, divided by 10.\n- Expected: `[[5, 5, 5, 5]]` gives `0.0`. `[[1, 9, 1, 9]]` gives `0.8` (differences 8, 8, 8).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "cut",
+      "title": "Step 2. Cut one patch from the image",
+      "spec": "Write `cut(image, top, left, size)`.\n- Return the size x size patch whose upper left pixel is `image[top][left]`: the rows `top` to `top + size - 1`, and in each of them the values `left` to `left + size - 1`.\n- Return it as a list of rows (lists).\n- Expected: `cut(image, 0, 0, 4)` gives the first 4 values of the first 4 rows.",
+      "hints": [
+        "`image[top:top + size]` gives the rows. A slice stops before its end index.",
+        "For each of these rows, `row[left:left + size]` gives the values."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Local texture score\"). Write only Step 2.\n\nContext: A brightness image of panel P308 is a list of rows (lists of numbers from 0 to 10). Most of the surface is the normal finish (values 5 and 6); a small area has a local rough texture (1, 9, 1, 9, ...). Patches are square parts of the image. The given function patch_starts(length, patch, stride) returns the start positions of patches that cover one side. Step 2 cuts one square patch out of the image.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef cut(image, top, left, size):\n    \"\"\"Return the size x size patch whose upper left pixel is image[top][left], as a list of rows.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `cut(image, top, left, size)`.\n- Return the size x size patch whose upper left pixel is `image[top][left]`: the rows `top` to `top + size - 1`, and in each of them the values `left` to `left + size - 1`.\n- Return it as a list of rows (lists).\n- Expected: `cut(image, 0, 0, 4)` gives the first 4 values of the first 4 rows.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "panel_texture",
+      "title": "Step 3. The panel score T: the largest patch score",
+      "spec": "Write `panel_texture(image, size, stride)`.\n- For every `top` in `patch_starts(len(image), size, stride)` and every `left` in `patch_starts(len(image[0]), size, stride)`: score the patch `cut(image, top, left, size)` with `patch_texture`.\n- Return the pair `(T, (top, left))`: the largest score and the position of its patch. On a tie, keep the first patch (top to bottom, then left to right).\n- Expected for P308: `(0.8, (6, 10))`.",
+      "hints": [
+        "Two loops, one inside the other, over the two lists of starts.",
+        "Keep the best score and its position; replace them only when a score is strictly larger."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Local texture score\"). Write only Step 3.\n\nContext: A brightness image of panel P308 is a list of rows (lists of numbers from 0 to 10). Most of the surface is the normal finish (values 5 and 6); a small area has a local rough texture (1, 9, 1, 9, ...). Patches are square parts of the image. The given function patch_starts(length, patch, stride) returns the start positions of patches that cover one side. Step 3 scans all patches and keeps the largest score. It uses patch_texture (Step 1) and cut (Step 2), which are already in the file.\n\nThe file already has these lines (outside Step 3):\n```python\ndef patch_starts(length, patch, stride):\n    \"\"\"Start positions of the patches along one side; they cover the whole length.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef panel_texture(image, size, stride):\n    \"\"\"Return (T, (top, left)): the largest T_patch over all patches, and where that patch starts.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `panel_texture(image, size, stride)`.\n- For every `top` in `patch_starts(len(image), size, stride)` and every `left` in `patch_starts(len(image[0]), size, stride)`: score the patch `cut(image, top, left, size)` with `patch_texture`.\n- Return the pair `(T, (top, left))`: the largest score and the position of its patch. On a tie, keep the first patch (top to bottom, then left to right).\n- Expected for P308: `(0.8, (6, 10))`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 3: the patches of the normal finish score 0.1 (the small 5/6 variation); the patch at top 6, left 10 scores 0.8. T = 0.80. One score for the whole image is only 0.13: the small rough area is diluted by the large smooth surface.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "abs\\(",
+      "question": "Click the line in your code that makes the differences positive.",
+      "wrong": "Not this line. Look in Step 1 for abs().",
+      "explain": "A rough texture goes up and down: +8, -8, +8. Without abs() the differences cancel out, and a rough patch looks smooth."
+    },
+    {
+      "type": "choice",
+      "question": "Why is T the LARGEST patch score, and not one score for the whole image?",
+      "options": [
+        "Because the largest number is always the correct one.",
+        "Because a small rough area changes only a few patches. One global score averages it with the large normal surface and dilutes it.",
+        "Because the whole image has no texture.",
+        "To make T smaller."
+      ],
+      "answer": 1,
+      "explain": "A local score keeps a small anomaly that a global average can dilute. The heat map of patch scores also keeps WHERE the anomaly is."
+    },
+    {
+      "type": "choice",
+      "question": "The normal finish also scores 0.1, not 0. What follows for training?",
+      "options": [
+        "Nothing: 0.1 is small.",
+        "Noise and the normal finish also create variation, so train on both normal and rough panels.",
+        "Set every score below 0.5 to 0.",
+        "Use only rough panels for training."
+      ],
+      "answer": 1,
+      "explain": "T is evidence, not a label. The model must learn from labelled examples where the normal variation ends and a defect begins."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error, but the rough patch gets a low score. It has one mistake.",
+    "line_text": "diffs.append(row[i + 1] - row[i])",
+    "wrong_line": "Not this line. Compare each function with its docstring. Look at the | | signs.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The patch positions.",
+      "The differences keep their sign, so +8 and -8 cancel out: [1, 9, 1, 9] scores 0.27 instead of 0.8, and a rough area looks almost smooth.",
+      "The score is not divided by 10.",
+      "Only the first row is used."
+    ],
+    "answer": 1,
+    "explain": "The docstring says |row[i + 1] - row[i]|. Without abs(), up and down steps cancel. The check of Step 1 finds it.",
+    "failing_step": 1
+  },
+  "change": {
+    "task": "Use larger patches: in the given numbers, set `SIZE = 8`. Then run the program again.",
+    "find": "^SIZE = 4\\b",
+    "replace": "SIZE = 8",
+    "restore_find": "^SIZE = 8\\b",
+    "restore_replace": "SIZE = 4",
+    "question": "Compare the two outputs. What happens to T?",
+    "options": [
+      "T stays 0.80.",
+      "T falls to 0.27: an 8 x 8 patch holds the 4 x 4 rough area together with smooth surface, so the patch score is diluted too.",
+      "T rises above 0.80.",
+      "T becomes 0."
+    ],
+    "answer": 1,
+    "explain": "The patch size is part of the measurement recipe. A patch much larger than the defect dilutes it, like the global score. Choose the size on training and validation data, then freeze it."
+  },
+  "explain": {
+    "prompt": "Why does the panel score use the largest local patch score instead of one average over the panel? Answer in one sentence.",
+    "model_answer": "A small rough area raises the score of only a few patches, so the largest patch score keeps it visible, while one average over the whole panel mixes it with the normal surface and dilutes it.",
+    "self_check": [
+      "I said that a small anomaly affects only a few patches.",
+      "I said that the largest patch score keeps it.",
+      "I said that a global average dilutes it."
+    ]
+  }
+}

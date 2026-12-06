@@ -1,0 +1,144 @@
+{
+  "id": "04_training_record",
+  "title": "One training record: a computed feature and a recorded label, joined by the panel id",
+  "short": "One training record",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 4,
+  "summary": "You turn two logs into training records. The sensor log gives the readings, and you compute the feature from them. The inspector log gives the label, which the inspector recorded independently. The panel id joins the two logs. A panel without a recorded label gets no training record.",
+  "terms": [
+    "Reading: one measured brightness value at a fixed spot of the panel (s1, s2).",
+    "Feature (f): one number computed from the readings. Here it is the mean of the readings.",
+    "Label (y): the inspector's recorded answer. 0 = accepted, 1 = damaged. The model does not compute it.",
+    "Training record: one panel id with its feature f and its label y.",
+    "Panel id: the name of one physical panel, for example P101. It joins the two logs."
+  ],
+  "predict": {
+    "question": "The sensor log has four panels: P101, P102, P103 and P104. The inspector log has labels for P103, P101 and P102, in this order. P104 is not inspected yet. How many training records will the program make?",
+    "options": [
+      {
+        "id": "3",
+        "text": "3 records"
+      },
+      {
+        "id": "4",
+        "text": "4 records"
+      }
+    ],
+    "answer": "3",
+    "result": "The program makes 3 records: P101, P102 and P103. P104 has readings, so its feature f = 4.0 can be computed. But P104 has no recorded label, and the program does not guess a label. A training record needs both parts."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "feature",
+      "title": "Step 1. Feature: the mean of the readings",
+      "spec": "Write `feature(readings)`.\n- Input: `readings`, a tuple of numbers, for example `(1, 3)`.\n- Return the mean of all readings, as a float. The mean is the sum of the readings divided by the number of readings.\n- It must work for any number of readings: `(2, 4, 9)` gives `5.0`.\n- Expected: P101 `(1, 3)` gives `2.0`, P104 `(4, 4)` gives `4.0`.",
+      "hints": [
+        "Python has `sum()` for the sum of a tuple and `len()` for the number of items in it.",
+        "Use normal division `/`. Integer division `//` drops the .5: the mean of `(1, 2)` is 1.5, not 1."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"One training record\"). Write only Step 1.\n\nContext: Two logs describe the same panels. The sensor log has the panel id and the readings. The inspector log has the panel id and the label (0 = accepted, 1 = damaged), in the inspector's own order. A training record pairs the feature, computed from the readings, with the label recorded by the inspector. Step 1 turns the readings of one panel into one number, the feature f.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef feature(readings):\n    \"\"\"Return the mean of all readings in the tuple, as a float.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `feature(readings)`.\n- Input: `readings`, a tuple of numbers, for example `(1, 3)`.\n- Return the mean of all readings, as a float. The mean is the sum of the readings divided by the number of readings.\n- It must work for any number of readings: `(2, 4, 9)` gives `5.0`.\n- Expected: P101 `(1, 3)` gives `2.0`, P104 `(4, 4)` gives `4.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "make_record",
+      "title": "Step 2. One record: computed feature, recorded label",
+      "spec": "Write `make_record(panel_id, readings, label)`.\n- Return a dict with exactly three keys: `\"panel\"`, `\"f\"` and `\"y\"`.\n- `\"panel\"`: the parameter `panel_id`.\n- `\"f\"`: the feature of `readings`. Call `feature` from Step 1.\n- `\"y\"`: the parameter `label`, unchanged. Do not compute y from f: a panel with a high f can have the label 0.\n- Expected: `make_record(\"P101\", (1, 3), 0)` returns `{\"panel\": \"P101\", \"f\": 2.0, \"y\": 0}`.",
+      "hints": [
+        "The record keeps the label exactly as the inspector recorded it. Only f is computed.",
+        "One `return` with a dict literal is enough: `{\"panel\": ..., \"f\": ..., \"y\": ...}`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"One training record\"). Write only Step 2.\n\nContext: Two logs describe the same panels. The sensor log has the panel id and the readings. The inspector log has the panel id and the label (0 = accepted, 1 = damaged), in the inspector's own order. A training record pairs the feature, computed from the readings, with the label recorded by the inspector. Step 2 builds one training record from a panel id, its readings and its recorded label.\n\nThe file already has these lines (outside Step 2):\n```python\ndef feature(readings): ...  # Step 1: returns the mean of the readings\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef make_record(panel_id, readings, label):\n    \"\"\"Return one training record: {\"panel\": panel_id, \"f\": the feature, \"y\": the label}.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `make_record(panel_id, readings, label)`.\n- Return a dict with exactly three keys: `\"panel\"`, `\"f\"` and `\"y\"`.\n- `\"panel\"`: the parameter `panel_id`.\n- `\"f\"`: the feature of `readings`. Call `feature` from Step 1.\n- `\"y\"`: the parameter `label`, unchanged. Do not compute y from f: a panel with a high f can have the label 0.\n- Expected: `make_record(\"P101\", (1, 3), 0)` returns `{\"panel\": \"P101\", \"f\": 2.0, \"y\": 0}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "make_records",
+      "title": "Step 3. Join the two logs by the panel id",
+      "spec": "Write `make_records(sensor_log, inspector_log)`.\n- `sensor_log`: a list of `(panel_id, readings)` pairs. `inspector_log`: a list of `(panel_id, label)` pairs. The two lists can have different orders and different lengths.\n- For each panel in `sensor_log`, find its label in `inspector_log` by the panel id. Do not use the position in the list.\n- A panel without a label in `inspector_log` gets no record. A label for a panel that is not in `sensor_log` is not used.\n- Return a list of records made with `make_record` from Step 2, in the order of `sensor_log`.\n- Expected with the given logs: 3 records, P101 (f 2.0, y 0), P102 (f 3.0, y 0), P103 (f 4.0, y 1). P104 gets no record.",
+      "hints": [
+        "`dict(inspector_log)` gives a dict from panel id to label. Then the order of the inspector log does not matter.",
+        "Loop over `sensor_log`. Use `in` to test if the panel id has a label before you make the record."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"One training record\"). Write only Step 3.\n\nContext: Two logs describe the same panels. The sensor log has the panel id and the readings. The inspector log has the panel id and the label (0 = accepted, 1 = damaged), in the inspector's own order. A training record pairs the feature, computed from the readings, with the label recorded by the inspector. Step 3 joins the sensor log and the inspector log into the list of training records.\n\nThe file already has these lines (outside Step 3):\n```python\ndef make_record(panel_id, readings, label): ...  # Step 2: returns {\"panel\", \"f\", \"y\"}\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef make_records(sensor_log, inspector_log):\n    \"\"\"Return the records of all panels that have a label, in the order of the sensor log.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `make_records(sensor_log, inspector_log)`.\n- `sensor_log`: a list of `(panel_id, readings)` pairs. `inspector_log`: a list of `(panel_id, label)` pairs. The two lists can have different orders and different lengths.\n- For each panel in `sensor_log`, find its label in `inspector_log` by the panel id. Do not use the position in the list.\n- A panel without a label in `inspector_log` gets no record. A label for a panel that is not in `sensor_log` is not used.\n- Return a list of records made with `make_record` from Step 2, in the order of `sensor_log`.\n- Expected with the given logs: 3 records, P101 (f 2.0, y 0), P102 (f 3.0, y 0), P103 (f 4.0, y 1). P104 gets no record.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1 and Part 2 of the output. Part 1 has a feature for all four panels, because the feature comes from the readings. Part 2 has only the three panels with a recorded label. P103 has y = 1 although it is first in the inspector log: the panel id found its label, not the position.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "label",
+      "question": "Click the line in your code that finds the label of a panel.",
+      "wrong": "Not this line. Look in Step 3 for the line that uses the panel id to get the label.",
+      "explain": "The panel id is the key. The label is found by the panel id, so the order of the inspector log does not matter."
+    },
+    {
+      "type": "choice",
+      "question": "Your make_record gets the readings (5, 5) and the label 0. What is y in the record?",
+      "options": [
+        "1, because f = 5.0 is high.",
+        "0, because y is the recorded label, copied unchanged.",
+        "None, because the model has not decided yet.",
+        "It depends on w and b."
+      ],
+      "answer": 1,
+      "explain": "y is the inspector's answer. The record copies it. The feature f = 5.0 does not change it. The model never computes the label."
+    },
+    {
+      "type": "choice",
+      "question": "The inspector log lists P103 first. Why does P101 still get the label 0?",
+      "options": [
+        "Because Python sorts the list.",
+        "Because the label is found by the panel id, not by the position.",
+        "Because P101 is first in the sensor log.",
+        "Because the label 0 is the default."
+      ],
+      "answer": 1,
+      "explain": "The two logs are written independently, in different orders. Only the panel id says which label belongs to which readings."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and makes 3 records. It has one mistake.",
+    "line_text": "for (panel_id, readings), (_, label) in zip(sensor_log, inspector_log):",
+    "wrong_line": "Not this line. Look at how Step 3 finds the label of each panel.",
+    "question": "What does this mistake break?",
+    "options": [
+      "P104 gets a training record.",
+      "Each panel gets the label at the same position in the inspector log. P101 gets the label 1 of P103.",
+      "The feature f is computed wrongly.",
+      "Nothing, because both logs have three or more entries."
+    ],
+    "answer": 1,
+    "explain": "zip pairs the two lists by position. The inspector log has its own order, so P101 gets the label of P103 (1) and P103 gets the label of P102 (0). Two of the three records are wrong. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "The inspector now checks P104 and finds a defect. In the given numbers, activate the line for P104 in `INSPECTOR_LOG`: it becomes `(\"P104\", 1),`. Then run the program again.",
+    "find": "^    # \\(\"P104\", 1\\),.*$",
+    "replace": "    (\"P104\", 1),  # the inspector has now checked P104",
+    "restore_find": "^    \\(\"P104\", 1\\),.*$",
+    "restore_replace": "    # (\"P104\", 1),  # P104: not inspected yet",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "P104 now has a training record with f = 4.0 and y = 1. The other records stay the same.",
+      "Every label moves one place down.",
+      "The feature of P104 changes.",
+      "Nothing, because P104 is last in the inspector log."
+    ],
+    "answer": 0,
+    "explain": "The new label is at the end of the inspector log, but the panel id finds it. P104 gets a record. f = 4.0 is the same as before: the label does not change the feature."
+  },
+  "explain": {
+    "prompt": "Why must the label come from the inspector and not from the feature? Answer in one sentence.",
+    "model_answer": "The label is the answer that the inspector recorded independently, and the model learns to predict it from the feature, so a label computed from the feature would contain only our own rule and not the real result of the inspection.",
+    "self_check": [
+      "I said that the inspector records the label independently.",
+      "I said that the model learns to predict the label from the feature.",
+      "I said that a label computed from the feature would not add real information."
+    ]
+  }
+}

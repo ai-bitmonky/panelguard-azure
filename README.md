@@ -39,6 +39,7 @@ the per-day table is in [SETUP.md](SETUP.md).
 | `data/world/` | Synthetic reference world: documents, evaluation questions, operational data (see `data/world/README.md`) |
 | `labs/day1` ... `labs/day5`, `labs/capstone` | The labs (one folder per curriculum module) |
 | `infra/`, `ml/`, `.github/` | Bicep, Azure ML jobs, CI/CD and Copilot set-up |
+| [`concepts/`](concepts/README.md) | Concept build cards: 60 small build tasks with step checks, in VS Code or in the browser |
 | `docs/` | Architecture decisions, governance, runbooks, measured evidence, known limitations (map below) |
 
 ## Lab map

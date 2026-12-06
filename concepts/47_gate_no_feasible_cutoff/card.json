@@ -1,0 +1,144 @@
+{
+  "id": "47_gate_no_feasible_cutoff",
+  "title": "A low-loss checkpoint must still pass the gate: no cutoff gives recall 100% and FP <= 1",
+  "short": "The gate: no feasible cutoff",
+  "minutes": "7 to 9",
+  "part": "Validation fails",
+  "order": 47,
+  "summary": "The checkpoint with the lowest validation loss (w = 1.98, b = -6.79) gives four panels the same p = 0.2994. You count TP, FN, FP and TN at a cutoff, write the gate test (recall 100% AND FP <= 1), and try every cutoff that can give different actions. None passes: the gate needs a better input, not another cutoff.",
+  "terms": [
+    "Action: REVIEW when p >= c (the cutoff), else NO REVIEW.",
+    "TP: damaged and reviewed. FN: damaged and missed. FP: accepted but reviewed. TN: accepted and not reviewed.",
+    "Recall: TP / (TP + FN), the fraction of the damaged panels that are reviewed.",
+    "Gate: the release targets, both together: recall = 100% AND FP <= 1.",
+    "Feasible cutoff: a cutoff that passes the gate."
+  ],
+  "predict": {
+    "question": "The chosen checkpoint gives P203 p = 0.0557, P206 p = 0.7558, and the four panels P201, P202 (accepted), P204, P205 (damaged) the same p = 0.2994. Is there any cutoff c that gives recall 100% AND FP <= 1?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes"
+      },
+      {
+        "id": "no",
+        "text": "No"
+      }
+    ],
+    "answer": "no",
+    "result": "No. To catch P204 and P205, c must be at or below 0.2994. Then P201 and P202 are reviewed too: FP = 2. With c above 0.2994, P204 and P205 are missed: recall at most 1/3. Every cutoff fails."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "confusion",
+      "title": "Step 1. Count TP, FN, FP and TN at one cutoff",
+      "spec": "Write `confusion(probs, labels, cutoff)`.\n- Inputs: the list of probabilities, the list of labels (1 = damaged, 0 = accepted), and the cutoff.\n- A panel gets REVIEW when `p >= cutoff`. p equal to the cutoff gives REVIEW.\n- Return the dict `{\"TP\": .., \"FN\": .., \"FP\": .., \"TN\": ..}`. TP = damaged and reviewed, FN = damaged and not reviewed, FP = accepted and reviewed, TN = accepted and not reviewed.\n- Expected for the six panels: cutoff 0.20 gives TP 3, FN 0, FP 2, TN 1. Cutoff 0.50 gives TP 1, FN 2, FP 0, TN 3.",
+      "hints": [
+        "Start with all four counts at 0. For each pair (p, y), decide REVIEW first, then add 1 to one count.",
+        "The label decides between TP/FN (label 1) and FP/TN (label 0). The action decides inside each pair."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The gate: no feasible cutoff\"). Write only Step 1.\n\nContext: The chosen checkpoint (w = 1.98, b = -6.79) gives six validation panels the probabilities [0.2994, 0.2994, 0.0557, 0.2994, 0.2994, 0.7558] (rounded here) with the labels [0, 0, 0, 1, 1, 1] (1 = damaged). A panel gets REVIEW when p >= cutoff. The release gate needs recall = 100% AND FP <= 1. Step 1 counts the four outcomes at one cutoff.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef confusion(probs, labels, cutoff):\n    \"\"\"Return {\"TP\": .., \"FN\": .., \"FP\": .., \"TN\": ..}. A panel gets REVIEW when p >= cutoff.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `confusion(probs, labels, cutoff)`.\n- Inputs: the list of probabilities, the list of labels (1 = damaged, 0 = accepted), and the cutoff.\n- A panel gets REVIEW when `p >= cutoff`. p equal to the cutoff gives REVIEW.\n- Return the dict `{\"TP\": .., \"FN\": .., \"FP\": .., \"TN\": ..}`. TP = damaged and reviewed, FN = damaged and not reviewed, FP = accepted and reviewed, TN = accepted and not reviewed.\n- Expected for the six panels: cutoff 0.20 gives TP 3, FN 0, FP 2, TN 1. Cutoff 0.50 gives TP 1, FN 2, FP 0, TN 3.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "passes_gate",
+      "title": "Step 2. The gate: recall 100% AND FP <= max_fp",
+      "spec": "Write `passes_gate(counts, max_fp)`.\n- Input: a dict like the one from Step 1, and `max_fp`, the largest number of false positives allowed.\n- Recall = TP / (TP + FN): the fraction of the damaged panels that get REVIEW.\n- Return `True` when recall is 100% (1.0) AND FP <= max_fp. Otherwise return `False`.\n- Use the parameter max_fp, not GATE_MAX_FP.\n- Expected: TP 3, FN 0, FP 2 gives `False` (too many FP). TP 1, FN 2, FP 0 gives `False` (missed damage). TP 3, FN 0, FP 1 gives `True`.",
+      "hints": [
+        "Recall uses the damaged panels only: TP and FN. FP is not part of recall.",
+        "Both targets must hold: join the two comparisons with `and`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The gate: no feasible cutoff\"). Write only Step 2.\n\nContext: The chosen checkpoint (w = 1.98, b = -6.79) gives six validation panels the probabilities [0.2994, 0.2994, 0.0557, 0.2994, 0.2994, 0.7558] (rounded here) with the labels [0, 0, 0, 1, 1, 1] (1 = damaged). A panel gets REVIEW when p >= cutoff. The release gate needs recall = 100% AND FP <= 1. Step 2 tests the two release targets together.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef passes_gate(counts, max_fp):\n    \"\"\"Return True when recall = TP / (TP + FN) is 100% AND FP <= max_fp, else False.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `passes_gate(counts, max_fp)`.\n- Input: a dict like the one from Step 1, and `max_fp`, the largest number of false positives allowed.\n- Recall = TP / (TP + FN): the fraction of the damaged panels that get REVIEW.\n- Return `True` when recall is 100% (1.0) AND FP <= max_fp. Otherwise return `False`.\n- Use the parameter max_fp, not GATE_MAX_FP.\n- Expected: TP 3, FN 0, FP 2 gives `False` (too many FP). TP 1, FN 2, FP 0 gives `False` (missed damage). TP 3, FN 0, FP 1 gives `True`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "feasible_cutoffs",
+      "title": "Step 3. Try every cutoff that can change an action",
+      "spec": "Write `feasible_cutoffs(probs, labels, max_fp)`.\n- Candidates: every distinct value in `probs`, from small to large. A cutoff between two neighbouring p values gives the same actions as the next p value, so these candidates cover every possible set of actions that reviews at least one panel.\n- For each candidate c: count with `confusion(probs, labels, c)` (Step 1) and test with `passes_gate(counts, max_fp)` (Step 2).\n- Return the list of the candidates that pass, from small to large. Do not round them.\n- Expected for the six panels with max_fp = 1: `[]`, an empty list.",
+      "hints": [
+        "`sorted(set(probs))` gives each distinct p once, from small to large.",
+        "A list comprehension with an `if` keeps only the candidates that pass."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The gate: no feasible cutoff\"). Write only Step 3.\n\nContext: The chosen checkpoint (w = 1.98, b = -6.79) gives six validation panels the probabilities [0.2994, 0.2994, 0.0557, 0.2994, 0.2994, 0.7558] (rounded here) with the labels [0, 0, 0, 1, 1, 1] (1 = damaged). A panel gets REVIEW when p >= cutoff. The release gate needs recall = 100% AND FP <= 1. Step 3 tries every cutoff that can give different actions and keeps the ones that pass. It uses confusion (Step 1) and passes_gate (Step 2), which are already in the file.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef feasible_cutoffs(probs, labels, max_fp):\n    \"\"\"Try every distinct p value as the cutoff, from small to large. Return the list of the cutoffs that pass.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `feasible_cutoffs(probs, labels, max_fp)`.\n- Candidates: every distinct value in `probs`, from small to large. A cutoff between two neighbouring p values gives the same actions as the next p value, so these candidates cover every possible set of actions that reviews at least one panel.\n- For each candidate c: count with `confusion(probs, labels, c)` (Step 1) and test with `passes_gate(counts, max_fp)` (Step 2).\n- Return the list of the candidates that pass, from small to large. Do not round them.\n- Expected for the six panels with max_fp = 1: `[]`, an empty list.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 2. The cutoff 0.0557 reviews every panel (FP 3). The cutoff 0.2994 catches all damaged panels but has FP 2. The cutoff 0.7558 has FP 0 but recall 33.3%. No row passes: NO FEASIBLE CUTOFF. The next step is to investigate the representation, not to try more cutoffs.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "FN|recall",
+      "question": "Click the line in your code that computes the recall.",
+      "wrong": "Not this line. Look in Step 2 for the line with TP and FN.",
+      "explain": "Recall = TP / (TP + FN) counts the damaged panels that are missed. A gate that needs recall 100% allows no FN at all."
+    },
+    {
+      "type": "choice",
+      "question": "Why is it enough to try only the distinct p values as cutoffs?",
+      "options": [
+        "Because the gate uses only p values.",
+        "Because any cutoff between two neighbouring p values gives the same actions as the next p value.",
+        "Because the cutoff must be one of the labels.",
+        "Because a cutoff of 0.50 is always one of them."
+      ],
+      "answer": 1,
+      "explain": "The action changes only when the cutoff passes a p value. So the distinct p values list every set of actions that reviews at least one panel. If none of them passes, no cutoff passes."
+    },
+    {
+      "type": "choice",
+      "question": "Does the checkpoint with the smallest validation loss automatically pass the gate?",
+      "options": [
+        "Yes. The lowest loss is the best model, so it passes.",
+        "No. Here the same-mean collision makes every one-feature checkpoint fail the gate.",
+        "Yes, if the learning rate is 1.00.",
+        "No, but a different optimizer would fix it."
+      ],
+      "answer": 1,
+      "explain": "Ranking chooses a candidate. The gate checks the actions. Any one-feature model gives the four f = 3 panels one p, so another optimizer or another cutoff cannot split them."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error, but it reports a feasible cutoff. It has one mistake.",
+    "line_text": "recall = counts[\"TP\"] / (counts[\"TP\"] + counts[\"FP\"])",
+    "wrong_line": "Not this line. Compare each function with its docstring. Check the formula of the recall.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The counts at each cutoff.",
+      "It computes TP / (TP + FP), the precision. At the cutoff 0.7558 this is 100%, so a cutoff that misses 2 of 3 damaged panels passes the gate.",
+      "The gate allows FP = 2.",
+      "The cutoffs are tried in the wrong order."
+    ],
+    "answer": 1,
+    "explain": "Recall is TP / (TP + FN). The code divides by TP + FP. At the cutoff 0.7558 only P206 is reviewed: TP 1, FP 0, so TP / (TP + FP) = 100%, but 2 damaged panels are missed. The program then releases a model that misses most damage. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Relax the gate: in the given numbers, set `GATE_MAX_FP = 2`. Then run the program again.",
+    "find": "^GATE_MAX_FP = 1\\b",
+    "replace": "GATE_MAX_FP = 2",
+    "restore_find": "^GATE_MAX_FP = 2\\b",
+    "restore_replace": "GATE_MAX_FP = 1",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing. The model is the same, so the result is the same.",
+      "The cutoffs 0.20 and 0.2994 pass now (TP 3, FP 2). The model did not change: only the target did.",
+      "All cutoffs pass now.",
+      "The four f = 3 panels get different p values."
+    ],
+    "answer": 1,
+    "explain": "With FP <= 2 allowed, reviewing all four f = 3 panels is acceptable, so every cutoff from 0.0558 up to 0.2994 passes. The scores and the counts are the same as before. Changing a release target after you see the results is a decision for the people who own the gate, not a fix of the model."
+  },
+  "explain": {
+    "prompt": "Why can no cutoff make this one-feature model pass the gate? Answer in one sentence.",
+    "model_answer": "Four panels with f = 3 get the same p = 0.2994, so every cutoff either reviews all four, which gives FP = 2, or reviews none of them, which misses P204 and P205, and both cases fail recall 100% AND FP <= 1.",
+    "self_check": [
+      "I said that the four f = 3 panels have the same p, so they always get the same action.",
+      "I said that reviewing them gives FP = 2.",
+      "I said that not reviewing them misses two damaged panels, so recall falls below 100%."
+    ]
+  }
+}

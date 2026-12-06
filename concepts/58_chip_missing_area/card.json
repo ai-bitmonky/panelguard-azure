@@ -1,0 +1,148 @@
+{
+  "id": "58_chip_missing_area",
+  "title": "Compare the observed edge with the intact outline: missing area A in mm²",
+  "short": "Chip area from the intact outline",
+  "minutes": "7 to 9",
+  "part": "Whole surface",
+  "order": 58,
+  "summary": "The chipped panel P304 is compared with an intact reference of the same design. You align the observed image with the reference, count the pixels where the reference has material but the observed panel has none, and convert the count to an area: 320 pixels x (0.1 mm)² = 3.2 mm². Design holes are not counted as missing area.",
+  "terms": [
+    "Reference: the intact outline of the same design. '#' = material, '.' = no material.",
+    "Design hole: a hole that is part of the design. It is '.' in the reference, so it is never counted as missing.",
+    "Align (register): shift the observed image so that it lies on the reference.",
+    "Missing pixel: '#' in the reference and '.' in the aligned observed image.",
+    "Pixel area: (0.1 mm)² = 0.01 mm² at 0.1 mm per pixel."
+  ],
+  "predict": {
+    "question": "After alignment, 320 pixels of P304 are missing. The calibration is 0.1 mm per pixel, so each pixel is 0.1 mm by 0.1 mm. What is the missing area A?",
+    "options": [
+      {
+        "id": "32 mm2",
+        "text": "32 mm²"
+      },
+      {
+        "id": "3.2 mm2",
+        "text": "3.2 mm²"
+      },
+      {
+        "id": "0.32 mm2",
+        "text": "0.32 mm²"
+      }
+    ],
+    "answer": "3.2 mm2",
+    "result": "A = 320 x (0.1 mm)² = 320 x 0.01 mm² = 3.2 mm². 32 would use 0.1 once, as for a length."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "align",
+      "title": "Step 1. Align the observed image with the reference",
+      "spec": "Write `align(observed, dx)`.\n- Input: the observed image (a list of strings) and `dx`, the number of columns that it lies too far to the right.\n- Return a new list: each row without its first `dx` characters, followed by `dx` '.' characters. Every row keeps its length.\n- Expected: `align([\"..##..\"], 2)` gives `[\"##....\"]`.",
+      "hints": [
+        "`row[dx:]` drops the first dx characters.",
+        "`\".\" * dx` is a string of dx dots."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chip area from the intact outline\"). Write only Step 1.\n\nContext: Two images of the same size, each a list of strings: the intact reference outline of the design and the camera image of panel P304. '#' = material, '.' = no material (outside the plate or a design hole). The observed image was captured 2 columns too far to the right. The calibration is 0.1 mm per pixel. Step 1 registers the observed image with the reference by a shift of whole columns.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef align(observed, dx):\n    \"\"\"Return the image shifted dx columns to the left: each row loses its first dx characters\n    and gets dx '.' at the end, so the length stays the same.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `align(observed, dx)`.\n- Input: the observed image (a list of strings) and `dx`, the number of columns that it lies too far to the right.\n- Return a new list: each row without its first `dx` characters, followed by `dx` '.' characters. Every row keeps its length.\n- Expected: `align([\"..##..\"], 2)` gives `[\"##....\"]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "missing_pixels",
+      "title": "Step 2. Count the missing pixels",
+      "spec": "Write `missing_pixels(reference, observed)`.\n- Both images have the same size.\n- Return the number of positions where the reference has '#' (material expected) and the observed image has '.' (no material).\n- Design holes are '.' in the reference, so they are never counted.\n- Expected for P304 after alignment: `320`.",
+      "hints": [
+        "`zip(reference, observed)` gives the rows in pairs. zip the two rows again to get the pixels in pairs.",
+        "Count only one case: '#' in the reference AND '.' in the observed image."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chip area from the intact outline\"). Write only Step 2.\n\nContext: Two images of the same size, each a list of strings: the intact reference outline of the design and the camera image of panel P304. '#' = material, '.' = no material (outside the plate or a design hole). The observed image was captured 2 columns too far to the right. The calibration is 0.1 mm per pixel. Step 2 counts the material that the design expects but the panel does not have.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef missing_pixels(reference, observed):\n    \"\"\"Return the number of pixels that are '#' in the reference and '.' in the observed image.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `missing_pixels(reference, observed)`.\n- Both images have the same size.\n- Return the number of positions where the reference has '#' (material expected) and the observed image has '.' (no material).\n- Design holes are '.' in the reference, so they are never counted.\n- Expected for P304 after alignment: `320`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "area_mm2",
+      "title": "Step 3. Pixels to mm²",
+      "spec": "Write `area_mm2(pixels, mm_per_pixel)`.\n- One pixel is mm_per_pixel wide and mm_per_pixel high, so its area is `mm_per_pixel ** 2`.\n- Return `pixels * mm_per_pixel ** 2`.\n- Expected: `area_mm2(320, 0.1)` gives `3.2` (in floating point about 3.2000000000000006).",
+      "hints": [
+        "(0.1 mm)² = 0.01 mm².",
+        "A length uses mm_per_pixel once. An area uses it twice."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chip area from the intact outline\"). Write only Step 3.\n\nContext: Two images of the same size, each a list of strings: the intact reference outline of the design and the camera image of panel P304. '#' = material, '.' = no material (outside the plate or a design hole). The observed image was captured 2 columns too far to the right. The calibration is 0.1 mm per pixel. Step 3 converts the pixel count into a projected area.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef area_mm2(pixels, mm_per_pixel):\n    \"\"\"Return the area in mm²: pixels x (mm_per_pixel)², because one pixel is mm_per_pixel by mm_per_pixel.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `area_mm2(pixels, mm_per_pixel)`.\n- One pixel is mm_per_pixel wide and mm_per_pixel high, so its area is `mm_per_pixel ** 2`.\n- Return `pixels * mm_per_pixel ** 2`.\n- Expected: `area_mm2(320, 0.1)` gives `3.2` (in floating point about 3.2000000000000006).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: after alignment, the two pictures match except for the chip at the lower right; the design hole is in both. Part 2: without alignment, 368 pixels look missing, 48 of them false differences; after alignment 320 remain. Part 3: A = 3.2 mm², a projected area, not a depth.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "\\*\\*\\s*2|mm_per_pixel\\s*\\*\\s*mm_per_pixel|\\*\\s*mm_per_pixel\\s*\\*",
+      "question": "Click the line in your code that uses the area of one pixel.",
+      "wrong": "Not this line. Look in Step 3 for mm_per_pixel squared.",
+      "explain": "One pixel covers 0.1 mm x 0.1 mm = 0.01 mm². A length (card on crack length) uses mm per pixel once; an area uses it twice."
+    },
+    {
+      "type": "choice",
+      "question": "The design has a large round hole in the middle. Why is it not counted as missing area?",
+      "options": [
+        "Because it is too far from the edge.",
+        "Because it is '.' in the reference too: material is missing only where the design expects it.",
+        "Because holes are always smaller than chips.",
+        "Because the alignment removes it."
+      ],
+      "answer": 1,
+      "explain": "Comparing with a same-design reference masks the allowed holes. Only material that the design expects and the panel does not have counts."
+    },
+    {
+      "type": "choice",
+      "question": "Without alignment the count is 368, not 320. What do the 48 extra pixels show?",
+      "options": [
+        "The chip is larger than 3.2 mm².",
+        "Camera alignment (and normal tolerances) create false differences. Register the images first, and calibrate tolerances on training and validation data.",
+        "The reference is wrong.",
+        "The calibration is wrong."
+      ],
+      "answer": 1,
+      "explain": "A shift of 2 pixels moves the left edge of the plate and the edges of the holes. Those pixels are not damage."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error, but it reports A = 32.0 mm². It has one mistake.",
+    "line_text": "return pixels * mm_per_pixel  # convert pixels to mm",
+    "wrong_line": "Not this line. Compare each function with its docstring. How large is one pixel in mm²?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The count of missing pixels.",
+      "It uses mm per pixel once, as for a length. The area is 10 times too large: 32 mm² instead of 3.2 mm².",
+      "The alignment.",
+      "The design holes are counted."
+    ],
+    "answer": 1,
+    "explain": "An area needs (mm per pixel)². With 0.1 mm per pixel, multiplying once gives a value 10 times too large. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Skip the alignment: in the given numbers, set `ALIGN_DX = 0`. Then run the program again.",
+    "find": "^ALIGN_DX = 2",
+    "replace": "ALIGN_DX = 0",
+    "restore_find": "^ALIGN_DX = 0",
+    "restore_replace": "ALIGN_DX = 2",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Nothing: the chip has the same size.",
+      "The count is 368 instead of 320, so A = 3.7 mm² instead of 3.2 mm²: the false differences at the plate edge and the holes are counted as chip.",
+      "A becomes 0.",
+      "Only Part 1 changed."
+    ],
+    "answer": 1,
+    "explain": "With dx = 0 nothing is shifted, and every edge of the plate and the holes looks partly missing. Alignment is the first step of the recipe, before any counting."
+  },
+  "explain": {
+    "prompt": "Why is the missing area measured against an aligned, same-design reference? Answer in one sentence.",
+    "model_answer": "Only the reference says where material should be, so it excludes the design holes, and only after alignment do the remaining differences show missing material instead of a camera offset.",
+    "self_check": [
+      "I said that the reference shows where material is expected (design holes excluded).",
+      "I said that alignment removes false differences from the camera offset.",
+      "I said that the missing pixels times (0.1 mm)² give the area."
+    ]
+  }
+}

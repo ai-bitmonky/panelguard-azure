@@ -1,0 +1,147 @@
+{
+  "id": "66_count_training_labels",
+  "title": "Count the training labels before you discuss imbalance",
+  "short": "Count the training labels",
+  "minutes": "6 to 7",
+  "part": "Whole surface",
+  "order": 66,
+  "summary": "The saved six-feature model was trained on 32 records in three trays. You count the labels that the inspector recorded: overall, as shares, and per tray. The result is 14 accepted and 18 damaged. The claim '20 accepted / 12 damaged' was made from the tray descriptions, not from the labels.",
+  "terms": [
+    "Label: the inspector's recorded answer for one record. 0 = accepted, 1 = damaged.",
+    "Class: all records with the same label. This card has two classes.",
+    "Share: the count of one class divided by the number of all records.",
+    "Imbalance: the two classes have very different counts. You can only say this after you count."
+  ],
+  "predict": {
+    "question": "Tray 1 has 12 records of earlier brightness and contrast cases. Tray 2 has 8 additional accepted surfaces. Tray 3 has 12 local-defect records (4 cracks, 4 chips, 4 texture defects). How many of the 32 training records are labelled damaged?",
+    "options": [
+      {
+        "id": "12",
+        "text": "12"
+      },
+      {
+        "id": "18",
+        "text": "18"
+      },
+      {
+        "id": "20",
+        "text": "20"
+      }
+    ],
+    "answer": "18",
+    "result": "18 are damaged and 14 are accepted. Tray 1 is not all accepted: it has 6 accepted and 6 damaged records. The answer 12 counts only tray 3, as the claim '20 accepted / 12 damaged' did."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "count_labels",
+      "title": "Step 1. Count the recorded labels",
+      "spec": "Write `count_labels(records)`.\n- `records` is a list of dicts with the keys `id`, `tray` and `label` (0 = accepted, 1 = damaged).\n- Return a dict `{0: number of records with label 0, 1: number of records with label 1}`.\n- Both keys must be in the dict, also when a class has no records (then its value is 0).\n- Count only the labels. Do not use the tray.\n- Expected for the 32 training records: `{0: 14, 1: 18}`.",
+      "hints": [
+        "Start with `counts = {0: 0, 1: 0}`.",
+        "In the loop, the label itself is the key: add 1 to `counts[record[\"label\"]]`."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Count the training labels\"). Write only Step 1.\n\nContext: A metal panel inspection model was trained on 32 records (R401 to R432) in three trays. Each record is a dict with the keys id, tray and label. label 0 = accepted, 1 = damaged (the inspector's record). Step 1 counts the accepted and damaged training records from the labels.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef count_labels(records):\n    \"\"\"Return a dict {0: number of accepted records, 1: number of damaged records}.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `count_labels(records)`.\n- `records` is a list of dicts with the keys `id`, `tray` and `label` (0 = accepted, 1 = damaged).\n- Return a dict `{0: number of records with label 0, 1: number of records with label 1}`.\n- Both keys must be in the dict, also when a class has no records (then its value is 0).\n- Count only the labels. Do not use the tray.\n- Expected for the 32 training records: `{0: 14, 1: 18}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "class_shares",
+      "title": "Step 2. The share of each class",
+      "spec": "Write `class_shares(counts)`.\n- Input: a dict `{0: accepted, 1: damaged}` like the result of Step 1.\n- Return a tuple `(share accepted, share damaged)`. Each share is the count of the class divided by the number of all records.\n- Return fractions between 0 and 1, not percents. Do not round.\n- Expected for `{0: 14, 1: 18}`: `(0.4375, 0.5625)`, which the program prints as 43.75% and 56.25%.",
+      "hints": [
+        "The total is `counts[0] + counts[1]`.",
+        "Return two divisions, separated by a comma."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Count the training labels\"). Write only Step 2.\n\nContext: A metal panel inspection model was trained on 32 records (R401 to R432) in three trays. Each record is a dict with the keys id, tray and label. label 0 = accepted, 1 = damaged (the inspector's record). Step 2 turns the two class counts into shares of all records.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef class_shares(counts):\n    \"\"\"Return (share accepted, share damaged) as fractions of all records.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `class_shares(counts)`.\n- Input: a dict `{0: accepted, 1: damaged}` like the result of Step 1.\n- Return a tuple `(share accepted, share damaged)`. Each share is the count of the class divided by the number of all records.\n- Return fractions between 0 and 1, not percents. Do not round.\n- Expected for `{0: 14, 1: 18}`: `(0.4375, 0.5625)`, which the program prints as 43.75% and 56.25%.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "counts_by_tray",
+      "title": "Step 3. Count each tray separately",
+      "spec": "Write `counts_by_tray(records)`.\n- Return a dict: tray number -> `{0: accepted, 1: damaged}` for the records of that tray.\n- Each tray needs its own new count dict. Both keys 0 and 1 must be in it.\n- Expected for the training records: tray 1 `{0: 6, 1: 6}`, tray 2 `{0: 8, 1: 0}`, tray 3 `{0: 0, 1: 12}`.",
+      "hints": [
+        "When a tray is not yet a key of the result, add it with a new `{0: 0, 1: 0}`.",
+        "Do not use `dict.fromkeys(..., {0: 0, 1: 0})`: it puts the same dict object under every key."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Count the training labels\"). Write only Step 3.\n\nContext: A metal panel inspection model was trained on 32 records (R401 to R432) in three trays. Each record is a dict with the keys id, tray and label. label 0 = accepted, 1 = damaged (the inspector's record). Step 3 counts the labels per tray, to see where the damaged records are.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef counts_by_tray(records):\n    \"\"\"Return a dict {tray: {0: accepted, 1: damaged}} with one separate count per tray.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `counts_by_tray(records)`.\n- Return a dict: tray number -> `{0: accepted, 1: damaged}` for the records of that tray.\n- Each tray needs its own new count dict. Both keys 0 and 1 must be in it.\n- Expected for the training records: tray 1 `{0: 6, 1: 6}`, tray 2 `{0: 8, 1: 0}`, tray 3 `{0: 0, 1: 12}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the tray table. Tray 1 has 6 accepted and 6 damaged records, tray 2 has 8 accepted, tray 3 has 12 damaged. The totals are 14 and 18: 43.75% accepted and 56.25% damaged. This training set is not a rare-defect set. Rare defects are a different question: how many damaged panels arrive in the operating stream.",
+  "review": [
+    {
+      "type": "line",
+      "step": 1,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:\\+=|\\+ 1|sum\\s*\\())",
+      "question": "Click the line in Step 1 that counts the records of a label.",
+      "wrong": "Not this line. Look in Step 1 for the line that adds to a count.",
+      "explain": "The count uses the record's own label. This is why the count does not depend on what a tray is called."
+    },
+    {
+      "type": "choice",
+      "question": "Why was the count '20 accepted / 12 damaged' wrong?",
+      "options": [
+        "The labels were wrong.",
+        "It assumed that tray 1 was all accepted. Tray 1 has 6 damaged records.",
+        "Tray 2 has damaged records.",
+        "The total is not 32."
+      ],
+      "answer": 1,
+      "explain": "20 = 12 (tray 1) + 8 (tray 2) treats all of tray 1 as accepted. The labels say 6 of tray 1 are damaged, so the correct count is 14 accepted and 18 damaged."
+    },
+    {
+      "type": "choice",
+      "question": "Does this training set have rare defects?",
+      "options": [
+        "Yes, defects are always rare.",
+        "No. 56.25% of the training records are damaged.",
+        "Yes, because tray 2 has no defects.",
+        "It cannot be known."
+      ],
+      "answer": 1,
+      "explain": "Count first. Here damaged records are the larger class. A stream with 990 accepted and 10 damaged panels asks a different question."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "result = dict.fromkeys(trays, {0: 0, 1: 0})",
+    "wrong_line": "Not this line. Look at how each tray gets its count dict.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The total count is wrong.",
+      "All trays share one count dict, so every tray shows the totals 14 and 18.",
+      "Tray 3 is missing.",
+      "The shares are swapped."
+    ],
+    "answer": 1,
+    "explain": "dict.fromkeys puts the same dict object under every key. Each record adds to that one dict, so all three trays print 14 accepted and 18 damaged. The totals are still right, so the mistake is easy to miss. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "The inspector corrects one label in tray 2: the last record R420 is damaged. Set `TRAY_2_LABELS = [0, 0, 0, 0, 0, 0, 0, 1]`. Then run the program again.",
+    "find": "^TRAY_2_LABELS = \\[0, 0, 0, 0, 0, 0, 0, 0\\]",
+    "replace": "TRAY_2_LABELS = [0, 0, 0, 0, 0, 0, 0, 1]",
+    "restore_find": "^TRAY_2_LABELS = \\[0, 0, 0, 0, 0, 0, 0, 1\\]",
+    "restore_replace": "TRAY_2_LABELS = [0, 0, 0, 0, 0, 0, 0, 0]",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Only tray 2: 7 accepted and 1 damaged.",
+      "Tray 2 and the totals: 13 accepted and 19 damaged, 40.62% and 59.38%.",
+      "All three trays.",
+      "Nothing, because tray 2 is described as accepted."
+    ],
+    "answer": 1,
+    "explain": "The counts follow the labels, not the tray description. One changed label moves one record from accepted to damaged in tray 2 and in the totals: 13 / 32 = 40.625% and 19 / 32 = 59.375% (printed as 40.62% and 59.38%). Tray 1 and tray 3 do not change."
+  },
+  "explain": {
+    "prompt": "Why do you count the labels before you say that a training set is imbalanced? Answer in one sentence.",
+    "model_answer": "Imbalance is a statement about the class counts, and the counts come only from the recorded labels, so a description of a tray or a guess can give a wrong count, as '20 accepted / 12 damaged' did here.",
+    "self_check": [
+      "I said that imbalance means different class counts.",
+      "I said that the counts must come from the recorded labels.",
+      "I said that descriptions or guesses can give a wrong count."
+    ]
+  }
+}

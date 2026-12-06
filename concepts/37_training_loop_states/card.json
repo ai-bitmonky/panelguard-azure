@@ -1,0 +1,151 @@
+{
+  "id": "37_training_loop_states",
+  "title": "The training loop: forward pass, fresh gradients, update, and again",
+  "short": "The training loop: State 0, 1, 2",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 37,
+  "summary": "One training step is: a forward pass, fresh gradients at the current state, and one update of w and b together. You write the mean loss of a state, the gradients of a state, and the loop that repeats the step. The worksheet lane gives the mean losses 0.60, 0.55 and 0.54 for State 0, 1 and 2.",
+  "terms": [
+    "State: the values of w and b at one moment. State 0 is w = 0.50, b = -1.25.",
+    "Training step: forward pass at the current state, gradients at the current state, then one update of w and b together.",
+    "Full-batch update: both G_w and G_b come from the same state; w and b change only after both are computed.",
+    "Worksheet rule: every arithmetic operation is rounded to 2 decimals, half up. All helper functions are given."
+  ],
+  "predict": {
+    "question": "The mean loss is 0.60 at State 0 and 0.55 at State 1. The second update gives State 2: w = 0.37, b = -1.39. What is the mean loss of State 2?",
+    "options": [
+      {
+        "id": "0.54",
+        "text": "0.54"
+      },
+      {
+        "id": "0.60",
+        "text": "0.60"
+      },
+      {
+        "id": "0.50",
+        "text": "0.50"
+      },
+      {
+        "id": "0.00",
+        "text": "0.00"
+      }
+    ],
+    "answer": "0.54",
+    "result": "The mean loss of State 2 is 0.54 (losses 0.42, 0.56, 0.65). The second update lowered it by only 0.01. It helped the damaged panel P103 (0.82 -> 0.65) and made the two accepted panels a little worse."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "mean_loss",
+      "title": "Step 1. The mean loss of a state",
+      "spec": "Write `mean_loss(w, b)`.\n- For every panel in `PANELS`, take the loss from the given `ws_panel(panel, w, b)` (it returns `(f, p, loss)`).\n- Return `ws_mean(losses)` (given).\n- Expected: State 0 (0.50, -1.25) `0.60`. State 1 (0.28, -1.37) `0.55`. State 2 (0.37, -1.39) `0.54`.",
+      "hints": [
+        "ws_panel returns three values. The loss is the third one: index 2.",
+        "Use the parameters w and b, not W0 and B0."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The training loop: State 0, 1, 2\"). Write only Step 1.\n\nContext: Three training panels P101 (readings (1, 3), y = 0), P102 ((2, 4), y = 0), P103 ((3, 5), y = 1). The model starts at State 0: w = 0.50, b = -1.25, learning rate eta = 0.50. The worksheet lane rounds every operation to 2 decimals, half up. The file already has worksheet helper functions for one panel and for the update. Step 1 computes the mean loss of the three panels at one state.\n\nThe file already has these lines (outside Step 1). Use them; do not write them again:\n```python\nPANELS = [{\"id\": \"P101\", \"readings\": (1, 3), \"label\": 0}, ...]  # three panels\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero.\"\"\"\ndef ws_panel(panel, w, b):\n    \"\"\"Worksheet forward pass of one panel: return (f, p, loss).\"\"\"\ndef ws_contributions(p, y, f):\n    \"\"\"Return (g_w, g_b) of one panel: g_z = round(p - y), g_w = round(g_z * f), g_b = g_z.\"\"\"\ndef ws_mean(values):\n    \"\"\"Return round(round(sum of the values) / number of values).\"\"\"\ndef ws_step(old, grad, eta):\n    \"\"\"Return round(old - step) with step = round(eta * grad).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef mean_loss(w, b):\n    \"\"\"Return the worksheet mean loss of all PANELS at the state (w, b): ws_mean of the panel losses.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `mean_loss(w, b)`.\n- For every panel in `PANELS`, take the loss from the given `ws_panel(panel, w, b)` (it returns `(f, p, loss)`).\n- Return `ws_mean(losses)` (given).\n- Expected: State 0 (0.50, -1.25) `0.60`. State 1 (0.28, -1.37) `0.55`. State 2 (0.37, -1.39) `0.54`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "gradients",
+      "title": "Step 2. Fresh gradients of a state",
+      "spec": "Write `gradients(w, b)`.\n- For every panel: `f, p, _ = ws_panel(panel, w, b)`, then `ws_contributions(p, label, f)` gives `(g_w, g_b)`.\n- Return the tuple `(G_w, G_b)`: `ws_mean` of all g_w values and `ws_mean` of all g_b values.\n- Expected: State 0 `(0.43, 0.23)`. State 1 (0.28, -1.37) `(-0.17, 0.04)`.",
+      "hints": [
+        "Collect the (g_w, g_b) tuples in a list, then average each column.",
+        "The label of a panel is panel[\"label\"]."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The training loop: State 0, 1, 2\"). Write only Step 2.\n\nContext: Three training panels P101 (readings (1, 3), y = 0), P102 ((2, 4), y = 0), P103 ((3, 5), y = 1). The model starts at State 0: w = 0.50, b = -1.25, learning rate eta = 0.50. The worksheet lane rounds every operation to 2 decimals, half up. The file already has worksheet helper functions for one panel and for the update. Step 2 computes the shared gradients from the probabilities of the given state.\n\nThe file already has these lines (outside Step 2). Use them; do not write them again:\n```python\nPANELS = [{\"id\": \"P101\", \"readings\": (1, 3), \"label\": 0}, ...]  # three panels\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero.\"\"\"\ndef ws_panel(panel, w, b):\n    \"\"\"Worksheet forward pass of one panel: return (f, p, loss).\"\"\"\ndef ws_contributions(p, y, f):\n    \"\"\"Return (g_w, g_b) of one panel: g_z = round(p - y), g_w = round(g_z * f), g_b = g_z.\"\"\"\ndef ws_mean(values):\n    \"\"\"Return round(round(sum of the values) / number of values).\"\"\"\ndef ws_step(old, grad, eta):\n    \"\"\"Return round(old - step) with step = round(eta * grad).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef gradients(w, b):\n    \"\"\"Return (G_w, G_b) at the state (w, b): contributions from fresh p of every panel, then ws_mean of each column.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `gradients(w, b)`.\n- For every panel: `f, p, _ = ws_panel(panel, w, b)`, then `ws_contributions(p, label, f)` gives `(g_w, g_b)`.\n- Return the tuple `(G_w, G_b)`: `ws_mean` of all g_w values and `ws_mean` of all g_b values.\n- Expected: State 0 `(0.43, 0.23)`. State 1 (0.28, -1.37) `(-0.17, 0.04)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "train",
+      "title": "Step 3. The loop: one update of w and b together, again and again",
+      "spec": "Write `train(w, b, eta, n_updates)`.\n- Start the list with `(w, b, mean_loss(w, b))`.\n- Repeat `n_updates` times: compute `g_w, g_b = gradients(w, b)` at the current state; then set `w = ws_step(w, g_w, eta)` and `b = ws_step(b, g_b, eta)`; then append `(w, b, mean_loss(w, b))`.\n- Both gradients must come from the same state: compute them before you change w or b.\n- Expected with (0.50, -1.25, 0.50, 2): `[(0.50, -1.25, 0.60), (0.28, -1.37, 0.55), (0.37, -1.39, 0.54)]`.",
+      "hints": [
+        "Call gradients(w, b) once per update, inside the loop, before any parameter changes.",
+        "The list has n_updates + 1 entries: the start state and one state after each update."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"The training loop: State 0, 1, 2\"). Write only Step 3.\n\nContext: Three training panels P101 (readings (1, 3), y = 0), P102 ((2, 4), y = 0), P103 ((3, 5), y = 1). The model starts at State 0: w = 0.50, b = -1.25, learning rate eta = 0.50. The worksheet lane rounds every operation to 2 decimals, half up. The file already has worksheet helper functions for one panel and for the update. Step 3 repeats the training step and records every state.\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\nPANELS = [{\"id\": \"P101\", \"readings\": (1, 3), \"label\": 0}, ...]  # three panels\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero.\"\"\"\ndef ws_panel(panel, w, b):\n    \"\"\"Worksheet forward pass of one panel: return (f, p, loss).\"\"\"\ndef ws_contributions(p, y, f):\n    \"\"\"Return (g_w, g_b) of one panel: g_z = round(p - y), g_w = round(g_z * f), g_b = g_z.\"\"\"\ndef ws_mean(values):\n    \"\"\"Return round(round(sum of the values) / number of values).\"\"\"\ndef ws_step(old, grad, eta):\n    \"\"\"Return round(old - step) with step = round(eta * grad).\"\"\"\ndef mean_loss(w, b):\n    \"\"\"Return the worksheet mean loss of all PANELS at the state (w, b).\"\"\"\ndef gradients(w, b):\n    \"\"\"Return (G_w, G_b) at the state (w, b).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef train(w, b, eta, n_updates):\n    \"\"\"Return the list of states [(w, b, mean_loss)], from the start state to the state after n_updates.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `train(w, b, eta, n_updates)`.\n- Start the list with `(w, b, mean_loss(w, b))`.\n- Repeat `n_updates` times: compute `g_w, g_b = gradients(w, b)` at the current state; then set `w = ws_step(w, g_w, eta)` and `b = ws_step(b, g_b, eta)`; then append `(w, b, mean_loss(w, b))`.\n- Both gradients must come from the same state: compute them before you change w or b.\n- Expected with (0.50, -1.25, 0.50, 2): `[(0.50, -1.25, 0.60), (0.28, -1.37, 0.55), (0.37, -1.39, 0.54)]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table of Step 3. State 0: 0.60. State 1 (w 0.28, b -1.37): 0.55. State 2 (w 0.37, b -1.39): 0.54. Every state comes from fresh gradients at the state before it.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "gradients\\s*\\(",
+      "question": "Click the line in your loop that computes the gradients for an update.",
+      "wrong": "Not this line. Look in Step 3 for the line that calls gradients(w, b).",
+      "explain": "This line is inside the loop and before any change of w or b. So every update uses fresh gradients, and G_w and G_b come from the same state."
+    },
+    {
+      "type": "choice",
+      "question": "From State 1 to State 2, which panel's loss went down?",
+      "options": [
+        "P101: 0.37 -> 0.42",
+        "P102: 0.46 -> 0.56",
+        "P103: 0.82 -> 0.65",
+        "All three"
+      ],
+      "answer": 2,
+      "explain": "The second update raised w, so the scores of the larger features rose. This helps the damaged panel P103 and hurts the two accepted panels. The mean still went down a little."
+    },
+    {
+      "type": "choice",
+      "question": "Why must G_w and G_b both be computed before w or b changes?",
+      "options": [
+        "Because it is faster.",
+        "Because a full-batch update moves from one state to the next. If b's gradient is computed after w has changed, it belongs to a mixed state that is neither the old nor the new one.",
+        "Because b does not affect the loss.",
+        "Because the worksheet rounds."
+      ],
+      "answer": 1,
+      "explain": "Both gradients describe the loss at one point (w, b). The update then moves both coordinates at once."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare the states with your output.",
+    "line_text": "g_b = gradients(w, b)[1]  # gradient for b",
+    "wrong_line": "Not this line. Look at the order of the lines inside the loop: which state does each gradient come from?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The mean loss of State 0.",
+      "The gradient for b is computed after w has changed, so it belongs to a mixed state. State 1 gets b = -1.29 instead of -1.37, and every later state differs.",
+      "w is updated twice.",
+      "Nothing: the order of the updates does not matter."
+    ],
+    "answer": 1,
+    "explain": "A full-batch update computes G_w and G_b at the same state, then changes both. Here b's gradient sees the new w = 0.28 with the old b. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Train longer: set `N_UPDATES = 5`. Then run the program again.",
+    "find": "^N_UPDATES = 2",
+    "replace": "N_UPDATES = 5",
+    "restore_find": "^N_UPDATES = 5",
+    "restore_replace": "N_UPDATES = 2",
+    "question": "Compare the two outputs. What happens to the mean loss after State 2?",
+    "options": [
+      "It drops to 0.",
+      "States 0 to 2 are the same as before. After that the mean loss goes down only slowly: 0.54, 0.54, 0.53.",
+      "States 0 to 2 change.",
+      "The program stops after 2 updates."
+    ],
+    "answer": 1,
+    "explain": "The loop repeats the same training step from each new state, so States 0, 1 and 2 are the same as before. Later, w and b move in small steps and the mean loss falls slowly (0.53 at State 5). It does not reach 0, because one feature with this model cannot give every panel a probability close to its label."
+  },
+  "explain": {
+    "prompt": "What happens in one training step, in order? Answer in one sentence.",
+    "model_answer": "At the current state we run a forward pass, compute fresh gradients G_w and G_b from it, and then update w and b together with new = old - eta x G; the next step starts from the new state.",
+    "self_check": [
+      "I named the forward pass, the gradients and the update, in this order.",
+      "I said that the gradients are computed fresh at the current state.",
+      "I said that w and b change together."
+    ]
+  }
+}

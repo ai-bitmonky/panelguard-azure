@@ -1,0 +1,144 @@
+{
+  "id": "50_train_three_features",
+  "title": "Teach the model the variation it lacked: train z = w_f f + w_h h + w_d d + b on 12 records",
+  "short": "Train with three features",
+  "minutes": "8 to 9",
+  "part": "Three features",
+  "order": 50,
+  "summary": "The three original training records all have h = 2 and d = -2, so they cannot show how h and d relate to damage. Nine added training records have varied h and d. You write the score for any number of features, the mean gradients of one full batch, and the training loop: zero start, learning rate 0.05, 4000 updates. The result is z = 1.724 f + 1.929 h + 0.802 d - 7.805.",
+  "terms": [
+    "Features x = (f, h, d): mean, contrast |s1 - s2| and direction s1 - s2 of the two readings.",
+    "Score z = w_f f + w_h h + w_d d + b: one weight per feature, and one bias.",
+    "Score gradient g: p - y for one record (sigmoid with binary cross-entropy).",
+    "Mean gradient: G_j = mean of g x_j over the batch for weight j, and G_b = mean of g for the bias.",
+    "Full batch: all 12 training records in every update. Validation records are never used for updates."
+  ],
+  "predict": {
+    "question": "The three original training records P101 (1, 3), P102 (2, 4) and P103 (3, 5) all have h = 2 and d = -2. Can training on these three records alone teach the model how h and d relate to damage?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes"
+      },
+      {
+        "id": "no",
+        "text": "No"
+      }
+    ],
+    "answer": "no",
+    "result": "No. Part 3 shows it: the weights of h and d move, but always with w_h = -w_d. With h = 2 and d = -2 for every record, 2 w_h - 2 w_d only shifts every score by the same amount, like an extra bias. The records show no change in h or d, so nothing can be learned about it."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "score",
+      "title": "Step 1. The score for any number of features",
+      "spec": "Write `score(x, weights, bias)`.\n- Inputs: `x`, a tuple of feature values, `weights`, a list with one weight per feature, and `bias`.\n- Return `z = weights[0] * x[0] + weights[1] * x[1] + ... + bias`. The bias is added once.\n- It must work for any number of features (1, 3, 4, ...).\n- Expected: x = (3.0, 2, -2), weights [1.724, 1.929, 0.802], bias -7.805 gives about `-0.379`.",
+      "hints": [
+        "`zip(weights, x)` gives the pairs (weight, feature value).",
+        "Add the products with `sum(...)`, then add the bias once."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Train with three features\"). Write only Step 1.\n\nContext: A logistic model with three features per training record: x = (f, h, d). The score is z = sum of weights[j] * x[j] plus bias, and p = 1 / (1 + exp(-z)). Training uses all 12 training records in every update (full batch), mean binary cross-entropy, zero starting values, learning rate 0.05 and 4000 updates. The given function probability(z) returns p. Step 1 computes the score of one record from its features.\n\nThe file already has these lines (outside Step 1):\n```python\nimport math\n\ndef probability(z):\n    \"\"\"Return p = 1 / (1 + exp(-z)).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef score(x, weights, bias):\n    \"\"\"Return z = weights[0] * x[0] + weights[1] * x[1] + ... + bias, for any number of features.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `score(x, weights, bias)`.\n- Inputs: `x`, a tuple of feature values, `weights`, a list with one weight per feature, and `bias`.\n- Return `z = weights[0] * x[0] + weights[1] * x[1] + ... + bias`. The bias is added once.\n- It must work for any number of features (1, 3, 4, ...).\n- Expected: x = (3.0, 2, -2), weights [1.724, 1.929, 0.802], bias -7.805 gives about `-0.379`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "mean_gradients",
+      "title": "Step 2. Mean gradients of one full batch",
+      "spec": "Write `mean_gradients(X, Y, weights, bias)`.\n- Inputs: `X`, the list of feature tuples, `Y`, the list of labels (0 or 1), and the current weights and bias.\n- For each record: `p = probability(score(x, weights, bias))` and the score gradient `g = p - y`.\n- Return the pair `(G, G_b)`: `G` is a list with `G[j] = mean of g * x[j]` over all records, and `G_b = mean of g`. Use the same weights and bias for every record: do not update inside the loop.\n- Expected at zero weights and bias with the 12 training records: G about `[-0.2292, -0.5417, 0.125]`, G_b `0.0`.",
+      "hints": [
+        "Weight path: g times the feature. Bias path: g times 1.",
+        "Add up g * x[j] and g for all records, then divide each total by len(X)."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Train with three features\"). Write only Step 2.\n\nContext: A logistic model with three features per training record: x = (f, h, d). The score is z = sum of weights[j] * x[j] plus bias, and p = 1 / (1 + exp(-z)). Training uses all 12 training records in every update (full batch), mean binary cross-entropy, zero starting values, learning rate 0.05 and 4000 updates. The given function probability(z) returns p. Step 2 averages the gradient contributions of all records. It may use score from Step 1, which is already in the file.\n\nThe file already has these lines (outside Step 2):\n```python\nimport math\n\ndef probability(z):\n    \"\"\"Return p = 1 / (1 + exp(-z)).\"\"\"\n\ndef score(x, weights, bias):\n    \"\"\"Return z = weights[0] * x[0] + weights[1] * x[1] + ... + bias, for any number of features.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef mean_gradients(X, Y, weights, bias):\n    \"\"\"Return (G, G_b): G[j] = mean of (p - y) * x[j], and G_b = mean of (p - y), over all records.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `mean_gradients(X, Y, weights, bias)`.\n- Inputs: `X`, the list of feature tuples, `Y`, the list of labels (0 or 1), and the current weights and bias.\n- For each record: `p = probability(score(x, weights, bias))` and the score gradient `g = p - y`.\n- Return the pair `(G, G_b)`: `G` is a list with `G[j] = mean of g * x[j]` over all records, and `G_b = mean of g`. Use the same weights and bias for every record: do not update inside the loop.\n- Expected at zero weights and bias with the 12 training records: G about `[-0.2292, -0.5417, 0.125]`, G_b `0.0`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "train",
+      "title": "Step 3. The training loop",
+      "spec": "Write `train(X, Y, learning_rate, updates)`.\n- Start with all weights 0.0 (one per feature, `len(X[0])`) and bias 0.0.\n- Repeat `updates` times: `G, G_b = mean_gradients(X, Y, weights, bias)`, then `weights[j] = weights[j] - learning_rate * G[j]` and `bias = bias - learning_rate * G_b`.\n- Return the pair `(weights, bias)`.\n- Expected with the 12 training records, rate 0.05 and 4000 updates: weights about `[1.724, 1.929, 0.802]` and bias about `-7.805`.",
+      "hints": [
+        "Compute G and G_b once per update, from the old weights. Then change all weights and the bias.",
+        "new = old - learning_rate x gradient: subtract, because the gradient points to a higher loss."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Train with three features\"). Write only Step 3.\n\nContext: A logistic model with three features per training record: x = (f, h, d). The score is z = sum of weights[j] * x[j] plus bias, and p = 1 / (1 + exp(-z)). Training uses all 12 training records in every update (full batch), mean binary cross-entropy, zero starting values, learning rate 0.05 and 4000 updates. The given function probability(z) returns p. Step 3 is the full-batch training loop. It uses mean_gradients from Step 2, which is already in the file.\n\nThe file already has these lines (outside Step 3):\n```python\ndef mean_gradients(X, Y, weights, bias):\n    \"\"\"Return (G, G_b): G[j] = mean of (p - y) * x[j], and G_b = mean of (p - y), over all records.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef train(X, Y, learning_rate, updates):\n    \"\"\"Start from zero weights and zero bias. Do `updates` full-batch updates. Return (weights, bias).\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `train(X, Y, learning_rate, updates)`.\n- Start with all weights 0.0 (one per feature, `len(X[0])`) and bias 0.0.\n- Repeat `updates` times: `G, G_b = mean_gradients(X, Y, weights, bias)`, then `weights[j] = weights[j] - learning_rate * G[j]` and `bias = bias - learning_rate * G_b`.\n- Return the pair `(weights, bias)`.\n- Expected with the 12 training records, rate 0.05 and 4000 updates: weights about `[1.724, 1.929, 0.802]` and bias about `-7.805`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 2: the mean loss falls from 0.6931 (ln 2, all p = 0.5) to 0.1626, and the learned model is z = 1.724 f + 1.929 h + 0.802 d - 7.805. Read Part 3: trained on the three original records only, the weights of h and d are -4.106 and +4.106: they move together and carry no information about h or d.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "-\\s*y",
+      "question": "Click the line in your code that computes the score gradient g of one record.",
+      "wrong": "Not this line. Look in Step 2 for the line with p - y.",
+      "explain": "g = p - y is the gradient of the loss with respect to the score. The weight of each feature gets g x[j], and the bias gets g."
+    },
+    {
+      "type": "choice",
+      "question": "Why does mean_gradients use the same weights and bias for every record of the batch?",
+      "options": [
+        "Because the weights are 0.",
+        "Because a full-batch update first collects every record's contribution from the same old state, then averages, then changes the weights once.",
+        "Because the validation records need it.",
+        "Because Python cannot change a list inside a loop."
+      ],
+      "answer": 1,
+      "explain": "If the weights changed after each record, the later records would see a different model, and the update would depend on the order of the records."
+    },
+    {
+      "type": "choice",
+      "question": "Does this run use the validation panels P201 to P206?",
+      "options": [
+        "Yes, for the gradient.",
+        "No. They give no gradient updates. They are scored later with the frozen weights.",
+        "Yes, to choose the learning rate during the loop.",
+        "Only P201 and P205."
+      ],
+      "answer": 1,
+      "explain": "X and Y hold only the 12 training records. Validation must stay outside the training loop, or it stops being a fair check."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and also reaches a low loss. It has one mistake.",
+    "line_text": "G[j] += g * value  # accumulate",
+    "wrong_line": "Not this line. Compare each function with its docstring. Look for the word mean.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The sign of the gradient.",
+      "The gradients are sums, not means: G[j] and G_b are 12 times too large, so every step is 12 times larger than the learning rate 0.05 says.",
+      "The bias is never updated.",
+      "Only the first record is used."
+    ],
+    "answer": 1,
+    "explain": "The docstring asks for the mean. Without the division by n, the step size depends on the number of records: here the run behaves like learning rate 0.6. The weights are different from 1.724, 1.929, 0.802. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Train for a smaller budget: in the given numbers, set `UPDATES = 1000`. Then run the program again.",
+    "find": "^UPDATES = 4000",
+    "replace": "UPDATES = 1000",
+    "restore_find": "^UPDATES = 1000",
+    "restore_replace": "UPDATES = 4000",
+    "question": "Compare the two outputs. What changed in Part 2?",
+    "options": [
+      "Nothing: 1000 updates reach the same weights.",
+      "The weights are smaller (about 0.667, 1.085, 0.393, bias -3.331) and the end loss is higher. The learned model depends on the training budget.",
+      "The weights have the opposite signs.",
+      "The training loss at the start changed."
+    ],
+    "answer": 1,
+    "explain": "Each update moves the weights a little. After 1000 updates the training is not finished, so the weights are different. A model is described by its features, its data AND its training settings: zero start, rate 0.05, 4000 full-batch updates."
+  },
+  "explain": {
+    "prompt": "Why can the three original training records not teach the model the effect of h and d? Answer in one sentence.",
+    "model_answer": "All three records have h = 2 and d = -2, so these features never change in the training data, and their weights can only shift every score by the same amount, like an extra bias; the nine added records with varied h and d are needed.",
+    "self_check": [
+      "I said that h and d are the same for all three original records.",
+      "I said that constant features act only like an extra bias.",
+      "I said that training records with varied h and d are needed."
+    ]
+  }
+}

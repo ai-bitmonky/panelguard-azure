@@ -1,0 +1,151 @@
+{
+  "id": "54_identical_inputs_unseen_defect",
+  "title": "A new formula cannot reveal an unobserved defect: identical inputs give identical predictions",
+  "short": "Identical inputs, unseen defect",
+  "minutes": "6 to 8",
+  "part": "Three features",
+  "order": 54,
+  "summary": "On the test, three damaged panels have exactly the same readings as accepted panels: P306 = P302, P304 = P303, P308 = P305. You find these pairs, compute the highest cutoff that still catches every damaged panel, and count the false alarms at that cutoff. The model cannot see the defects, so no cutoff helps: fresh evidence from the whole surface is needed.",
+  "terms": [
+    "Input: the values that the model receives, here (f, h, d) from the two spot readings.",
+    "Deterministic model: the same input always gives the same p.",
+    "p_min: the lowest p of the damaged panels to catch. A cutoff at or below p_min reviews all of them.",
+    "False alarm (FP): an accepted panel that gets REVIEW."
+  ],
+  "predict": {
+    "question": "To catch every damaged test panel, the cutoff is lowered to the lowest p of the damaged panels (P308, about 0.067). How many accepted panels get REVIEW too?",
+    "options": [
+      {
+        "id": "0",
+        "text": "0"
+      },
+      {
+        "id": "1",
+        "text": "1"
+      },
+      {
+        "id": "3",
+        "text": "3"
+      },
+      {
+        "id": "4",
+        "text": "4"
+      }
+    ],
+    "answer": "3",
+    "result": "3 accepted panels: P302 (p 0.086), P303 (p 0.406) and P305 (p 0.067). P305 has the same readings (3, 3) as P308, so it has exactly the same p. FP = 3, so the gate (FP <= 1) fails."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "identical_input_pairs",
+      "title": "Step 1. Find accepted and damaged panels with the same input",
+      "spec": "Write `identical_input_pairs(panels)`.\n- For each accepted panel (label 0), in order, and each damaged panel (label 1), in order: when `features(readings)` of the two panels are equal, add the pair `(accepted id, damaged id)`.\n- Return the list of pairs.\n- Expected for the test: `[('P302', 'P306'), ('P303', 'P304'), ('P305', 'P308')]`.",
+      "hints": [
+        "Two loops, one inside the other. Check the two labels and the two feature tuples.",
+        "Tuples compare element by element: (2.5, 1, -1) == (2.5, 1, -1) is True."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Identical inputs, unseen defect\"). Write only Step 1.\n\nContext: Eight test panels P301 to P308. Each panel dict has \"id\", \"readings\" (s1, s2) and \"label\" (1 = damaged). The frozen three-feature model gives each panel a probability p; the list probs is in the order of the panels. REVIEW when p >= cutoff. The given function features(readings) returns (f, h, d). Step 1 finds the test panels that the model cannot tell apart.\n\nThe file already has these lines (outside Step 1):\n```python\ndef features(readings):\n    \"\"\"Return (f, h, d) = ((s1 + s2) / 2, |s1 - s2|, s1 - s2).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef identical_input_pairs(panels):\n    \"\"\"Return the list of (accepted id, damaged id) pairs with the same features(readings), in panel order.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `identical_input_pairs(panels)`.\n- For each accepted panel (label 0), in order, and each damaged panel (label 1), in order: when `features(readings)` of the two panels are equal, add the pair `(accepted id, damaged id)`.\n- Return the list of pairs.\n- Expected for the test: `[('P302', 'P306'), ('P303', 'P304'), ('P305', 'P308')]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "cutoff_to_catch",
+      "title": "Step 2. The highest cutoff that catches the damaged panels",
+      "spec": "Write `cutoff_to_catch(panels, probs, ids)`.\n- Inputs: the panels, their probabilities (same order), and `ids`, the list of the panel ids to catch.\n- A panel is caught when p >= cutoff. So the highest cutoff that catches all of them is their lowest p, p_min.\n- Return p_min exactly. Do not round: decisions use unrounded scores.\n- Expected for all four damaged panels: the p of P308, `0.06698773463733058` (about 0.067).",
+      "hints": [
+        "Keep the p of the panels whose id is in ids, then take `min(...)`.",
+        "0.067 (rounded) is larger than 0.066987..., so a rounded cutoff would miss P308."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Identical inputs, unseen defect\"). Write only Step 2.\n\nContext: Eight test panels P301 to P308. Each panel dict has \"id\", \"readings\" (s1, s2) and \"label\" (1 = damaged). The frozen three-feature model gives each panel a probability p; the list probs is in the order of the panels. REVIEW when p >= cutoff. The given function features(readings) returns (f, h, d). Step 2 finds how low the cutoff must go to catch the hidden defects.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef cutoff_to_catch(panels, probs, ids):\n    \"\"\"Return the highest cutoff that gives REVIEW to every panel in ids: their lowest p, exact (not rounded).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `cutoff_to_catch(panels, probs, ids)`.\n- Inputs: the panels, their probabilities (same order), and `ids`, the list of the panel ids to catch.\n- A panel is caught when p >= cutoff. So the highest cutoff that catches all of them is their lowest p, p_min.\n- Return p_min exactly. Do not round: decisions use unrounded scores.\n- Expected for all four damaged panels: the p of P308, `0.06698773463733058` (about 0.067).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "false_alarms",
+      "title": "Step 3. Count the false alarms at that cutoff",
+      "spec": "Write `false_alarms(panels, probs, cutoff)`.\n- Return the number of accepted panels (label 0) with `p >= cutoff`.\n- Expected at the cutoff from Step 2: `3` (P302, P303 and P305).",
+      "hints": [
+        "Two conditions together: label 0 AND p at or above the cutoff.",
+        "P305 has the same p as P308. At the cutoff p_min it is reviewed too."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Identical inputs, unseen defect\"). Write only Step 3.\n\nContext: Eight test panels P301 to P308. Each panel dict has \"id\", \"readings\" (s1, s2) and \"label\" (1 = damaged). The frozen three-feature model gives each panel a probability p; the list probs is in the order of the panels. REVIEW when p >= cutoff. The given function features(readings) returns (f, h, d). Step 3 counts the cost of the low cutoff.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef false_alarms(panels, probs, cutoff):\n    \"\"\"Return the number of accepted panels (label 0) with p >= cutoff.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `false_alarms(panels, probs, cutoff)`.\n- Return the number of accepted panels (label 0) with `p >= cutoff`.\n- Expected at the cutoff from Step 2: `3` (P302, P303 and P305).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: three accepted panels have twins with a defect: same readings, same f, h, d, same p. Part 2: the cutoff 0.0669877346 catches all four damaged panels, but FP = 3, so the gate fails. Part 3: the inspector sees the crack, the chip and the texture; the model never receives them.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "min|<",
+      "question": "Click the line in your code that finds the highest cutoff that still catches every damaged panel.",
+      "wrong": "Not this line. Look in Step 2 for the line with min.",
+      "explain": "Every panel to catch needs p >= cutoff, so the cutoff can be at most their lowest p. Any rounding up of this value misses the panel with the lowest p."
+    },
+    {
+      "type": "choice",
+      "question": "Can a new deterministic formula of s1 and s2 separate P302 (accepted) from P306 (cracked)?",
+      "options": [
+        "Yes, a formula with more terms can.",
+        "No. Both panels have s1 = 2 and s2 = 3. Any formula of the same inputs gives the same output.",
+        "Yes, if the model is trained longer.",
+        "No, because the crack is too small."
+      ],
+      "answer": 1,
+      "explain": "A formula can only combine the values it receives. The crack is far below the spots and does not change s1 or s2. New evidence of the unseen defect must be captured."
+    },
+    {
+      "type": "choice",
+      "question": "After this test failure, what is the next release evaluation based on?",
+      "options": [
+        "The same eight test panels, reshuffled.",
+        "New, independent physical panels. The old test becomes diagnostic evidence.",
+        "The validation panels P201 to P206.",
+        "The training records."
+      ],
+      "answer": 1,
+      "explain": "The old test has now been used to learn what goes wrong. Reshuffling it does not make it new. A fair release decision needs panels that played no part in any choice."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Look at the \"caught\" line of its output.",
+    "line_text": "return round(min(p_values), 3)",
+    "wrong_line": "Not this line. Compare each function with its docstring. Look for the word exact.",
+    "question": "What does this mistake break?",
+    "options": [
+      "Nothing: 0.067 and 0.066987 are the same for practice.",
+      "The cutoff is rounded up to 0.067, which is above P308's exact p 0.066987. P308 is missed, and the output says only 3 of 4 are caught.",
+      "It counts the accepted panels as caught.",
+      "It uses the highest p instead of the lowest."
+    ],
+    "answer": 1,
+    "explain": "The docstring asks for the exact value. Rounding 0.066987... to 3 decimals gives 0.067, and 0.066987 < 0.067, so P308 and P305 fall below the cutoff. The program then reports FP = 2 with a missed defect. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Try to catch only one hidden defect: in the given numbers, set `CATCH = [\"P304\", \"P307\"]`. Then run the program again.",
+    "find": "^CATCH = \\[\"P304\", \"P306\", \"P307\", \"P308\"\\]",
+    "replace": "CATCH = [\"P304\", \"P307\"]",
+    "restore_find": "^CATCH = \\[\"P304\", \"P307\"\\]",
+    "restore_replace": "CATCH = [\"P304\", \"P306\", \"P307\", \"P308\"]",
+    "question": "Compare the two outputs. What does catching P304 cost?",
+    "options": [
+      "Nothing: FP = 0.",
+      "The cutoff is P304's p (0.4060). Its accepted twin P303 has the same p, so FP = 1 for one catch.",
+      "FP = 3, as before.",
+      "P306 is caught too."
+    ],
+    "answer": 1,
+    "explain": "Every damaged panel that has an accepted twin brings its twin into review. One catch costs one false alarm here. P306 and P308 are still missed."
+  },
+  "explain": {
+    "prompt": "Why can no cutoff and no new formula of s1 and s2 catch the hidden defects without false alarms? Answer in one sentence.",
+    "model_answer": "Each hidden defect sits on a panel whose two readings are the same as those of an accepted panel, so every formula of these readings gives both panels the same p and the same action; only new evidence from the whole surface can separate them.",
+    "self_check": [
+      "I said that the damaged and the accepted twin have the same readings.",
+      "I said that the same input gives the same p and the same action.",
+      "I said that new evidence (whole surface, edges, texture) is needed."
+    ]
+  }
+}

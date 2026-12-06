@@ -1,0 +1,151 @@
+{
+  "id": "44_batch_size_budget",
+  "title": "Batch size changes the number of updates in an epoch",
+  "short": "Batch size and the training budget",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 44,
+  "summary": "The same 24 training records are used with three batch sizes: B = 3, 6 and 12. You count the updates of 2 epochs, the record presentations of a fixed number of updates, and the epochs that these presentations make. The result shows that \"8 updates\" is a different amount of training for each batch size.",
+  "terms": [
+    "Update: one change of the weights. Here every batch gives one update.",
+    "Epoch: one full pass through the training set.",
+    "Record presentation: one use of one training record in one update. A repeated use is not a new panel.",
+    "Training budget: the amount of training that a comparison keeps the same, for example 2 epochs or 8 updates."
+  ],
+  "predict": {
+    "question": "N = 24 training records. Every batch gives one update. The run stops after 8 updates. How many epochs does the run with batch size B = 12 complete?",
+    "options": [
+      {
+        "id": "1",
+        "text": "1"
+      },
+      {
+        "id": "2",
+        "text": "2"
+      },
+      {
+        "id": "4",
+        "text": "4"
+      },
+      {
+        "id": "8",
+        "text": "8"
+      }
+    ],
+    "answer": "4",
+    "result": "The run with B = 12 completes 4 epochs: 8 updates x 12 records = 96 presentations, and 96 / 24 = 4. With B = 3, the same 8 updates make only 24 presentations: 1 epoch."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "updates_for_epochs",
+      "title": "Step 1. Updates in the same number of epochs",
+      "spec": "Write `updates_for_epochs(n, batch, epochs)`.\n- Return the number of updates in `epochs` full epochs, as an int.\n- Use the given function `updates_per_epoch(n, batch)`.\n- Expected for N = 24 and 2 epochs: B = 3 gives `16`, B = 6 gives `8`, B = 12 gives `4`.",
+      "hints": [
+        "Every epoch has the same number of updates.",
+        "Do not compute epochs * n // batch: it loses the last, smaller batch. Use updates_per_epoch."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Batch size and the training budget\"). Write only Step 1.\n\nContext: The same N = 24 training records are trained with the batch sizes B = 3, 6 and 12. Every batch gives one update. The batches of one epoch are given by batch_sizes(n, batch); the last batch can be smaller. Each new epoch uses the same batches again in the same order. Step 1 counts the updates of a fixed number of epochs.\n\nThe file already has these lines (outside Step 1):\n```python\ndef batch_sizes(n, batch):\n    \"\"\"Return the list of batch sizes of one epoch. The last batch can be smaller; keep it.\"\"\"\n\ndef updates_per_epoch(n, batch):\n    \"\"\"Return the number of updates in one epoch: ceil(n / batch), as an int.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef updates_for_epochs(n, batch, epochs):\n    \"\"\"Return the number of updates in `epochs` full epochs, as an int.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `updates_for_epochs(n, batch, epochs)`.\n- Return the number of updates in `epochs` full epochs, as an int.\n- Use the given function `updates_per_epoch(n, batch)`.\n- Expected for N = 24 and 2 epochs: B = 3 gives `16`, B = 6 gives `8`, B = 12 gives `4`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "presentations",
+      "title": "Step 2. Record presentations in the same number of updates",
+      "spec": "Write `presentations(n, batch, updates)`.\n- Return the record presentations of the first `updates` updates, as an int.\n- The presentations of one update are the actual size of its batch. Use the given function `batch_sizes(n, batch)` for the batches of one epoch. After the last batch, the next epoch starts again with the first batch.\n- Do not compute updates * batch: the last batch of an epoch can be smaller.\n- Expected for N = 24 and 8 updates: B = 3 gives `24`, B = 6 gives `48`, B = 12 gives `96`. For N = 5, B = 2 (batches [2, 2, 1]), 4 updates give `7`.",
+      "hints": [
+        "Update k (counted from 0) uses the batch with the position k % len(sizes) in the list.",
+        "For N = 5, B = 2: the updates use the batches 2, 2, 1, 2, ... so 4 updates give 2 + 2 + 1 + 2."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Batch size and the training budget\"). Write only Step 2.\n\nContext: The same N = 24 training records are trained with the batch sizes B = 3, 6 and 12. Every batch gives one update. The batches of one epoch are given by batch_sizes(n, batch); the last batch can be smaller. Each new epoch uses the same batches again in the same order. Step 2 counts the record presentations of a fixed number of updates.\n\nThe file already has these lines (outside Step 2):\n```python\ndef batch_sizes(n, batch):\n    \"\"\"Return the list of batch sizes of one epoch. The last batch can be smaller; keep it.\"\"\"\n\ndef updates_per_epoch(n, batch):\n    \"\"\"Return the number of updates in one epoch: ceil(n / batch), as an int.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef presentations(n, batch, updates):\n    \"\"\"Return the record presentations of the first `updates` updates: the sum of the actual batch sizes.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `presentations(n, batch, updates)`.\n- Return the record presentations of the first `updates` updates, as an int.\n- The presentations of one update are the actual size of its batch. Use the given function `batch_sizes(n, batch)` for the batches of one epoch. After the last batch, the next epoch starts again with the first batch.\n- Do not compute updates * batch: the last batch of an epoch can be smaller.\n- Expected for N = 24 and 8 updates: B = 3 gives `24`, B = 6 gives `48`, B = 12 gives `96`. For N = 5, B = 2 (batches [2, 2, 1]), 4 updates give `7`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "epochs_done",
+      "title": "Step 3. Epochs from presentations",
+      "spec": "Write `epochs_done(n, shown)`.\n- Input: `n`, the number of training records, and `shown`, a number of record presentations.\n- Return how many epochs these presentations make: `shown / n`, as a float. Do not round.\n- Expected for N = 24: 24 gives `1.0`, 48 gives `2.0`, 96 gives `4.0`. For N = 5, 7 gives `1.4`.",
+      "hints": [
+        "One epoch uses every record once: one epoch = n presentations.",
+        "Use normal division `/`, so that a part of an epoch is kept (1.4 epochs)."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Batch size and the training budget\"). Write only Step 3.\n\nContext: The same N = 24 training records are trained with the batch sizes B = 3, 6 and 12. Every batch gives one update. The batches of one epoch are given by batch_sizes(n, batch); the last batch can be smaller. Each new epoch uses the same batches again in the same order. Step 3 turns a number of record presentations into a number of epochs.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef epochs_done(n, shown):\n    \"\"\"Return how many epochs `shown` record presentations make: shown / n, as a float.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `epochs_done(n, shown)`.\n- Input: `n`, the number of training records, and `shown`, a number of record presentations.\n- Return how many epochs these presentations make: `shown / n`, as a float. Do not round.\n- Expected for N = 24: 24 gives `1.0`, 48 gives `2.0`, 96 gives `4.0`. For N = 5, 7 gives `1.4`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Part 1: with the same 2 epochs, every run has 48 presentations, but 16, 8 and 4 updates. Read Part 2: with the same 8 updates, the runs have 24, 48 and 96 presentations, so 1, 2 and 4 epochs. Part 3 shows why Step 2 adds the actual batch sizes: 4 updates give 7 presentations, not 8.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "sum\\(|\\+=",
+      "question": "Click the line in your code that adds up the actual batch sizes.",
+      "wrong": "Not this line. Look in Step 2 for the line that adds the batch sizes.",
+      "explain": "This line counts the records that each update really used. With a smaller last batch, updates x B would count records that do not exist."
+    },
+    {
+      "type": "choice",
+      "question": "Are 8 updates the same amount of training for every batch size?",
+      "options": [
+        "Yes. Each run changes the weights 8 times.",
+        "No. Updates x actual batch size gives the presentations: 24, 48 or 96 here.",
+        "Yes, when the learning rate is the same.",
+        "No, because a larger batch always trains better."
+      ],
+      "answer": 1,
+      "explain": "The number of updates is the same, but each update uses a different number of records. A comparison of batch sizes must say which budget it keeps the same: epochs, updates or time."
+    },
+    {
+      "type": "choice",
+      "question": "The run with B = 12 has 96 presentations after 8 updates. How many different physical panels did it see?",
+      "options": [
+        "96",
+        "24: each of the 24 records was used 4 times.",
+        "12",
+        "8"
+      ],
+      "answer": 1,
+      "explain": "A presentation is one use of one record. Using a record again is not a new physical panel. The training set still has 24 panels."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. Parts 1 and 2 look the same as in your program. It has one mistake.",
+    "line_text": "return updates * batch",
+    "wrong_line": "Not this line. Compare each function with its docstring, and read Part 3 of its output.",
+    "question": "What does this mistake break?",
+    "options": [
+      "Nothing, because 24 is divisible by 3, 6 and 12.",
+      "When the last batch of an epoch is smaller, it counts records that do not exist: N = 5, B = 2, 4 updates give 8 presentations instead of 7.",
+      "The number of epochs in Part 1 is wrong.",
+      "It counts each record only once."
+    ],
+    "answer": 1,
+    "explain": "updates x batch treats every batch as full. For N = 24 and B = 3, 6 or 12 all batches are full, so the tables look right. For N = 5 and B = 2 the batches are 2, 2 and 1: 4 updates use 7 records, and the program prints 8 and 1.60 epochs. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Change the update budget from 8 to 12: in the given numbers, set `STOP_AFTER = 12`. Then run the program again.",
+    "find": "^STOP_AFTER = 8\\b",
+    "replace": "STOP_AFTER = 12",
+    "restore_find": "^STOP_AFTER = 12\\b",
+    "restore_replace": "STOP_AFTER = 8",
+    "question": "Compare the two outputs. What changed in Part 2?",
+    "options": [
+      "Nothing, because the batch sizes did not change.",
+      "Every run has 1.5 times more presentations: 36, 72 and 144, so 1.50, 3.00 and 6.00 epochs.",
+      "Only the run with B = 12 changed.",
+      "Part 1 changed too."
+    ],
+    "answer": 1,
+    "explain": "12 updates instead of 8 is 1.5 times the budget for each run. The ratio between the runs stays the same: B = 12 still sees 4 times more presentations than B = 3. Part 1 does not use STOP_AFTER, so it does not change."
+  },
+  "explain": {
+    "prompt": "Why must a comparison of batch sizes say which budget it keeps the same? Answer in one sentence.",
+    "model_answer": "The same number of updates gives a different number of record presentations for each batch size, and the same number of epochs gives a different number of updates, so the result of the comparison depends on the budget that we keep fixed.",
+    "self_check": [
+      "I said that the same number of updates gives different presentations for each batch size.",
+      "I said that the same number of epochs gives a different number of updates.",
+      "I said that the comparison must state the budget: epochs, updates or time."
+    ]
+  }
+}

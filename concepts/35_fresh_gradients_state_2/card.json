@@ -1,0 +1,147 @@
+{
+  "id": "35_fresh_gradients_state_2",
+  "title": "Fresh gradients at State 1, then the update to State 2",
+  "short": "Fresh gradients, then State 2",
+  "minutes": "7 to 9",
+  "part": "One feature",
+  "order": 35,
+  "summary": "State 1 is the model after the first update: w = 0.28, b = -1.37. You compute fresh gradients from the new probabilities, average them, and take the next step with the learning rate 0.50. This time the weight gradient is negative, so the step makes w larger. The worksheet lane rounds every operation.",
+  "terms": [
+    "State 1: the model after the first update, w = 0.28, b = -1.37. State 2: the model after the second update.",
+    "Fresh gradients: gradients computed from the probabilities of the current state, not reused from an earlier state.",
+    "Update rule: step = learning rate x G, then new = old - step. The learning rate here is eta = 0.50.",
+    "Worksheet rule: every arithmetic operation is rounded to 2 decimals, half up (round_half_up is given)."
+  ],
+  "predict": {
+    "question": "At State 1 (w = 0.28) the shared weight gradient is G_w = -0.17: negative. After the update with eta = 0.50, is the new w larger than 0.28, smaller, or the same?",
+    "options": [
+      {
+        "id": "larger",
+        "text": "Larger"
+      },
+      {
+        "id": "smaller",
+        "text": "Smaller"
+      },
+      {
+        "id": "the same",
+        "text": "The same"
+      }
+    ],
+    "answer": "larger",
+    "result": "w becomes 0.37: larger. The step is 0.50 x (-0.17) = -0.085 -> -0.09, and 0.28 - (-0.09) = 0.37. The first update made w smaller; the fresh gradient at State 1 points the other way, mainly because P103 contributes -2.24."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "ws_contributions",
+      "title": "Step 1. One panel's contributions in the worksheet lane",
+      "spec": "Write `ws_contributions(p, y, f)`.\n- `g_z = round_half_up(p - y)` (subtract the label).\n- Return the tuple `(g_w, g_b)` with `g_w = round_half_up(g_z * f)` and `g_b = g_z`.\n- Expected at State 1: P101 (p 0.31, y 0, f 2) `(0.62, 0.31)`. P102 (0.37, 0, 3) `(1.11, 0.37)`. P103 (0.44, 1, 4) `(-2.24, -0.56)`.",
+      "hints": [
+        "P103: 0.44 - 1 = -0.56, and -0.56 x 4 = -2.24.",
+        "The bias path has no factor f."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Fresh gradients, then State 2\"). Write only Step 1.\n\nContext: Three training panels: P101 f = 2, y = 0; P102 f = 3, y = 0; P103 f = 4, y = 1. State 1 of the model is w = 0.28, b = -1.37, and its worksheet probabilities are p = 0.31, 0.37, 0.44. The learning rate is eta = 0.50. The worksheet lane rounds every arithmetic operation to 2 decimals, half up, with the given function round_half_up(x). Step 1 computes the gradient contributions of one panel from its fresh probability.\n\nThe file already has these lines (outside Step 1). Use them; do not write them again:\n```python\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero (0.215 -> 0.22, -0.085 -> -0.09).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef ws_contributions(p, y, f):\n    \"\"\"Return (g_w, g_b) of one panel: g_z = round(p - y), g_w = round(g_z * f), g_b = g_z.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `ws_contributions(p, y, f)`.\n- `g_z = round_half_up(p - y)` (subtract the label).\n- Return the tuple `(g_w, g_b)` with `g_w = round_half_up(g_z * f)` and `g_b = g_z`.\n- Expected at State 1: P101 (p 0.31, y 0, f 2) `(0.62, 0.31)`. P102 (0.37, 0, 3) `(1.11, 0.37)`. P103 (0.44, 1, 4) `(-2.24, -0.56)`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "ws_mean",
+      "title": "Step 2. Average a column in the worksheet lane",
+      "spec": "Write `ws_mean(values)`.\n- `total = round_half_up(sum(values))`.\n- Return `round_half_up(total / len(values))`.\n- Expected: `[0.62, 1.11, -2.24]` gives `-0.17` (sum -0.51). `[0.31, 0.37, -0.56]` gives `0.04` (sum 0.12).",
+      "hints": [
+        "Keep the signs: the large negative contribution of P103 makes the sum negative.",
+        "Divide by len(values)."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Fresh gradients, then State 2\"). Write only Step 2.\n\nContext: Three training panels: P101 f = 2, y = 0; P102 f = 3, y = 0; P103 f = 4, y = 1. State 1 of the model is w = 0.28, b = -1.37, and its worksheet probabilities are p = 0.31, 0.37, 0.44. The learning rate is eta = 0.50. The worksheet lane rounds every arithmetic operation to 2 decimals, half up, with the given function round_half_up(x). Step 2 averages the panel contributions into the shared gradient G.\n\nThe file already has these lines (outside Step 2). Use them; do not write them again:\n```python\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero (0.215 -> 0.22, -0.085 -> -0.09).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef ws_mean(values):\n    \"\"\"Return round(round(sum of the values) / number of values).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `ws_mean(values)`.\n- `total = round_half_up(sum(values))`.\n- Return `round_half_up(total / len(values))`.\n- Expected: `[0.62, 1.11, -2.24]` gives `-0.17` (sum -0.51). `[0.31, 0.37, -0.56]` gives `0.04` (sum 0.12).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "ws_step",
+      "title": "Step 3. The update step, with a negative gradient",
+      "spec": "Write `ws_step(old, grad, eta)`.\n- `step = round_half_up(eta * grad)`.\n- Return `round_half_up(old - step)`.\n- A negative gradient gives a negative step, and subtracting it makes the value larger.\n- Expected: w: `ws_step(0.28, -0.17, 0.50)` gives `0.37` (step -0.085 -> -0.09). b: `ws_step(-1.37, 0.04, 0.50)` gives `-1.39` (step 0.02).",
+      "hints": [
+        "0.28 - (-0.09) = 0.28 + 0.09.",
+        "Keep the sign of the step. Do not take its size with abs()."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Fresh gradients, then State 2\"). Write only Step 3.\n\nContext: Three training panels: P101 f = 2, y = 0; P102 f = 3, y = 0; P103 f = 4, y = 1. State 1 of the model is w = 0.28, b = -1.37, and its worksheet probabilities are p = 0.31, 0.37, 0.44. The learning rate is eta = 0.50. The worksheet lane rounds every arithmetic operation to 2 decimals, half up, with the given function round_half_up(x). Step 3 is the update rule for one parameter in the worksheet lane.\n\nThe file already has these lines (outside Step 3). Use them; do not write them again:\n```python\ndef round_half_up(x):\n    \"\"\"Return x rounded to 2 decimals; a midpoint goes away from zero (0.215 -> 0.22, -0.085 -> -0.09).\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef ws_step(old, grad, eta):\n    \"\"\"Return round(old - step) with step = round(eta * grad). A negative grad makes the value larger.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `ws_step(old, grad, eta)`.\n- `step = round_half_up(eta * grad)`.\n- Return `round_half_up(old - step)`.\n- A negative gradient gives a negative step, and subtracting it makes the value larger.\n- Expected: w: `ws_step(0.28, -0.17, 0.50)` gives `0.37` (step -0.085 -> -0.09). b: `ws_step(-1.37, 0.04, 0.50)` gives `-1.39` (step 0.02).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table: the fresh contributions are 0.62, 1.11, -2.24 (weight) and 0.31, 0.37, -0.56 (bias). G_w = -0.17 and G_b = 0.04. State 2 is w = 0.37, b = -1.39.",
+  "review": [
+    {
+      "type": "line",
+      "step": 3,
+      "pattern": "old\\s*-",
+      "question": "Click the line in your code that subtracts the step.",
+      "wrong": "Not this line. Look in Step 3 for the line that computes old - step.",
+      "explain": "For w the step is -0.09, so old - step = 0.28 + 0.09 = 0.37. The same rule makes a value smaller when the gradient is positive."
+    },
+    {
+      "type": "choice",
+      "question": "Why is P103's weight contribution -2.24 so large?",
+      "options": [
+        "Because its label is 0.",
+        "Because its score gradient is 0.44 - 1 = -0.56 and its feature is f = 4: -0.56 x 4 = -2.24.",
+        "Because it was rounded.",
+        "Because the learning rate is 0.50."
+      ],
+      "answer": 1,
+      "explain": "After the first update P103's probability fell to 0.44. The damaged panel is now far from its label, and its large feature multiplies the score gradient."
+    },
+    {
+      "type": "choice",
+      "question": "Could we reuse the first gradients G_w = 0.43 and G_b = 0.23 for this second step?",
+      "options": [
+        "Yes, the panels are the same.",
+        "No. Gradients describe the loss at one model state. At State 1 the probabilities are new, so z, p, the loss and the gradients must be computed again.",
+        "Yes, if the learning rate is smaller.",
+        "Only for the bias."
+      ],
+      "answer": 1,
+      "explain": "With the old gradients, w would fall again to 0.28 - 0.22 = 0.06. The fresh gradient says the opposite."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Run it and compare State 2 with your output.",
+    "line_text": "return round_half_up(old - abs(step))  # subtract the step size",
+    "wrong_line": "Not this line. The contributions and the means are right. Look at how the step is used.",
+    "question": "What does this mistake break?",
+    "options": [
+      "b gets a wrong value.",
+      "The sign of the step is lost: a negative gradient also makes w smaller. w becomes 0.19 instead of 0.37, and the loss goes up.",
+      "The step is rounded twice.",
+      "Nothing, because the step is small."
+    ],
+    "answer": 1,
+    "explain": "abs() keeps only the size of the step. The direction comes from the sign of the gradient. b is right by chance, because its gradient is positive. The check of Step 3 finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Use a smaller learning rate: set `ETA = 0.10`. Then run the program again.",
+    "find": "^ETA = 0\\.50",
+    "replace": "ETA = 0.10",
+    "restore_find": "^ETA = 0\\.10",
+    "restore_replace": "ETA = 0.50",
+    "question": "Compare the two outputs. What happened to b?",
+    "options": [
+      "b moved further.",
+      "b does not move: the step 0.10 x 0.04 = 0.004 rounds to 0.00. w moves only to 0.30.",
+      "b became positive.",
+      "The gradients changed."
+    ],
+    "answer": 1,
+    "explain": "The gradients are the same, because they depend on State 1, not on the learning rate. On the worksheet a step smaller than 0.005 rounds to 0, so that parameter stays where it is."
+  },
+  "explain": {
+    "prompt": "Why did the second update make w larger although the first update made it smaller? Answer in one sentence.",
+    "model_answer": "The fresh gradient at State 1 is negative (-0.17), mainly because the damaged panel P103 now has a low probability, and new = old - eta x G with a negative G makes w larger.",
+    "self_check": [
+      "I said that the gradient was computed again at State 1.",
+      "I said that the new gradient is negative, and why.",
+      "I used the update rule new = old - eta x G."
+    ]
+  }
+}

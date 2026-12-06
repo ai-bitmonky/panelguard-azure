@@ -1,0 +1,147 @@
+{
+  "id": "74_class_weight_in_the_update",
+  "title": "A class weight changes the gradient and the update",
+  "short": "A class weight in the update",
+  "minutes": "7 to 9",
+  "part": "Rare defects",
+  "order": 74,
+  "summary": "A two-record batch: CW-A (accepted, f = 1) and CW-D (damaged, f = 2), both with p = 0.50 at w = 0. With the class weights 1 : 99 of the earlier pool, the weighted mean gradient is -0.985 instead of -0.25, and one update moves w to 0.0985 instead of 0.025. Both probabilities rise, also the accepted one.",
+  "terms": [
+    "Per-record gradient: (p - y) x f. It says how the loss of one record changes when w changes.",
+    "Record weight: the class weight of the record's label. Here 1 for accepted, 99 for damaged.",
+    "Weighted mean gradient G: sum(a_i x g_i) / sum(a_i).",
+    "Update: w_new = w - alpha x G, with the learning rate alpha."
+  ],
+  "predict": {
+    "question": "Both records start at p = 0.50. The weighted update gives the damaged record 99 times the weight of the accepted record. After the update, what happens to p of the accepted record CW-A?",
+    "options": [
+      {
+        "id": "up",
+        "text": "It goes up"
+      },
+      {
+        "id": "down",
+        "text": "It goes down"
+      },
+      {
+        "id": "unchanged",
+        "text": "It stays at 0.50"
+      }
+    ],
+    "answer": "up",
+    "result": "p of CW-A goes up, from 0.5000 to 0.5246 (unweighted: 0.5062). Both records share the one weight w. The weighted update raises w more, so both scores rise. More influence for a defect can also increase false alarms."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "record_weights",
+      "title": "Step 1. Give each record the weight of its class",
+      "spec": "Write `record_weights(labels, class_weights)`.\n- `labels` is a list of 0 and 1. `class_weights` is a dict, for example `{0: 1.0, 1: 99.0}`.\n- Return a list with one weight per record: `class_weights[label]` for each label, in the same order.\n- Expected for the batch CW-A (y = 0), CW-D (y = 1): `[1.0, 99.0]`.",
+      "hints": [
+        "One list comprehension over the labels.",
+        "The label itself is the key of the dict."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A class weight in the update\"). Write only Step 1.\n\nContext: A logistic model with one feature f: p = 1 / (1 + exp(-(w * f + b))). Training updates w with w - alpha * G, where G is the mean gradient of the batch. Class weights (accepted 1, damaged 99) make the damaged records count more. A two-record batch: CW-A (f = 1, y = 0) and CW-D (f = 2, y = 1), start w = 0, b = 0 fixed, alpha = 0.10. Step 1 turns the class weights into one weight per record.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef record_weights(labels, class_weights):\n    \"\"\"Return a list with the class weight of each record's label, in the same order.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `record_weights(labels, class_weights)`.\n- `labels` is a list of 0 and 1. `class_weights` is a dict, for example `{0: 1.0, 1: 99.0}`.\n- Return a list with one weight per record: `class_weights[label]` for each label, in the same order.\n- Expected for the batch CW-A (y = 0), CW-D (y = 1): `[1.0, 99.0]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "weighted_gradient",
+      "title": "Step 2. The weighted mean gradient divides by the sum of the weights",
+      "spec": "Write `weighted_gradient(gradients, weights)`.\n- Both lists have one value per record, in the same order.\n- Return `sum(a_i * g_i) / sum(a_i)`.\n- Divide by the sum of the weights, not by the number of records. Then multiplying all weights by the same factor (for example 2 and 198 instead of 1 and 99) gives the same G.\n- Expected for the gradients `[+0.50, -1.00]`: weights `[1, 1]` give `-0.25`; weights `[1, 99]` give `-0.985`.",
+      "hints": [
+        "`sum(a * g for a, g in zip(weights, gradients))` is the numerator.",
+        "The denominator is `sum(weights)`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A class weight in the update\"). Write only Step 2.\n\nContext: A logistic model with one feature f: p = 1 / (1 + exp(-(w * f + b))). Training updates w with w - alpha * G, where G is the mean gradient of the batch. Class weights (accepted 1, damaged 99) make the damaged records count more. A two-record batch: CW-A (f = 1, y = 0) and CW-D (f = 2, y = 1), start w = 0, b = 0 fixed, alpha = 0.10. Step 2 averages the per-record gradients with the record weights.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef weighted_gradient(gradients, weights):\n    \"\"\"Return sum(a_i * g_i) / sum(a_i): the weighted mean gradient of the batch.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `weighted_gradient(gradients, weights)`.\n- Both lists have one value per record, in the same order.\n- Return `sum(a_i * g_i) / sum(a_i)`.\n- Divide by the sum of the weights, not by the number of records. Then multiplying all weights by the same factor (for example 2 and 198 instead of 1 and 99) gives the same G.\n- Expected for the gradients `[+0.50, -1.00]`: weights `[1, 1]` give `-0.25`; weights `[1, 99]` give `-0.985`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "one_update",
+      "title": "Step 3. One weighted update of w",
+      "spec": "Write `one_update(w, b, alpha, batch, class_weights)`.\n- `batch` is a list of dicts with the keys `f` and `y`. b stays fixed.\n- For each record, compute `p = probability(w, b, f)` and the gradient `record_gradient(p, y, f)` (both given), all from the OLD w.\n- Get the record weights with Step 1 and the weighted mean gradient G with Step 2.\n- Return the new weight `w - alpha * G`.\n- Expected from w = 0 with alpha 0.10: weights 1 : 1 give `0.025`; weights 1 : 99 give `0.0985`.",
+      "hints": [
+        "First a list of the gradients, then a list of the weights, then G.",
+        "The minus sign: a negative G makes w larger."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A class weight in the update\"). Write only Step 3.\n\nContext: A logistic model with one feature f: p = 1 / (1 + exp(-(w * f + b))). Training updates w with w - alpha * G, where G is the mean gradient of the batch. Class weights (accepted 1, damaged 99) make the damaged records count more. A two-record batch: CW-A (f = 1, y = 0) and CW-D (f = 2, y = 1), start w = 0, b = 0 fixed, alpha = 0.10. Step 3 combines the steps into one parameter update with class weights.\n\nThe file already has these lines (outside Step 3):\n```python\ndef probability(w, b, f): ...  # given: 1 / (1 + exp(-(w * f + b)))\ndef record_gradient(p, y, f): ...  # given: (p - y) * f\ndef record_weights(labels, class_weights): ...  # Step 1\ndef weighted_gradient(gradients, weights): ...  # Step 2\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef one_update(w, b, alpha, batch, class_weights):\n    \"\"\"Do one weighted gradient step for w (b stays fixed). Return the new w.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `one_update(w, b, alpha, batch, class_weights)`.\n- `batch` is a list of dicts with the keys `f` and `y`. b stays fixed.\n- For each record, compute `p = probability(w, b, f)` and the gradient `record_gradient(p, y, f)` (both given), all from the OLD w.\n- Get the record weights with Step 1 and the weighted mean gradient G with Step 2.\n- Return the new weight `w - alpha * G`.\n- Expected from w = 0 with alpha 0.10: weights 1 : 1 give `0.025`; weights 1 : 99 give `0.0985`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the output. The per-record gradients are +0.50 (CW-A) and -1.00 (CW-D). Unweighted: G = -0.25 and w_new = 0.025. Weighted 1 : 99: G = -0.985 and w_new = 0.0985. In the table after the update, both probabilities are higher with weights: 0.5246 and 0.5491.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "^(?!\\s*[\\\"']{3})(?:.*(?:sum\\s*\\(\\s*weights\\s*\\)|/))",
+      "question": "Click the line in Step 2 that divides by the sum of the weights.",
+      "wrong": "Not this line. Look in Step 2 for the division.",
+      "explain": "Dividing by sum(weights) makes G a weighted mean. With 1 : 99 the damaged record decides 99% of G."
+    },
+    {
+      "type": "choice",
+      "question": "Why does p of the accepted record CW-A rise after the weighted update?",
+      "options": [
+        "Because its label changed.",
+        "Because both records share one weight w. The damaged record pushes w up, and this raises every score with f > 0.",
+        "Because the class weight of CW-A is 99.",
+        "Because the bias changed."
+      ],
+      "answer": 1,
+      "explain": "There is only one w. A larger w raises w * f for every panel. This is why more weight on defects can also send more accepted panels to review."
+    },
+    {
+      "type": "choice",
+      "question": "Do the class weights set the final cutoff for REVIEW?",
+      "options": [
+        "Yes, a weight of 99 means the cutoff 0.01.",
+        "No. Weights change the learning objective and the updates. The cutoff is chosen later, on validation, with the model frozen.",
+        "Yes, the cutoff becomes 1 / 99.",
+        "No, there is no cutoff with class weights."
+      ],
+      "answer": 1,
+      "explain": "Weights act during training. The cutoff acts on the scores of the frozen model. They are two different controls."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. You can run it and compare its output with yours.",
+    "line_text": "return total / len(gradients)  # average over the batch",
+    "wrong_line": "Not this line. Compare each function with the spec of its step. Look at what G is divided by.",
+    "question": "What does this mistake break?",
+    "options": [
+      "The record weights are swapped.",
+      "G is divided by the number of records (2), not by the sum of the weights (100): G = -49.25 and w jumps to 4.925.",
+      "The update goes the wrong way.",
+      "Nothing: 1 + 99 = 2."
+    ],
+    "answer": 1,
+    "explain": "The weighted sum is -98.5. Divided by 2 records it gives -49.25, 50 times too large. The step is then 50 times too large, and both probabilities jump close to 1. Unweighted, the mistake is invisible, because then the sum of the weights equals the number of records. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Multiply both class weights by 2: set `CLASS_WEIGHTS = {0: 2.0, 1: 198.0}`. Then run the program again.",
+    "find": "^CLASS_WEIGHTS = \\{0: 1\\.0, 1: 99\\.0\\}",
+    "replace": "CLASS_WEIGHTS = {0: 2.0, 1: 198.0}",
+    "restore_find": "^CLASS_WEIGHTS = \\{0: 2\\.0, 1: 198\\.0\\}",
+    "restore_replace": "CLASS_WEIGHTS = {0: 1.0, 1: 99.0}",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "G doubles and w_new doubles.",
+      "Only the printed record weights. G, w_new and the probabilities stay the same.",
+      "G halves.",
+      "The unweighted row changes."
+    ],
+    "answer": 1,
+    "explain": "G = sum(a g) / sum(a). Multiplying all weights by 2 multiplies the numerator and the denominator by 2, so G stays -0.985. Only the ratio between the class weights matters for this weighted mean."
+  },
+  "explain": {
+    "prompt": "How does a class weight change one training update? Answer in one sentence.",
+    "model_answer": "The class weight multiplies each record's gradient before the batch average, which is divided by the sum of the weights, so the rare class decides more of G and the update moves the shared weight w further, which changes the scores of all panels.",
+    "self_check": [
+      "I said that the weight multiplies each record's gradient.",
+      "I said that the average divides by the sum of the weights.",
+      "I said that the shared w changes the scores of all panels, also the accepted ones."
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "49_contrast_and_direction",
+  "title": "Contrast h = |s1 - s2| and direction d = s1 - s2 recover what the mean hides",
+  "short": "Contrast and direction",
+  "minutes": "6 to 8",
+  "part": "Three features",
+  "order": 49,
+  "summary": "The mean f = (s1 + s2) / 2 gives P201, P202, P204 and P205 the same input. You add two features from the same two readings: the contrast h = |s1 - s2| and the signed direction d = s1 - s2. Then you show that f and d give back both readings. The three features describe the two readings; they are not new sensors.",
+  "terms": [
+    "f: the mean of the two readings, (s1 + s2) / 2.",
+    "h: the contrast magnitude, |s1 - s2|. It is never negative.",
+    "d: the signed direction, s1 - s2 (first reading minus second reading). It can be negative.",
+    "Input of the model: the values that the model receives for one panel, here (f, h, d)."
+  ],
+  "predict": {
+    "question": "P201 has the readings (2, 4) and is accepted. P205 has the readings (4, 2) and is damaged. Which of the features f = (s1 + s2) / 2, h = |s1 - s2| and d = s1 - s2 are different for these two panels?",
+    "options": [
+      {
+        "id": "f",
+        "text": "f only"
+      },
+      {
+        "id": "h",
+        "text": "h only"
+      },
+      {
+        "id": "d",
+        "text": "d only"
+      },
+      {
+        "id": "none",
+        "text": "none"
+      }
+    ],
+    "answer": "d",
+    "result": "Only d is different: P201 has d = -2 and P205 has d = +2. Both have f = 3 and h = 2. Only the direction tells the model that the bright reading is the first one on P205."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "contrast",
+      "title": "Step 1. Contrast h = |s1 - s2|",
+      "spec": "Write `contrast(s1, s2)`.\n- Return the contrast magnitude `h = |s1 - s2|`, the size of the difference between the two readings. It is never negative.\n- Expected: P201 (2, 4) gives `2`, P204 (1, 5) gives `4`, P205 (4, 2) gives `2`.",
+      "hints": [
+        "Python has `abs()` for the absolute value.",
+        "(2, 4) and (4, 2) must give the same h = 2."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Contrast and direction\"). Write only Step 1.\n\nContext: Each validation panel has two brightness readings (s1, s2). The mean f = (s1 + s2) / 2 is the same (3.0) for four panels with different labels. Two more features are made from the same two readings: the contrast h and the direction d. Step 1 measures how different the two readings are, without the sign.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef contrast(s1, s2):\n    \"\"\"Return the contrast magnitude h = |s1 - s2|.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `contrast(s1, s2)`.\n- Return the contrast magnitude `h = |s1 - s2|`, the size of the difference between the two readings. It is never negative.\n- Expected: P201 (2, 4) gives `2`, P204 (1, 5) gives `4`, P205 (4, 2) gives `2`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "direction",
+      "title": "Step 2. Direction d = s1 - s2",
+      "spec": "Write `direction(s1, s2)`.\n- Return the signed direction `d = s1 - s2`: the first reading minus the second reading. Keep the sign.\n- Expected: P201 (2, 4) gives `-2`, P204 (1, 5) gives `-4`, P205 (4, 2) gives `+2`.",
+      "hints": [
+        "Do not use abs() here: the sign is the information that h does not have.",
+        "(2, 4) and (4, 2) must give different values: -2 and +2."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Contrast and direction\"). Write only Step 2.\n\nContext: Each validation panel has two brightness readings (s1, s2). The mean f = (s1 + s2) / 2 is the same (3.0) for four panels with different labels. Two more features are made from the same two readings: the contrast h and the direction d. Step 2 measures which reading is brighter, with the sign.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef direction(s1, s2):\n    \"\"\"Return the signed direction d = s1 - s2 (first reading minus second reading).\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `direction(s1, s2)`.\n- Return the signed direction `d = s1 - s2`: the first reading minus the second reading. Keep the sign.\n- Expected: P201 (2, 4) gives `-2`, P204 (1, 5) gives `-4`, P205 (4, 2) gives `+2`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "readings_from",
+      "title": "Step 3. Get both readings back from f and d",
+      "spec": "Write `readings_from(f, d)`.\n- Inputs: the mean `f = (s1 + s2) / 2` and the direction `d = s1 - s2`.\n- Return the tuple `(s1, s2)`: `s1 = f + d / 2` and `s2 = f - d / 2`.\n- Expected: `readings_from(3.0, -2.0)` gives `(2.0, 4.0)` (P201). `readings_from(3.0, 2.0)` gives `(4.0, 2.0)` (P205).",
+      "hints": [
+        "Add the two equations f = (s1 + s2) / 2 and d / 2 = (s1 - s2) / 2: you get s1.",
+        "Check with P201: f = 3, d = -2 gives s1 = 3 - 1 = 2 and s2 = 3 + 1 = 4."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Contrast and direction\"). Write only Step 3.\n\nContext: Each validation panel has two brightness readings (s1, s2). The mean f = (s1 + s2) / 2 is the same (3.0) for four panels with different labels. Two more features are made from the same two readings: the contrast h and the direction d. Step 3 shows that f and d keep all the information of the two readings.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef readings_from(f, d):\n    \"\"\"Return the two readings (s1, s2) from the mean f and the direction d.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `readings_from(f, d)`.\n- Inputs: the mean `f = (s1 + s2) / 2` and the direction `d = s1 - s2`.\n- Return the tuple `(s1, s2)`: `s1 = f + d / 2` and `s2 = f - d / 2`.\n- Expected: `readings_from(3.0, -2.0)` gives `(2.0, 4.0)` (P201). `readings_from(3.0, 2.0)` gives `(4.0, 2.0)` (P205).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read the table: P201, P202, P204 and P205 all have f = 3.0, but h and d differ. P201 (h 2, d -2) and P205 (h 2, d +2) differ only in d. P201 and P204 differ in h (2 and 4). The last column gives back the original readings from f and d. With (f, h, d) no accepted panel has the same input as a damaged one.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "-",
+      "question": "Click the line in your code that keeps the sign of the difference.",
+      "wrong": "Not this line. Look in Step 2 for the subtraction without abs().",
+      "explain": "Only d keeps the sign. Without it, (2, 4) and (4, 2) look the same, and P201 (accepted) and P205 (damaged) collide again."
+    },
+    {
+      "type": "choice",
+      "question": "Are f, h and d three independent sensor observations?",
+      "options": [
+        "Yes. Each one adds a new measurement of the panel.",
+        "No. They are three descriptions of the same two readings. f and d give back both readings.",
+        "Yes, because h and d have different values.",
+        "No, because h is always equal to d."
+      ],
+      "answer": 1,
+      "explain": "Your Step 3 rebuilds (s1, s2) from f and d. So h = |d| adds no new information about the panel. It adds a different description that a linear score can use: the size of the difference without its sign."
+    },
+    {
+      "type": "choice",
+      "question": "Why can the model now give P201 and P204 different scores?",
+      "options": [
+        "Because their means are different.",
+        "Because their inputs differ: h is 2 for P201 and 4 for P204 (and d is -2 and -4).",
+        "Because the model sees the labels.",
+        "Because the cutoff changed."
+      ],
+      "answer": 1,
+      "explain": "Different inputs can get different scores. Training must still learn which differences predict damage. The features only make the differences visible."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error. It has one mistake. Look at the end of its output: one collision is still there.",
+    "line_text": "return abs(s1 - s2)  # signed difference",
+    "wrong_line": "Not this line. Compare each function with its docstring. Which one should keep the sign?",
+    "question": "What does this mistake break?",
+    "options": [
+      "The contrast h becomes negative.",
+      "d loses its sign, so d = h. P201 (2, 4) and P205 (4, 2) get the same input (3, 2, 2) and collide.",
+      "The mean f is wrong.",
+      "Nothing: the same panels are reported."
+    ],
+    "answer": 1,
+    "explain": "The docstring says d keeps the sign. With abs(), d is a copy of h, and the direction is lost. P201 and P205 get the same input again, so no model can separate them. The check of Step 2 finds it.",
+    "failing_step": 2
+  },
+  "change": {
+    "task": "Give the model only f and h: in the given numbers, set `USE = (\"f\", \"h\")`. Then run the program again.",
+    "find": "^USE = \\(\"f\", \"h\", \"d\"\\)",
+    "replace": "USE = (\"f\", \"h\")",
+    "restore_find": "^USE = \\(\"f\", \"h\"\\)",
+    "restore_replace": "USE = (\"f\", \"h\", \"d\")",
+    "question": "Compare the two outputs. What changed at the end?",
+    "options": [
+      "Nothing: f and h separate all panels.",
+      "P201 (accepted) and P205 (damaged) have the same input again: (3, 2).",
+      "P201 and P204 collide again.",
+      "All four f = 3 panels collide again."
+    ],
+    "answer": 1,
+    "explain": "Without d, the model cannot tell (2, 4) from (4, 2). The contrast h separates P201 from P204, but only the direction d separates P201 from P205. Each feature keeps a different clue."
+  },
+  "explain": {
+    "prompt": "What does d = s1 - s2 keep that h = |s1 - s2| loses? Answer in one sentence.",
+    "model_answer": "d keeps the sign, so it says which of the two readings is brighter, and this separates P201 (2, 4) from P205 (4, 2), which have the same f = 3 and the same h = 2.",
+    "self_check": [
+      "I said that d keeps the sign and h does not.",
+      "I said that the sign says which reading is brighter.",
+      "I used P201 and P205 (same f and h, different d) as the example."
+    ]
+  }
+}

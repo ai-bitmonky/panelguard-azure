@@ -57,3 +57,10 @@ After the code, add a short section **"Before you run this"** that lists:
 3. **Network calls**: every host or URL it contacts (or "none").
 4. **Dependencies**: new packages or tools (or "none").
 5. **Permissions**: identities, Azure roles, app roles or OS rights it needs (or "none").
+
+## Concept build cards (`concepts/**`)
+Small build tasks for students. Full rules: `.github/instructions/concepts.instructions.md`. Coach agent: `concept-coach`.
+* Write only the step the student asks for, inside `# STEP n` ... `# END STEP n` of `starter.py`. One short comment on
+  each line. Then ask the student one question about the code.
+* Never edit `checks.py` or `test_steps.py`, never open or copy `solutions/`, and never name the line with the planted
+  mistake in `buggy.py`.

@@ -1,0 +1,144 @@
+{
+  "id": "05_split_by_panel",
+  "title": "Split the physical panels, not their photographs",
+  "short": "Split by physical panel",
+  "minutes": "6 to 8",
+  "part": "One feature",
+  "order": 5,
+  "summary": "One physical panel can have several photographs: view A, view B, later also augmented copies. You group the photos by their panel id, give every photo the split of its panel, and write a check that finds leakage: one physical panel with photos in more than one split.",
+  "terms": [
+    "Physical panel: one real panel with one panel id, for example P101.",
+    "Photo: one image of a panel. One panel can have several photos (view A, view B).",
+    "Split: the set that a record belongs to: train, validation or test.",
+    "Train: adjusts w and b. Validation: chooses the settings and the cutoff. Test: judges the frozen procedure.",
+    "Leakage: one physical panel has photos in more than one split. Then the test contains a panel that the model already knows."
+  ],
+  "predict": {
+    "question": "A tool splits the photos, not the panels. It puts view A of P101 into train and view B of P101 into test. Can the two views of P101 be placed in different splits?",
+    "options": [
+      {
+        "id": "yes",
+        "text": "Yes, because they are two different photos."
+      },
+      {
+        "id": "no",
+        "text": "No, because they show the same physical panel."
+      }
+    ],
+    "answer": "no",
+    "result": "No. Both views show the same physical panel P101. When view A is in train and view B is in test, the test contains a panel that the model already saw in training. Your check in Part 3 reports P101 as leaked. Keep all views and later augmented copies of a panel together."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "name": "group_by_panel",
+      "title": "Step 1. Group the photos by physical panel",
+      "spec": "Write `group_by_panel(photos)`.\n- Input: `photos`, a list of dicts with the keys `\"photo\"`, `\"panel\"` and `\"view\"`.\n- Return a dict: panel id -> list of the photo ids of that panel, in the order of `photos`.\n- Expected with the given photos: `{\"P101\": [\"IMG-1\", \"IMG-2\"], \"P201\": [\"IMG-3\"], \"P301\": [\"IMG-4\", \"IMG-5\"]}`.",
+      "hints": [
+        "Start with an empty dict. For each photo, add its photo id to the list of its panel.",
+        "`groups.setdefault(panel_id, [])` returns the list of the panel and creates it the first time. Do not replace the list: append to it."
+      ],
+      "check": "check_1",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Split by physical panel\"). Write only Step 1.\n\nContext: A list of photos of inspected panels. Each photo is a dict with the keys \"photo\" (the photo id), \"panel\" (the panel id of the physical panel) and \"view\". One physical panel can have several photos. Each physical panel must be in exactly one split: train, validation or test. Step 1 groups the photo ids by the panel id of their physical panel.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef group_by_panel(photos):\n    \"\"\"Return a dict: panel id -> list of the photo ids of that panel, in the order of photos.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `group_by_panel(photos)`.\n- Input: `photos`, a list of dicts with the keys `\"photo\"`, `\"panel\"` and `\"view\"`.\n- Return a dict: panel id -> list of the photo ids of that panel, in the order of `photos`.\n- Expected with the given photos: `{\"P101\": [\"IMG-1\", \"IMG-2\"], \"P201\": [\"IMG-3\"], \"P301\": [\"IMG-4\", \"IMG-5\"]}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 2,
+      "name": "assign_splits",
+      "title": "Step 2. Every photo gets the split of its panel",
+      "spec": "Write `assign_splits(photos, split_of_panel)`.\n- `split_of_panel`: a dict panel id -> split, for example `{\"P101\": \"train\", ...}`.\n- Return a dict: photo id -> split. The split of a photo is the split of its panel.\n- Expected: `IMG-1` and `IMG-2` (both P101) get `\"train\"`, `IMG-3` gets `\"validation\"`, `IMG-4` and `IMG-5` get `\"test\"`.",
+      "hints": [
+        "Look up the split with the panel id of the photo, not with the photo id.",
+        "One loop over `photos` is enough: `result[photo[\"photo\"]] = ...`."
+      ],
+      "check": "check_2",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Split by physical panel\"). Write only Step 2.\n\nContext: A list of photos of inspected panels. Each photo is a dict with the keys \"photo\" (the photo id), \"panel\" (the panel id of the physical panel) and \"view\". One physical panel can have several photos. Each physical panel must be in exactly one split: train, validation or test. Step 2 gives every photo the split of its physical panel, so all views of a panel stay together.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef assign_splits(photos, split_of_panel):\n    \"\"\"Return a dict: photo id -> split. Every photo gets the split of its physical panel.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `assign_splits(photos, split_of_panel)`.\n- `split_of_panel`: a dict panel id -> split, for example `{\"P101\": \"train\", ...}`.\n- Return a dict: photo id -> split. The split of a photo is the split of its panel.\n- Expected: `IMG-1` and `IMG-2` (both P101) get `\"train\"`, `IMG-3` gets `\"validation\"`, `IMG-4` and `IMG-5` get `\"test\"`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    },
+    {
+      "id": 3,
+      "name": "leaked_panels",
+      "title": "Step 3. Find leakage: one panel in two splits",
+      "spec": "Write `leaked_panels(photos, photo_splits)`.\n- `photo_splits`: a dict photo id -> split. It can come from any tool, also from a tool that split the photos and not the panels.\n- Return the sorted list of the panel ids whose photos are in more than one split. Any two different splits count: train and validation, train and test, validation and test.\n- Use `group_by_panel` from Step 1 to get the photos of each panel.\n- Expected: with the split from Step 2, `[]`. With `PHOTO_SHUFFLE_SPLIT`, `[\"P101\"]`.",
+      "hints": [
+        "For each panel, make the set of the splits of its photos. A set keeps each split only once.",
+        "A panel leaks when its set of splits has more than one element. Return `sorted(...)` of these panel ids."
+      ],
+      "check": "check_3",
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Split by physical panel\"). Write only Step 3.\n\nContext: A list of photos of inspected panels. Each photo is a dict with the keys \"photo\" (the photo id), \"panel\" (the panel id of the physical panel) and \"view\". One physical panel can have several photos. Each physical panel must be in exactly one split: train, validation or test. Step 3 checks any photo split for leakage.\n\nThe file already has these lines (outside Step 3):\n```python\ndef group_by_panel(photos): ...  # Step 1: returns {panel id: [photo ids]}\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef leaked_panels(photos, photo_splits):\n    \"\"\"Return the sorted panel ids whose photos are in more than one split.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `leaked_panels(photos, photo_splits)`.\n- `photo_splits`: a dict photo id -> split. It can come from any tool, also from a tool that split the photos and not the panels.\n- Return the sorted list of the panel ids whose photos are in more than one split. Any two different splits count: train and validation, train and test, validation and test.\n- Use `group_by_panel` from Step 1 to get the photos of each panel.\n- Expected: with the split from Step 2, `[]`. With `PHOTO_SHUFFLE_SPLIT`, `[\"P101\"]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+    }
+  ],
+  "prove": "Read Parts 1 to 3 of the output. Part 2 splits by panel: both photos of P101 are in train, both photos of P301 are in test, and no panel leaks. Part 3 uses the photo split of a tool: P101 has one photo in train and one in test, so it leaks.",
+  "review": [
+    {
+      "type": "line",
+      "step": 2,
+      "pattern": "split_of_panel",
+      "question": "Click the line in your code that decides the split of one photo.",
+      "wrong": "Not this line. Look in Step 2 for the line that uses split_of_panel.",
+      "explain": "The split is looked up with the panel id. So every photo of one panel gets the same split, and a split by panel cannot leak."
+    },
+    {
+      "type": "choice",
+      "question": "Later P101 gets a third photo: an augmented copy of view A (rotated). Into how many different splits can the three photos of P101 go?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "Any number, because the copy is a new photo."
+      ],
+      "answer": 0,
+      "explain": "All photos of one physical panel go into one split, also augmented copies. Your assign_splits does this, because it uses the panel id of each photo."
+    },
+    {
+      "type": "choice",
+      "question": "In PHOTO_SHUFFLE_SPLIT no photo is in two splits. Why is it still leakage?",
+      "options": [
+        "Because the test set is too small.",
+        "Because the test contains a photo of a physical panel that the model saw in training.",
+        "Because validation has only one photo.",
+        "It is not leakage."
+      ],
+      "answer": 1,
+      "explain": "Two photos of one panel look very similar. The model can recognise the panel instead of judging the surface. The test result is then better than it will be on new panels."
+    }
+  ],
+  "bug": {
+    "intro": "This is a complete version of the same program, written by an AI assistant. It runs without an error and prints the same output for the given photos. It has one mistake.",
+    "line_text": "if \"train\" in splits and \"test\" in splits:",
+    "wrong_line": "Not this line. Look at the rule that Step 3 uses to decide that a panel leaks.",
+    "question": "What does this mistake break?",
+    "options": [
+      "A panel with photos only in train is reported as leaked.",
+      "A panel with photos in train and validation is not reported. Only train plus test counts as leakage here.",
+      "The photos are grouped by view instead of by panel.",
+      "The list of leaked panels is not sorted."
+    ],
+    "answer": 1,
+    "explain": "Any two splits leak: a panel in train and validation makes the validation result too good, and the cutoff is then chosen on a familiar panel. The given photo split happens to have only a train/test leak, so the output is the same. The check of Step 3 uses a train/validation leak and finds it.",
+    "failing_step": 3
+  },
+  "change": {
+    "task": "Move P101 to validation: in the given numbers, set `\"P101\": \"validation\"` in `SPLIT_OF_PANEL`. Then run the program again.",
+    "find": "^SPLIT_OF_PANEL = \\{\"P101\": \"train\",",
+    "replace": "SPLIT_OF_PANEL = {\"P101\": \"validation\",",
+    "restore_find": "^SPLIT_OF_PANEL = \\{\"P101\": \"validation\",",
+    "restore_replace": "SPLIT_OF_PANEL = {\"P101\": \"train\",",
+    "question": "Compare the two outputs. What changed?",
+    "options": [
+      "Only IMG-1 moves to validation, so P101 leaks.",
+      "IMG-1 and IMG-2 both move to validation. Part 2 still has no leaked panel.",
+      "Part 3 changes too.",
+      "Nothing, because the split is fixed."
+    ],
+    "answer": 1,
+    "explain": "Both photos of P101 follow their panel. A split made per panel moves all views together, so it cannot leak. Part 3 does not change, because it uses the split of the other tool."
+  },
+  "explain": {
+    "prompt": "Why do we split the physical panels and not the photos? Answer in one sentence.",
+    "model_answer": "Photos of the same physical panel are almost the same data, so when they are in different splits the test contains a panel that the model already saw, and the test result is better than the result on new panels.",
+    "self_check": [
+      "I said that photos of one panel are almost the same data.",
+      "I said that a split by photo puts a known panel into the test (leakage).",
+      "I said that leakage makes the test result look better than it is on new panels."
+    ]
+  }
+}
