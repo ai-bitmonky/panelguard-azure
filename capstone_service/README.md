@@ -120,7 +120,20 @@ Every run writes `runs/<name>/` (`result.json`, `tickets.csv`, `workorders.jsonl
 
 ### How long it takes (measured on a 2-core laptop CPU)
 
-RUN_TIMES_TABLE
+| Command | Time |
+|---|---|
+| `check_setup` | 2 s |
+| `explore` (overview or one ticket) | under 1 s |
+| one stage check (S1 to S4, X1 to X3) | under 2 s |
+| `check_s05` / `check_s06` / `check_s07` / `check_s08` | 3 s / 5 s / 6 s / 5 s |
+| `status` (all checks of a finished pipeline) | 12 s |
+| a run of the 64 development tickets: first run of a chunking method (builds the index) | 8 s |
+| a run from the cached index, baseline / all options on | 6 s / 10 s |
+| the final test (40 sealed tickets) | 7 s |
+| `x1_observe --tickets 10` / `x3_agents` (64 tickets) | 4 s / 11 s |
+| the test suite `tests/capstone_service` | 4 s |
+
+The index of each chunking method is built once and cached in `runs/cache/`.
 
 ## 4. VS Code and GitHub Copilot Chat
 
