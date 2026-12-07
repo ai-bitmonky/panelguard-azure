@@ -156,8 +156,16 @@ def html_render(md: str, title: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def generate(out: Path, seed: int = SEED, internal: Path | None = None) -> dict:
-    w = WorldBuilder(seed).build()
+SELECTION = HERE / "selection.json"
+
+
+def load_selection(path=None):
+    p = Path(path) if path else SELECTION
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+
+
+def generate(out: Path, seed: int = SEED, internal: Path | None = None, selection=None) -> dict:
+    w = WorldBuilder(seed).build(selection if selection is not None else load_selection())
     out.mkdir(parents=True, exist_ok=True)
     for sub in ("docs", "docs/reports", "docs_rendered", "systems", "tickets"):
         (out / sub).mkdir(parents=True, exist_ok=True)
@@ -203,6 +211,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--check", action="store_true", help="regenerate in a temporary folder and compare")
     ap.add_argument("--internal", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--selection", default="", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.check:
         tmp = Path(tempfile.mkdtemp(prefix="world_check_"))
@@ -220,7 +229,8 @@ def main(argv=None):
             return 0
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    m = generate(Path(a.out), a.seed, Path(a.internal) if a.internal else None)
+    m = generate(Path(a.out), a.seed, Path(a.internal) if a.internal else None,
+                 load_selection(a.selection) if a.selection else None)
     print(f"World written to {a.out}: {m['documents']} documents, {m['reports']} service reports, {m['machines']} "
           f"machines, {m['dev_tickets']} development tickets, {m['final_tickets']} sealed final tickets.")
     return 0

@@ -4,15 +4,39 @@
       "type": "pickString",
       "id": "pg-principal",
       "description": "Identity the local PanelGuard MCP server acts as (synthetic directory; in Azure this comes from your Entra ID token)",
-      "options": ["agent.investigator", "qe.rahul", "op.asha", "mp.vikram", "ml.neha", "aud.meera"],
+      "options": [
+        "agent.investigator",
+        "qe.rahul",
+        "op.asha",
+        "mp.vikram",
+        "ml.neha",
+        "aud.meera"
+      ],
       "default": "agent.investigator"
+    },
+    {
+      "type": "pickString",
+      "id": "halden-principal",
+      "description": "Who the capstone's Halden Air MCP servers act for (a user of the invented world)",
+      "options": [
+        "desk.nora",
+        "plan.kofi",
+        "sup.ines",
+        "tech.joe",
+        "cust.c01",
+        "assistant"
+      ],
+      "default": "desk.nora"
     }
   ],
   "servers": {
     "panelguard-tools": {
       "type": "stdio",
       "command": "python",
-      "args": ["-m", "pg_mcp"],
+      "args": [
+        "-m",
+        "pg_mcp"
+      ],
       "cwd": "${workspaceFolder}",
       "env": {
         "PYTHONPATH": "${workspaceFolder}/src",
@@ -20,6 +44,74 @@
         "PG_TRACE_DIR": "${workspaceFolder}/.traces",
         "PG_AUDIT_PATH": "${workspaceFolder}/.audit/audit.jsonl",
         "PG_STATE_DIR": "${workspaceFolder}/.state"
+      }
+    },
+    "halden-telemetry": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "capstone_service.build.pipeline.s05_tools",
+        "--server",
+        "telemetry",
+        "--as",
+        "${input:halden-principal}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    },
+    "halden-registry": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "capstone_service.build.pipeline.s05_tools",
+        "--server",
+        "registry",
+        "--as",
+        "${input:halden-principal}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    },
+    "halden-parts": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "capstone_service.build.pipeline.s05_tools",
+        "--server",
+        "parts",
+        "--as",
+        "${input:halden-principal}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    },
+    "halden-workorders": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "capstone_service.build.pipeline.s05_tools",
+        "--server",
+        "workorders",
+        "--as",
+        "${input:halden-principal}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONIOENCODING": "utf-8"
       }
     }
   }

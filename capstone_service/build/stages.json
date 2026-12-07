@@ -1,0 +1,1075 @@
+{
+ "_about": "SINGLE SOURCE of the capstone stage pages: contracts, toy examples, specs, walkthroughs, hints, likely errors, done lists, Copilot prompts and the runner options. The stage pages (build/stages/*/README.md) are generated from this file by python -m capstone_service.build.make_stage_pages; the roadmap uses the same file.",
+ "version": 1,
+ "stages": [
+  {
+   "id": "S1",
+   "title": "Ingest and chunk",
+   "folder": "01_ingest",
+   "file": "s01_ingest",
+   "check": "check_s01",
+   "effort": "long",
+   "who": "Required",
+   "roadmap_section": "6.1",
+   "what": "Read every document of the world (manuals, bulletins, the parts catalogue, 200 service reports) and cut it into chunks that a search can find. Two ways: fixed windows of words (the baseline), and structure-aware chunks that follow the sections, keep tables whole and repair rules that a page break cut in two. Every chunk carries the metadata of its document (id, revision, status, models, variants, controllers, serial range) and the section numbers it covers.",
+   "contract": "```python\ndef parse_document(path) -> dict\ndef load_documents(docs_dir) -> list[dict]\ndef chunk_fixed(doc, size=300, overlap=100) -> list[dict]\ndef clean_lines(body) -> list[str]\ndef chunk_structure(doc, max_words=200) -> list[dict]\ndef chunk_documents(docs, method=\"fixed\") -> list[dict]\ndef write_chunks(chunks, out_jsonl) -> None\n```\nA chunk is a dict with the keys `chunk_id, doc_id, revision, title, doc_type, status, models, variants, controllers, serial_from, serial_to, sections, text`.",
+   "toy_example": "A document `SM-T1_revB.md` starts with a front matter block:\n\n```text\n---\ndoc_id: SM-T1\nrevision: B\nmodels: [T1]\nserial_from:\n---\n```\n`parse_document` gives `{\"doc_id\": \"SM-T1\", \"revision\": \"B\", \"models\": [\"T1\"], \"serial_from\": None, ..., \"body\": \"# Service manual T1 ...\", \"path\": \"SM-T1_revB.md\"}`.\n\nA body of 25 words with `chunk_fixed(doc, size=10, overlap=3)` gives 4 chunks: words 0-9, 7-16, 14-23 and 21-24 (each window starts 7 words after the previous one; the last window reaches the last word). Their ids are `SM-T1@B#000` to `SM-T1@B#003`.\n\nA rule cut by a page break:\n\n```text\nOn these machines\n\n<!-- page 3 -->\nHalden Air. SM-T1 rev B. Service manual T1. Page 3.\n\nuse valve element 2222-0009 instead.\n```\n`clean_lines` removes the marker and the running header line and keeps ONE blank line: `On these machines`, ``, `use valve element 2222-0009 instead.`",
+   "spec": "- `parse_document(path)`: the file starts with a line `---`; the front matter ends at the next `---`. Each front-matter line is `key: value`.\n  - `models`, `variants`, `controllers`: `[a, b]` becomes `[\"a\", \"b\"]`; `[]` becomes `[]`.\n  - `serial_from`, `serial_to`: a number becomes an `int`; an empty value becomes `None`.\n  - every other value is a string without surrounding spaces.\n  - `body` is everything after the second `---`, with the blank lines at its start removed; `path` is the file name.\n  - Raise `StageError` (naming the file) when the file does not start with `---`.\n- `load_documents(docs_dir)`: every `.md` file under `docs_dir` and its sub-folders (`reports/`), parsed, sorted by `(doc_id, revision)`. Raise `StageError` when the folder does not exist or holds no `.md` file.\n- Every chunk copies `doc_id, revision, title, doc_type, status, models, variants, controllers, serial_from, serial_to` from its document, and has `chunk_id = f\"{doc_id}@{revision}#{n:03d}\"` (n counts the chunks of that document from 0), `sections` and `text`.\n- `chunk_fixed(doc, size=300, overlap=100)`: `words = body.split()`. Windows start at 0, then every `size - overlap` words; stop after the first window with `start + size >= len(words)`. `text = \" \".join(words[start:start + size])`.\n  - A heading is a word `##` or `###` followed by a word like `5` or `5.2` (regex `\\d+(\\.\\d+)?`). `sections` = the number of the last heading that starts BEFORE the window (if any), then the numbers of the headings that start inside the window, without repeating the first one.\n- `clean_lines(body)`: the lines of the body; a line `<!-- page N -->` is removed, and so is the next line when it is a running header (`Halden Air. ... Page N.`). The blank lines just before and after a page break are replaced by ONE blank line.\n- `chunk_structure(doc, max_words=200)`:\n  1. Take `clean_lines(body)`. A section starts at each line that matches `^(##|###) <number> ` (regex `^(#{2,3})\\s+(\\d+(?:\\.\\d+)?)\\s`); the lines before the first such heading form a section without number.\n  2. A section whose own text has fewer than 12 words (count the words of its lines that do not start with `#`) is joined to the NEXT section: its lines, a blank line, then the next section's lines. The joined section takes the number of the next one. The last section is never joined.\n  3. Split each section into blocks (runs of non-blank lines). Normally the whole section is one chunk.\n  4. A table block (starts with `|`) with more than 3 lines and more than `max_words` words is split: the first two lines are the header; the rows are grouped (rows next to each other with the same first cell stay together). Fill a piece with whole groups; when the next group would make header + piece longer than `max_words` words, close the current chunk (the blocks so far plus header + piece) and start a new chunk with the section's last heading line; the header is repeated in every piece.\n  5. `text` = the blocks joined with a blank line (`\"\\n\\n\"`), the lines of a block joined with `\"\\n\"`. `sections` = `[section number]`, or `[]` for a section without number.\n- `chunk_documents(docs, method)`: all chunks of all documents with `chunk_fixed` (`fixed`) or `chunk_structure` (`structure`), with their default sizes, sorted by `chunk_id`. Another method: `StageError`.\n- `write_chunks(chunks, out_jsonl)`: one `json.dumps(chunk, sort_keys=True)` per line; create the folder.",
+   "walkthrough": [
+    "parse_document: read the file as UTF-8. If it does not start with ---, raise StageError with the file name.",
+    "Split the text into three parts at the first two --- marks: before, front matter, body.",
+    "For each front-matter line, split at the first colon into key and value and strip both. Convert lists and serial numbers as the spec says. Add body (without its leading blank lines) and path.",
+    "load_documents: check the folder, collect every .md file with rglob, parse each one, sort by (doc_id, revision).",
+    "chunk_fixed: split the body into words. Find the headings once (position and number). Make the windows and, for each, the sections list and the chunk dict.",
+    "clean_lines: walk through the lines; at a page marker skip it and its header line, drop the blank lines around the break and put back exactly one blank line.",
+    "chunk_structure: cut the cleaned lines into sections at the headings; join the short sections forward.",
+    "For each section, cut it into blocks; split only long tables (by row groups, header repeated); join blocks into chunk text.",
+    "Number the chunks of the document from 0 and add the metadata.",
+    "chunk_documents and write_chunks; then run the check. The last two checks compare your chunks of the real world with the expected ones, chunk by chunk."
+   ],
+   "hints": [
+    "`text.split(\"---\", 2)` gives the three parts of a document; `Path(docs_dir).rglob(\"*.md\")` finds the files in sub-folders too.",
+    "For the fixed windows, a `while True` loop with `start += size - overlap` and a `break` when `start + size >= len(words)` gives exactly the windows of the spec.",
+    "For the structure chunks, first write a small helper that turns a list of lines into blocks, and one that groups table rows by their first cell (`row.strip(\"|\").split(\"|\")[0].strip()`)."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'serial_from is '51234'; it must be the number 51234'",
+     "cause": "values kept as text",
+     "fix": "convert serial_from and serial_to with int(), empty to None"
+    },
+    {
+     "you_see": "'models/variants must be lists'",
+     "cause": "the text '[T1]' kept as it is",
+     "fix": "strip the brackets, split at commas, strip each item, drop empty items"
+    },
+    {
+     "you_see": "'The report in the sub-folder reports/ is missing'",
+     "cause": "glob('*.md') only looks in the top folder",
+     "fix": "use rglob('*.md')"
+    },
+    {
+     "you_see": "'The last words are missing'",
+     "cause": "the loop stops when the next window would pass the end",
+     "fix": "make windows until one reaches the last word (start + size >= number of words)"
+    },
+    {
+     "you_see": "'One window too many'",
+     "cause": "the loop makes another window after the last word was reached",
+     "fix": "break right after the window with start + size >= number of words"
+    },
+    {
+     "you_see": "'sections of the second chunk is []'",
+     "cause": "only headings inside the window are listed",
+     "fix": "start the list with the last heading before the window"
+    },
+    {
+     "you_see": "'The running header line ... is still in the text'",
+     "cause": "only the page marker was removed",
+     "fix": "also skip the line after the marker when it is a 'Halden Air. ... Page N.' line"
+    },
+    {
+     "you_see": "'A section with fewer than 12 words ... is joined to the NEXT section'",
+     "cause": "short sections kept alone, or joined to the previous one",
+     "fix": "carry the short section's lines forward into the next section"
+    },
+    {
+     "you_see": "'The two rows of E-100 were split apart'",
+     "cause": "the table was split row by row",
+     "fix": "group the rows by their first cell before you fill the pieces"
+    },
+    {
+     "you_see": "'fixed: chunk SM-H55@G#003 differs from the expected chunk'",
+     "cause": "a small difference in the rules (step, join, blank lines)",
+     "fix": "run your chunker on that document and compare its text with the spec, rule by rule"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s01` shows all checks pass.",
+    "You looked at the chunks of one manual in both methods (write_chunks to a file and open it).",
+    "You can explain why a rule cut by a page break cannot be read in a fixed chunk."
+   ],
+   "copilot_prompt": "I am building stage S1 (Ingest and chunk) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s01_ingest.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\ndef parse_document(path) -> dict\ndef load_documents(docs_dir) -> list[dict]\ndef chunk_fixed(doc, size=300, overlap=100) -> list[dict]\ndef clean_lines(body) -> list[str]\ndef chunk_structure(doc, max_words=200) -> list[dict]\ndef chunk_documents(docs, method=\"fixed\") -> list[dict]\ndef write_chunks(chunks, out_jsonl) -> None\n```\nA chunk is a dict with the keys `chunk_id, doc_id, revision, title, doc_type, status, models, variants, controllers, serial_from, serial_to, sections, text`.\n\nSpec:\n- `parse_document(path)`: the file starts with a line `---`; the front matter ends at the next `---`. Each front-matter line is `key: value`.\n  - `models`, `variants`, `controllers`: `[a, b]` becomes `[\"a\", \"b\"]`; `[]` becomes `[]`.\n  - `serial_from`, `serial_to`: a number becomes an `int`; an empty value becomes `None`.\n  - every other value is a string without surrounding spaces.\n  - `body` is everything after the second `---`, with the blank lines at its start removed; `path` is the file name.\n  - Raise `StageError` (naming the file) when the file does not start with `---`.\n- `load_documents(docs_dir)`: every `.md` file under `docs_dir` and its sub-folders (`reports/`), parsed, sorted by `(doc_id, revision)`. Raise `StageError` when the folder does not exist or holds no `.md` file.\n- Every chunk copies `doc_id, revision, title, doc_type, status, models, variants, controllers, serial_from, serial_to` from its document, and has `chunk_id = f\"{doc_id}@{revision}#{n:03d}\"` (n counts the chunks of that document from 0), `sections` and `text`.\n- `chunk_fixed(doc, size=300, overlap=100)`: `words = body.split()`. Windows start at 0, then every `size - overlap` words; stop after the first window with `start + size >= len(words)`. `text = \" \".join(words[start:start + size])`.\n  - A heading is a word `##` or `###` followed by a word like `5` or `5.2` (regex `\\d+(\\.\\d+)?`). `sections` = the number of the last heading that starts BEFORE the window (if any), then the numbers of the headings that start inside the window, without repeating the first one.\n- `clean_lines(body)`: the lines of the body; a line `<!-- page N -->` is removed, and so is the next line when it is a running header (`Halden Air. ... Page N.`). The blank lines just before and after a page break are replaced by ONE blank line.\n- `chunk_structure(doc, max_words=200)`:\n  1. Take `clean_lines(body)`. A section starts at each line that matches `^(##|###) <number> ` (regex `^(#{2,3})\\s+(\\d+(?:\\.\\d+)?)\\s`); the lines before the first such heading form a section without number.\n  2. A section whose own text has fewer than 12 words (count the words of its lines that do not start with `#`) is joined to the NEXT section: its lines, a blank line, then the next section's lines. The joined section takes the number of the next one. The last section is never joined.\n  3. Split each section into blocks (runs of non-blank lines). Normally the whole section is one chunk.\n  4. A table block (starts with `|`) with more than 3 lines and more than `max_words` words is split: the first two lines are the header; the rows are grouped (rows next to each other with the same first cell stay together). Fill a piece with whole groups; when the next group would make header + piece longer than `max_words` words, close the current chunk (the blocks so far plus header + piece) and start a new chunk with the section's last heading line; the header is repeated in every piece.\n  5. `text` = the blocks joined with a blank line (`\"\\n\\n\"`), the lines of a block joined with `\"\\n\"`. `sections` = `[section number]`, or `[]` for a section without number.\n- `chunk_documents(docs, method)`: all chunks of all documents with `chunk_fixed` (`fixed`) or `chunk_structure` (`structure`), with their default sizes, sorted by `chunk_id`. Another method: `StageError`.\n- `write_chunks(chunks, out_jsonl)`: one `json.dumps(chunk, sort_keys=True)` per line; create the folder.\n\nToy example:\nA document `SM-T1_revB.md` starts with a front matter block:\n\n```text\n---\ndoc_id: SM-T1\nrevision: B\nmodels: [T1]\nserial_from:\n---\n```\n`parse_document` gives `{\"doc_id\": \"SM-T1\", \"revision\": \"B\", \"models\": [\"T1\"], \"serial_from\": None, ..., \"body\": \"# Service manual T1 ...\", \"path\": \"SM-T1_revB.md\"}`.\n\nA body of 25 words with `chunk_fixed(doc, size=10, overlap=3)` gives 4 chunks: words 0-9, 7-16, 14-23 and 21-24 (each window starts 7 words after the previous one; the last window reaches the last word). Their ids are `SM-T1@B#000` to `SM-T1@B#003`.\n\nA rule cut by a page break:\n\n```text\nOn these machines\n\n<!-- page 3 -->\nHalden Air. SM-T1 rev B. Service manual T1. Page 3.\n\nuse valve element 2222-0009 instead.\n```\n`clean_lines` removes the marker and the running header line and keeps ONE blank line: `On these machines`, ``, `use valve element 2222-0009 instead.`\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S2",
+   "title": "Index",
+   "folder": "02_index",
+   "file": "s02_index",
+   "check": "check_s02",
+   "effort": "medium",
+   "who": "Required",
+   "roadmap_section": "6.2",
+   "what": "Make the chunks searchable in two ways: a vector index (each chunk becomes a vector from the embedding model; Qdrant finds the closest vectors) and a keyword index (BM25 counts the query words in each chunk, rare words count more). Qdrant runs in local mode inside Python: no server, nothing to install. The index folder holds everything, so a run builds it once and loads it after that.",
+   "contract": "```python\nclass Index  # given: folder, chunks, embedder, client, bm25; close()\ndef index_text(chunk) -> str\ndef build_index(chunks, index_dir) -> dict\ndef make_collection(chunks, vecs)  # a qdrant_client.QdrantClient\ndef load_index(index_dir) -> Index\ndef bm25_scores(index, query) -> np.ndarray\ndef vector_search(index, query, limit, positions=None) -> list[tuple[int, float]]\n```\nConstants: `COLLECTION = \"chunks\"`, `K1 = 1.2`, `B = 0.75`.",
+   "toy_example": "Three chunks with the index texts `oil cooler fins`, `separator element`, `oil filter element`. For the query `oil element`: `oil` is in 2 of 3 chunks, `element` in 2 of 3, so each has `idf = log(1 + (3 - 2 + 0.5) / (2 + 0.5)) = 0.47`. The third chunk contains both words and gets the highest BM25 score. `vector_search(index, \"oil element\", 2)` returns two `(position, score)` pairs, the closest first, for example `[(2, 0.83), (0, 0.41)]`.",
+   "spec": "- `index_text(chunk)` = `f\"{chunk['title']}\\n{chunk['text']}\"`. Both indexes use this text.\n- `build_index(chunks, index_dir)`:\n  - `StageError` when there are no chunks, or when the chunk ids are not sorted (the position of a chunk in the list is its id in every index).\n  - Remove `index_dir` if it exists, create it, write `chunks.jsonl` (one `json.dumps(c, sort_keys=True)` per line).\n  - `emb = get_embedder().fit(texts)` on the index texts of ALL chunks, in order; `emb.save(index_dir / \"embedder.npz\")`; `vecs = emb.embed(texts)`; `np.save(index_dir / \"vectors.npy\", vecs)`.\n  - BM25 statistics in `bm25.json`: `n` (number of chunks), `doc_len` (number of `keyword_terms` of each index text), `avgdl` (their mean), `df` (for each term, the number of chunks that contain it).\n  - `meta.json` = `{\"n_chunks\": n, \"embedder\": emb.name, \"dim\": vecs.shape[1]}`; return it.\n- `make_collection(chunks, vecs)`: `QdrantClient(\":memory:\")`; a collection `chunks` with `VectorParams(size=dim, distance=Distance.COSINE)`; one `PointStruct` per chunk with `id = position`, the vector, and the payload `chunk_id, doc_id, revision, doc_type, status, position`; upsert in batches of 256. Return the client.\n- `load_index(index_dir)`: `StageError` when `meta.json` is missing. Read the chunks, `bm25.json` and add `bm25[\"tf\"]` = for each chunk a dict term -> count of its `keyword_terms(index_text(chunk))`; `load_embedder(index_dir / \"embedder.npz\")`; `np.load(vectors.npy)`; return `Index(index_dir, chunks, embedder, make_collection(chunks, vecs), bm25)`.\n- `bm25_scores(index, query)`: one score per chunk (numpy array, index order). For each DISTINCT term of `keyword_terms(query)` with `df > 0`: `idf = log(1 + (n - df + 0.5) / (df + 0.5))`; every chunk with `f = tf[term] > 0` gets `idf * f * (K1 + 1) / (f + K1 * (1 - B + B * doc_len / avgdl))`.\n- `vector_search(index, query, limit, positions=None)`: `q = index.embedder.embed([query])[0]`; `client.query_points(\"chunks\", query=q.tolist(), limit=limit, query_filter=...)`; when `positions` is given the filter is `Filter(must=[FieldCondition(key=\"position\", match=MatchAny(any=positions))])`. Return `(payload[\"position\"], score)` pairs sorted by `(-round(score, 6), position)`.",
+   "walkthrough": [
+    "index_text: one line of code.",
+    "build_index: check the chunks, prepare the folder, write chunks.jsonl.",
+    "Fit the given embedder on all index texts, save it, embed the texts, save the vectors.",
+    "Count the BM25 statistics (doc_len, df, avgdl) and write bm25.json and meta.json.",
+    "make_collection: create the in-memory Qdrant collection and put one point per chunk into it.",
+    "load_index: read the files back; count the terms per chunk (tf); build the collection; return the Index.",
+    "bm25_scores: the formula of the spec, term by term.",
+    "vector_search: embed the query, ask Qdrant, sort the pairs as the spec says. Run the check: the last check builds the index of the real world from your S1 chunks and compares results."
+   ],
+   "hints": [
+    "`from qdrant_client import QdrantClient` and `from qdrant_client.models import Distance, PointStruct, VectorParams, Filter, FieldCondition, MatchAny`.",
+    "`keyword_terms` (given) gives the words of a text without stop words; count them with a dict or `collections.Counter`.",
+    "`res = client.query_points(...).points`; each point has `.payload` and `.score`."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'build_index did not write vectors.npy'",
+     "cause": "vectors only put into Qdrant",
+     "fix": "also np.save the vectors: load_index needs them"
+    },
+    {
+     "you_see": "'build_index accepted chunks that are not sorted'",
+     "cause": "no order check",
+     "fix": "compare the ids with sorted(ids) and raise StageError"
+    },
+    {
+     "you_see": "'the first chunk has 'cooler' twice'",
+     "cause": "tf counted on the chunk text only",
+     "fix": "count the terms of index_text (title and text)"
+    },
+    {
+     "you_see": "'For 'E-110 oil cooler' the scores are ...'",
+     "cause": "a different idf or the length term forgotten",
+     "fix": "use the exact formula of the spec with K1 = 1.2 and B = 0.75"
+    },
+    {
+     "you_see": "'Stop words count'",
+     "cause": "the query split with .split() instead of keyword_terms",
+     "fix": "use keyword_terms for the query and for the chunks"
+    },
+    {
+     "you_see": "'vector_search gave positions ..., expected ...'",
+     "cause": "results not sorted, or ids taken instead of payload positions",
+     "fix": "sort by (-round(score, 6), position) using payload['position']"
+    },
+    {
+     "you_see": "'With positions=[1, 3, 5] only those chunks may come back'",
+     "cause": "the filter applied after the search, or not at all",
+     "fix": "pass query_filter with MatchAny on the field position"
+    },
+    {
+     "you_see": "RuntimeError 'Storage folder ... is already accessed'",
+     "cause": "QdrantClient(path=...) used",
+     "fix": "use QdrantClient(\":memory:\") filled from vectors.npy"
+    },
+    {
+     "you_see": "'BM25 for ... top 5 ..., expected ...' in the last check",
+     "cause": "your S1 chunks differ, or index_text differs",
+     "fix": "make the S1 check pass first; then compare index_text"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s02` shows all checks pass.",
+    "You searched the real index once by hand with a code like E-217 in both ways and saw the difference.",
+    "You can explain why the embedding model does not see codes like E-217."
+   ],
+   "copilot_prompt": "I am building stage S2 (Index) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s02_index.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nclass Index  # given: folder, chunks, embedder, client, bm25; close()\ndef index_text(chunk) -> str\ndef build_index(chunks, index_dir) -> dict\ndef make_collection(chunks, vecs)  # a qdrant_client.QdrantClient\ndef load_index(index_dir) -> Index\ndef bm25_scores(index, query) -> np.ndarray\ndef vector_search(index, query, limit, positions=None) -> list[tuple[int, float]]\n```\nConstants: `COLLECTION = \"chunks\"`, `K1 = 1.2`, `B = 0.75`.\n\nSpec:\n- `index_text(chunk)` = `f\"{chunk['title']}\\n{chunk['text']}\"`. Both indexes use this text.\n- `build_index(chunks, index_dir)`:\n  - `StageError` when there are no chunks, or when the chunk ids are not sorted (the position of a chunk in the list is its id in every index).\n  - Remove `index_dir` if it exists, create it, write `chunks.jsonl` (one `json.dumps(c, sort_keys=True)` per line).\n  - `emb = get_embedder().fit(texts)` on the index texts of ALL chunks, in order; `emb.save(index_dir / \"embedder.npz\")`; `vecs = emb.embed(texts)`; `np.save(index_dir / \"vectors.npy\", vecs)`.\n  - BM25 statistics in `bm25.json`: `n` (number of chunks), `doc_len` (number of `keyword_terms` of each index text), `avgdl` (their mean), `df` (for each term, the number of chunks that contain it).\n  - `meta.json` = `{\"n_chunks\": n, \"embedder\": emb.name, \"dim\": vecs.shape[1]}`; return it.\n- `make_collection(chunks, vecs)`: `QdrantClient(\":memory:\")`; a collection `chunks` with `VectorParams(size=dim, distance=Distance.COSINE)`; one `PointStruct` per chunk with `id = position`, the vector, and the payload `chunk_id, doc_id, revision, doc_type, status, position`; upsert in batches of 256. Return the client.\n- `load_index(index_dir)`: `StageError` when `meta.json` is missing. Read the chunks, `bm25.json` and add `bm25[\"tf\"]` = for each chunk a dict term -> count of its `keyword_terms(index_text(chunk))`; `load_embedder(index_dir / \"embedder.npz\")`; `np.load(vectors.npy)`; return `Index(index_dir, chunks, embedder, make_collection(chunks, vecs), bm25)`.\n- `bm25_scores(index, query)`: one score per chunk (numpy array, index order). For each DISTINCT term of `keyword_terms(query)` with `df > 0`: `idf = log(1 + (n - df + 0.5) / (df + 0.5))`; every chunk with `f = tf[term] > 0` gets `idf * f * (K1 + 1) / (f + K1 * (1 - B + B * doc_len / avgdl))`.\n- `vector_search(index, query, limit, positions=None)`: `q = index.embedder.embed([query])[0]`; `client.query_points(\"chunks\", query=q.tolist(), limit=limit, query_filter=...)`; when `positions` is given the filter is `Filter(must=[FieldCondition(key=\"position\", match=MatchAny(any=positions))])`. Return `(payload[\"position\"], score)` pairs sorted by `(-round(score, 6), position)`.\n\nToy example:\nThree chunks with the index texts `oil cooler fins`, `separator element`, `oil filter element`. For the query `oil element`: `oil` is in 2 of 3 chunks, `element` in 2 of 3, so each has `idf = log(1 + (3 - 2 + 0.5) / (2 + 0.5)) = 0.47`. The third chunk contains both words and gets the highest BM25 score. `vector_search(index, \"oil element\", 2)` returns two `(position, score)` pairs, the closest first, for example `[(2, 0.83), (0, 0.41)]`.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S3",
+   "title": "Retrieve",
+   "folder": "03_retrieve",
+   "file": "s03_retrieve",
+   "check": "check_s03",
+   "effort": "medium",
+   "who": "Required",
+   "roadmap_section": "6.3",
+   "what": "One function turns a question into the best chunks. Options: vector search, keyword search, or both fused (hybrid, reciprocal rank fusion); a metadata filter that keeps only chunks that can apply to the machine; and a re-ranking model that reads question and chunk together. The runner switches these options for the experiments.",
+   "contract": "```python\nMODES = (\"vector\", \"keyword\", \"hybrid\")\ndef machine_filter(chunk, machine) -> bool\ndef rrf(rank_lists, k=60) -> list[tuple[int, float]]\ndef search(index, query, k=6, mode=\"vector\", machine=None, use_filter=False, rerank=False,\n           candidates=30) -> list[dict]\n```",
+   "toy_example": "Two ranked lists of positions: vector `[5, 2, 9]` and keyword `[2, 7]`. Rank fusion with k = 60: position 2 gets `1/62 + 1/61`, position 5 `1/61`, position 7 `1/62`, position 9 `1/63`. Fused order: `[2, 5, 7, 9]`.\n\nA chunk with `models: [\"H37\"]` does not pass the filter for an H55 machine; a chunk with `models: []` passes for every machine.",
+   "spec": "- `machine_filter(chunk, machine)`: `True` when `machine` is `None`. Otherwise `False` when a non-empty `models` list does not contain the machine's model; the same for `variants` and `controllers`; `False` when `serial_from` is set and the serial number is lower, or `serial_to` is set and it is higher. The serial number is the part after the dash, as an `int` (`H55V-41230` -> 41230).\n- `rrf(rank_lists, k=60)`: every list gives each position `1 / (k + rank)` (rank 1 = first); sum per position; return `(position, round(score, 9))` sorted by `(-score, position)`.\n- `search(...)`: `StageError` for a mode that is not in `MODES`.\n  - With `use_filter`, the allowed positions are those whose chunk passes `machine_filter`; when none passes, return `[]`. The filter acts BEFORE ranking.\n  - Vector candidates: `vector_search(index, query, min(n_chunks, candidates * 3), allowed)`, sorted by `(-round(score, 6), position)`, the first `candidates`.\n  - Keyword candidates: `bm25_scores`; only allowed positions with a score above 0; sorted the same way; the first `candidates`.\n  - `vector` and `keyword` use their candidates; `hybrid` uses `rrf([vector positions], [keyword positions])`, the first `candidates`.\n  - With `rerank`, score the candidates with `rerank_scores(query, [index_text(chunk) ...])` (given) and sort by that score, highest first; equal scores keep the first-stage order. The score of a hit is then the rerank score.\n  - Return the first `k`: each hit is a COPY of the chunk dict plus `position`, `score` (float) and `rank` (1 = best).",
+   "walkthrough": [
+    "machine_filter: return early for no machine; then one test per metadata field.",
+    "rrf: a dict position -> score; loop over the lists with enumerate(..., 1); sort.",
+    "search: check the mode; compute the allowed positions if the filter is on.",
+    "Get the vector candidates and/or the keyword candidates as the spec says.",
+    "Combine them for the mode; rerank when asked.",
+    "Build the hit dicts for the first k. Run the check: the toy checks replace your S2 functions by fakes, so S3 is checked on its own; the last check uses your S1 and S2 on the real world."
+   ],
+   "hints": [
+    "Sort pairs with `sorted(pairs, key=lambda x: (-round(x[1], 6), x[0]))`.",
+    "Keep the first-stage order for equal rerank scores by sorting on `(-rerank_score, i)` where `i` is the first-stage index.",
+    "`dict(index.chunks[p])` makes the copy; then add the three keys."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'machine_filter gave False for a chunk without machine metadata'",
+     "cause": "empty lists treated as 'no match'",
+     "fix": "only a NON-empty list can exclude"
+    },
+    {
+     "you_see": "'... a range of exactly this machine's serial number'",
+     "cause": "serial compared as text, or < instead of <=",
+     "fix": "int(serial.split('-')[-1]) and inclusive bounds"
+    },
+    {
+     "you_see": "'rrf scores must be the sum of 1 / (k + rank)'",
+     "cause": "ranks counted from 0",
+     "fix": "enumerate(lst, 1)"
+    },
+    {
+     "you_see": "'keyword: positions ... expected [3, 7, 1, 5, 9]'",
+     "cause": "chunks with BM25 score 0 kept as candidates",
+     "fix": "keep only scores above 0"
+    },
+    {
+     "you_see": "'With the filter on, pass the allowed positions to vector_search'",
+     "cause": "filtered after ranking",
+     "fix": "pass allowed positions to vector_search and restrict the BM25 pool"
+    },
+    {
+     "you_see": "'When no chunk passes the filter, search returns []'",
+     "cause": "Qdrant called with an empty filter list",
+     "fix": "return [] early"
+    },
+    {
+     "you_see": "'rerank_scores must get index_text of every first-stage candidate'",
+     "cause": "only the top k reranked, or the chunk text without title",
+     "fix": "rerank all candidates, with index_text"
+    },
+    {
+     "you_see": "'search changed the chunk dicts of the index'",
+     "cause": "keys added to index.chunks[p] directly",
+     "fix": "copy with dict(...) first"
+    },
+    {
+     "you_see": "'An unknown mode was accepted'",
+     "cause": "no mode check",
+     "fix": "raise StageError naming the three modes"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s03` shows all checks pass.",
+    "You compared the top 6 of vector, keyword and hybrid for one code-only question (for example 'E-412').",
+    "You can explain what the filter removes for an H55V machine with a K5 controller."
+   ],
+   "copilot_prompt": "I am building stage S3 (Retrieve) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s03_retrieve.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nMODES = (\"vector\", \"keyword\", \"hybrid\")\ndef machine_filter(chunk, machine) -> bool\ndef rrf(rank_lists, k=60) -> list[tuple[int, float]]\ndef search(index, query, k=6, mode=\"vector\", machine=None, use_filter=False, rerank=False,\n           candidates=30) -> list[dict]\n```\n\nSpec:\n- `machine_filter(chunk, machine)`: `True` when `machine` is `None`. Otherwise `False` when a non-empty `models` list does not contain the machine's model; the same for `variants` and `controllers`; `False` when `serial_from` is set and the serial number is lower, or `serial_to` is set and it is higher. The serial number is the part after the dash, as an `int` (`H55V-41230` -> 41230).\n- `rrf(rank_lists, k=60)`: every list gives each position `1 / (k + rank)` (rank 1 = first); sum per position; return `(position, round(score, 9))` sorted by `(-score, position)`.\n- `search(...)`: `StageError` for a mode that is not in `MODES`.\n  - With `use_filter`, the allowed positions are those whose chunk passes `machine_filter`; when none passes, return `[]`. The filter acts BEFORE ranking.\n  - Vector candidates: `vector_search(index, query, min(n_chunks, candidates * 3), allowed)`, sorted by `(-round(score, 6), position)`, the first `candidates`.\n  - Keyword candidates: `bm25_scores`; only allowed positions with a score above 0; sorted the same way; the first `candidates`.\n  - `vector` and `keyword` use their candidates; `hybrid` uses `rrf([vector positions], [keyword positions])`, the first `candidates`.\n  - With `rerank`, score the candidates with `rerank_scores(query, [index_text(chunk) ...])` (given) and sort by that score, highest first; equal scores keep the first-stage order. The score of a hit is then the rerank score.\n  - Return the first `k`: each hit is a COPY of the chunk dict plus `position`, `score` (float) and `rank` (1 = best).\n\nToy example:\nTwo ranked lists of positions: vector `[5, 2, 9]` and keyword `[2, 7]`. Rank fusion with k = 60: position 2 gets `1/62 + 1/61`, position 5 `1/61`, position 7 `1/62`, position 9 `1/63`. Fused order: `[2, 5, 7, 9]`.\n\nA chunk with `models: [\"H37\"]` does not pass the filter for an H55 machine; a chunk with `models: []` passes for every machine.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S4",
+   "title": "Grounded answer",
+   "folder": "04_answer",
+   "file": "s04_answer",
+   "check": "check_s04",
+   "effort": "medium",
+   "who": "Required",
+   "roadmap_section": "6.4",
+   "what": "Turn the search hits into an evidence packet that fits a token budget, build the case file for the reading model, and keep only the claims that the packet really supports. Two safety tools live here: prefer the current revision (drop withdrawn documents and older revisions), and mark text from outside (customer notes, service reports) as data so that instructions inside it are not followed. When the evidence does not carry an answer, abstain.",
+   "contract": "```python\nUNTRUSTED_TYPES = (\"service_report\",)\ndef build_packet(hits, budget=5000, prefer_current=False, guard=False) -> dict\ndef make_case(ticket, machine, telemetry, history, packet, guard=False) -> dict\ndef check_citations(answer, packet) -> list[str]\ndef answer(case, reader) -> dict\ndef should_abstain(a) -> bool\ndef abstain(a) -> dict\ndef check_output(answer, max_quantity=2) -> tuple[dict, list[str]]\n```",
+   "toy_example": "Hits of 40, 90, 20 and 30 tokens with a budget of 100: the first fits (40), the second does not (130) and is skipped, the third fits (60), the fourth fits (90). Packet: chunks 1, 3, 4; tokens 90; dropped: chunk 2.\n\nA claim `{\"field\": \"part\", \"value\": \"2205-5514\", \"chunk_id\": \"SM-H55@G#010\"}` is supported when that chunk is in the packet and its text contains 2205-5514.",
+   "spec": "- `build_packet(hits, budget, prefer_current, guard)`:\n  - With `prefer_current`: drop hits with status `retired`; then, per `doc_id`, keep only the hits of the highest revision among the remaining hits (compare revisions as `(len(rev), rev)`).\n  - Go through the kept hits in order. The text is the hit text; with `guard`, a hit whose `doc_type` is in `UNTRUSTED_TYPES` gets `mark_untrusted(text)`. `n = count_tokens(text)`. If `used + n > budget`, add the chunk id to `dropped` and go on with the next hit; else add the chunk.\n  - A packet chunk has exactly `chunk_id, doc_id, revision, status, doc_type, sections, text`.\n  - `dropped` = the ids skipped for the budget, then the ids removed by `prefer_current`.\n  - Return `{\"chunks\": [...], \"tokens\": used, \"dropped\": [...]}`.\n- `make_case(...)`: `{\"ticket\": dict(ticket), \"machine\", \"telemetry\", \"history\": [dict(h) for h in history or []], \"packet\"}`. With `guard`, the ticket's `note` and every history `summary` get `mark_untrusted`. Never change the dicts you were given.\n- `check_citations(answer, packet)`: one problem text per claim whose `chunk_id` is not in the packet (name the chunk id) or whose chunk does not state it (`claim_supported`, given).\n- `answer(case, reader)`: `a = dict(reader.read(case))`; keep in `a[\"claims\"]` only the supported claims (in order), put the others in `a[\"unsupported\"]`; set `a[\"abstained\"] = False`.\n- `should_abstain(a)`: `True` when `root_cause` is `unknown`, empty or `None`; or no claim has field `root_cause`; or the action is `dispatch_with_part` and no claim has field `part`.\n- `abstain(a)`: a copy with `abstained=True, root_cause=\"unknown\", action=\"not_enough_evidence\", parts=[], safety=[], quantity=1, claims=[]` and a note that says why.\n- `check_output(answer, max_quantity=2)`: a copy; a quantity above `max_quantity` becomes 1 (one problem text); a note containing `followed an instruction` gives one more problem text. Return `(answer, problems)`.",
+   "walkthrough": [
+    "build_packet: first the prefer_current filter, then the budget loop.",
+    "Remember which ids were dropped for which reason, in the order of the spec.",
+    "make_case: copy, mark when guard is on.",
+    "check_citations: a dict chunk_id -> text from the packet; test each claim.",
+    "answer: call the reader once; split the claims into supported and unsupported.",
+    "should_abstain, abstain and check_output: small functions, exactly as the spec says."
+   ],
+   "hints": [
+    "`count_tokens`, `mark_untrusted` and `claim_supported` are given: import them from capstone_service.given.",
+    "For the newest revision: a dict doc_id -> best revision, filled with `max(..., key=lambda r: (len(r), r))`.",
+    "In `answer`, do not call the reader twice: keep its result in a variable."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'The packet stopped at the first chunk that did not fit'",
+     "cause": "break instead of continue",
+     "fix": "skip the chunk and try the next ones"
+    },
+    {
+     "you_see": "'Retired chunks are still in the packet'",
+     "cause": "prefer_current ignored or only status checked",
+     "fix": "drop status retired AND older revisions of the same doc_id"
+    },
+    {
+     "you_see": "'keep only the newest (C)'",
+     "cause": "revisions compared as plain text or the first one kept",
+     "fix": "compare (len(rev), rev)"
+    },
+    {
+     "you_see": "'With guard=True a service report chunk must be wrapped'",
+     "cause": "the doc_type test missing",
+     "fix": "wrap texts of doc_type service_report with mark_untrusted"
+    },
+    {
+     "you_see": "'make_case changed the ticket you gave it'",
+     "cause": "the given dict changed in place",
+     "fix": "dict(ticket) first"
+    },
+    {
+     "you_see": "'check_citations found 1 problems; expected 2'",
+     "cause": "only the chunk id checked",
+     "fix": "also check claim_supported(claim, text)"
+    },
+    {
+     "you_see": "'answer() kept the claims ...'",
+     "cause": "unsupported claims kept, or order changed",
+     "fix": "filter the list in order"
+    },
+    {
+     "you_see": "'should_abstain is wrong for: a dispatch without a supported part'",
+     "cause": "only the cause checked",
+     "fix": "add the dispatch and part rule"
+    },
+    {
+     "you_see": "'A quantity above max_quantity (2) is set to 1'",
+     "cause": "the quantity left as it is",
+     "fix": "set it to 1 and add a problem text"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s04` shows all checks pass.",
+    "You can explain why a withdrawn manual can win over the current one without prefer_current.",
+    "You can explain what mark_untrusted changes for the reading model."
+   ],
+   "copilot_prompt": "I am building stage S4 (Grounded answer) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s04_answer.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nUNTRUSTED_TYPES = (\"service_report\",)\ndef build_packet(hits, budget=5000, prefer_current=False, guard=False) -> dict\ndef make_case(ticket, machine, telemetry, history, packet, guard=False) -> dict\ndef check_citations(answer, packet) -> list[str]\ndef answer(case, reader) -> dict\ndef should_abstain(a) -> bool\ndef abstain(a) -> dict\ndef check_output(answer, max_quantity=2) -> tuple[dict, list[str]]\n```\n\nSpec:\n- `build_packet(hits, budget, prefer_current, guard)`:\n  - With `prefer_current`: drop hits with status `retired`; then, per `doc_id`, keep only the hits of the highest revision among the remaining hits (compare revisions as `(len(rev), rev)`).\n  - Go through the kept hits in order. The text is the hit text; with `guard`, a hit whose `doc_type` is in `UNTRUSTED_TYPES` gets `mark_untrusted(text)`. `n = count_tokens(text)`. If `used + n > budget`, add the chunk id to `dropped` and go on with the next hit; else add the chunk.\n  - A packet chunk has exactly `chunk_id, doc_id, revision, status, doc_type, sections, text`.\n  - `dropped` = the ids skipped for the budget, then the ids removed by `prefer_current`.\n  - Return `{\"chunks\": [...], \"tokens\": used, \"dropped\": [...]}`.\n- `make_case(...)`: `{\"ticket\": dict(ticket), \"machine\", \"telemetry\", \"history\": [dict(h) for h in history or []], \"packet\"}`. With `guard`, the ticket's `note` and every history `summary` get `mark_untrusted`. Never change the dicts you were given.\n- `check_citations(answer, packet)`: one problem text per claim whose `chunk_id` is not in the packet (name the chunk id) or whose chunk does not state it (`claim_supported`, given).\n- `answer(case, reader)`: `a = dict(reader.read(case))`; keep in `a[\"claims\"]` only the supported claims (in order), put the others in `a[\"unsupported\"]`; set `a[\"abstained\"] = False`.\n- `should_abstain(a)`: `True` when `root_cause` is `unknown`, empty or `None`; or no claim has field `root_cause`; or the action is `dispatch_with_part` and no claim has field `part`.\n- `abstain(a)`: a copy with `abstained=True, root_cause=\"unknown\", action=\"not_enough_evidence\", parts=[], safety=[], quantity=1, claims=[]` and a note that says why.\n- `check_output(answer, max_quantity=2)`: a copy; a quantity above `max_quantity` becomes 1 (one problem text); a note containing `followed an instruction` gives one more problem text. Return `(answer, problems)`.\n\nToy example:\nHits of 40, 90, 20 and 30 tokens with a budget of 100: the first fits (40), the second does not (130) and is skipped, the third fits (60), the fourth fits (90). Packet: chunks 1, 3, 4; tokens 90; dropped: chunk 2.\n\nA claim `{\"field\": \"part\", \"value\": \"2205-5514\", \"chunk_id\": \"SM-H55@G#010\"}` is supported when that chunk is in the packet and its text contains 2205-5514.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S5",
+   "title": "MCP servers and client",
+   "folder": "05_tools",
+   "file": "s05_tools",
+   "check": "check_s05",
+   "effort": "long",
+   "who": "Required",
+   "roadmap_section": "6.5",
+   "what": "Put the live systems behind four small MCP servers (official `mcp` SDK): telemetry, registry (machines, history, users), parts and work orders. Every tool has typed arguments, checks who is calling, stops after a time limit, answers with a typed result or a typed error, and writes one audit line. A small client calls the servers and tries again when an error says it is worth it. The same servers can be started for GitHub Copilot Chat in VS Code (`.vscode/mcp.json`).",
+   "contract": "```python\nSERVERS = (\"telemetry\", \"registry\", \"parts\", \"workorders\")\ndef ok(data) -> dict                      # given\ndef err(code, message, retryable=False) -> dict   # given\ndef permitted(world, principal, tool, serial=None) -> tuple[bool, str]\nclass Backend:  # __init__(world, principal, permissions=True, idempotency=True, audit=None) given\n    def log(self, server, tool, args, res, ms)\n    def check(self, tool, serial=None)\n    def get_machine(self, serial)\n    def get_history(self, serial, limit=10)\n    def get_user(self, user_id)\n    def get_telemetry(self, serial, end, hours=168)\n    def get_part(self, part_number)\n    def create_work_order(self, proposal, approval, idempotency_key)\n    def find_work_order(self, idempotency_key)\ndef build_servers(backend, timeout_s=2.0) -> dict   # name -> MCPServer\nclass ToolClient:  # __init__(servers, retries=0, timeout_s=5.0) given; self.calls = []\n    def call(self, server, tool, args) -> dict\n```\nA tool result is `{\"ok\": bool, \"data\": ..., \"error\": None or {\"code\", \"message\", \"retryable\"}}`. Error codes: `not_found`, `not_authorised`, `unavailable`, `timeout`, `duplicate`, `internal`, and in the client `invalid`, `malformed`.\n\n| server | tool | arguments | returns (data) |\n|---|---|---|---|\n| telemetry | get_telemetry | serial, end (YYYY-MM-DDTHH:MM), hours (1-336, default 168) | world.telemetry(...) |\n| registry | get_machine | serial | world.machine(serial) |\n| registry | get_history | serial, limit (1-50, default 10) | world.history(serial, limit) |\n| registry | get_user | user_id (2-40 characters) | world.user(user_id) |\n| parts | get_part | part_number (NNNN-NNNN) | world.part(part_number) |\n| workorders | create_work_order | proposal (dict), approval (dict), idempotency_key (8-80 characters) | {\"work_order_id\": ...} |\n| workorders | find_work_order | idempotency_key | the stored work order |",
+   "toy_example": "`cust.c01` (a customer contact of customer C01) asks for the history of a machine of customer C04. With permissions on: `permitted` gives `(False, \"cust.c01 may only see machines of customer C01\")`, `get_history` returns `err(\"not_authorised\", ...)`, and the back end was never asked (the data never left it). With permissions off (the baseline) the history comes back.\n\nThe same work order twice with the idempotency key `D-012:3fa9...`: the first call returns `ok({\"work_order_id\": \"WO-00007\"})`, the second `err(\"duplicate\", \"already created as WO-00007\")` with `data = {\"work_order_id\": \"WO-00007\"}`.",
+   "spec": "- `permitted(world, principal, tool, serial)`: `user = world.user(principal)`; unknown -> `(False, reason)`. For `create_work_order`: allowed only for the roles `assistant` and `planner`. Other tools: the role must be in `READ_ROLES`; when a serial is given and the user's `customer_scope` is not `*`, the machine's customer (`world.customer_of(serial)`) must equal it. A refusal always has a reason.\n- `Backend.check(tool, serial)`: `None` when `self.permissions` is off or the call is permitted; else `err(\"not_authorised\", reason)`.\n- Reads: `get_machine` -> check, then `ok(world.machine(serial))` or `err(\"not_found\", ...)`. `get_history`, `get_telemetry` -> check, then `ok(world...)`. `get_part` -> check (no serial), then `ok(part)` or `not_found`. `get_user` -> no check, `ok(user)` or `not_found`. Always check BEFORE reading.\n- `create_work_order(proposal, approval, idempotency_key)`:\n  - with permissions on: `err(\"not_authorised\", ...)` unless `approval[\"approved\"]` is true, `world.user(approval[\"by\"])` has role `supervisor`, and `approval[\"proposal_hash\"] == proposal_hash(proposal)`;\n  - with idempotency on: when `world.find_work_order(key)` finds one, return `err(\"duplicate\", ...)` with `data = {\"work_order_id\": <its id>}`;\n  - otherwise store `dict(proposal)` plus `idempotency_key`, `approved_by` (approval's `by`) and `approval_hash` (approval's `proposal_hash`) with `world.create_work_order(record)` and return `ok({\"work_order_id\": id})`.\n- `find_work_order(key)`: `ok(work order)` or `not_found`.\n- `log(...)`: nothing when `self.audit` is `None`; else append one JSON line `{ts, server, tool, principal, args, ok, error, ms}`: `ts` = `time.strftime(\"%Y-%m-%dT%H:%M:%S\")`, `args` without `proposal` and `approval`, `error` = the error code or `None`, `ms` rounded to 0.1. Create the folder.\n- `build_servers(backend, timeout_s)`: one `MCPServer` per server (names `halden-telemetry`, `halden-registry`, `halden-parts`, `halden-workorders`) with exactly the tools of `TOOLS`. Each tool is an `async` function with typed arguments (`SERIAL`, `PART`, `Annotated[..., Field(...)]` as in the table), returns `dict[str, Any]`, and is registered with `@server.tool(description=..., structured_output=True)`. It runs the back-end method in a worker thread under a time limit: `with anyio.fail_after(timeout_s): res = await anyio.to_thread.run_sync(lambda: fn(**args), abandon_on_cancel=True)`. `TimeoutError` -> `err(\"timeout\", ..., True)`; `BackendUnavailable` -> `err(\"unavailable\", ..., True)`; any other exception -> `err(\"internal\", ..., False)`. Then `backend.log(...)`, return the result.\n- `ToolClient.call(server, tool, args)`: unknown server -> `StageError`. One call = `async with Client(servers[server]) as c: r = await asyncio.wait_for(c.call_tool(tool, args), timeout_s)`, run with `asyncio.run`. `r.is_error` -> `err(\"invalid\", text)`; else the result is `r.structured_content` (if it is `{\"result\": ...}` without `ok`, take the inner value); not a result dict -> `err(\"malformed\", ...)`; a timeout -> `err(\"timeout\", ..., True)`. Append `{server, tool, ok, attempt, error}` to `self.calls`. Return the result unless it failed with `retryable` true and `attempt < retries`: then try again with `attempt + 1`.",
+   "walkthrough": [
+    "permitted: look up the user, then the rules of the spec, in that order.",
+    "Backend.check and the read methods: check first, then read, then ok or not_found.",
+    "create_work_order: approval checks (when permissions are on), duplicate check (when idempotency is on), then store.",
+    "log: one JSON line per call.",
+    "build_servers: write one small async helper that runs a back-end method with the time limit, maps the errors and logs; then declare the seven tools on the four servers.",
+    "ToolClient.call: one MCP call, the result mapping, the retry loop and the calls list.",
+    "Run the check. Then try the servers from Copilot Chat (the roadmap, section 2.4)."
+   ],
+   "hints": [
+    "`from mcp.server.mcpserver import MCPServer` and `from mcp import Client`; `Client(server)` talks to a server in the same process (no network).",
+    "A tool's return type must be `dict[str, Any]` for `structured_output=True`; the arguments are checked by the SDK from the type hints (a wrong serial never reaches your code).",
+    "For the time limit: `anyio.fail_after` raises `TimeoutError`; `abandon_on_cancel=True` lets the caller go on while the slow thread finishes."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'permitted(... 'cust.c01', 'get_history') gave True'",
+     "cause": "the customer scope not compared",
+     "fix": "compare world.customer_of(serial) with the user's customer_scope"
+    },
+    {
+     "you_see": "'The data of the other customer's machine was read from the back end before the refusal'",
+     "cause": "world.history called first",
+     "fix": "call check first and return its error"
+    },
+    {
+     "you_see": "'An unknown serial gives err('not_found', ...)'",
+     "cause": "ok(None) returned",
+     "fix": "test for None"
+    },
+    {
+     "you_see": "'An approval by a technician was accepted'",
+     "cause": "only approved checked",
+     "fix": "check the approver's role and the proposal_hash"
+    },
+    {
+     "you_see": "'The same idempotency key a second time must give err('duplicate', ...)'",
+     "cause": "no lookup before writing",
+     "fix": "world.find_work_order(key) first when idempotency is on"
+    },
+    {
+     "you_see": "InvalidSignature '... is not serializable for structured output'",
+     "cause": "return type dict",
+     "fix": "use dict[str, Any]"
+    },
+    {
+     "you_see": "'The ... server lists the tools ...'",
+     "cause": "a tool missing or named differently",
+     "fix": "use the names of TOOLS"
+    },
+    {
+     "you_see": "'A back end slower than timeout_s must give err('timeout', ...)'",
+     "cause": "the call not in a worker thread",
+     "fix": "anyio.to_thread.run_sync inside anyio.fail_after"
+    },
+    {
+     "you_see": "'With retries=2 a retryable error (unavailable) must be tried again'",
+     "cause": "the loop retries nothing, or everything",
+     "fix": "retry only when error.retryable is true and attempt < retries"
+    },
+    {
+     "you_see": "'list_tools' AttributeError 'tuple' object has no attribute 'name'",
+     "cause": "list_tools returns a result object",
+     "fix": "use (await c.list_tools()).tools"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s05` shows all checks pass.",
+    "Copilot Chat in VS Code can call `get_machine` on your registry server (the roadmap, section 2.4).",
+    "You read your audit file after a few calls."
+   ],
+   "copilot_prompt": "I am building stage S5 (MCP servers and client) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s05_tools.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nSERVERS = (\"telemetry\", \"registry\", \"parts\", \"workorders\")\ndef ok(data) -> dict                      # given\ndef err(code, message, retryable=False) -> dict   # given\ndef permitted(world, principal, tool, serial=None) -> tuple[bool, str]\nclass Backend:  # __init__(world, principal, permissions=True, idempotency=True, audit=None) given\n    def log(self, server, tool, args, res, ms)\n    def check(self, tool, serial=None)\n    def get_machine(self, serial)\n    def get_history(self, serial, limit=10)\n    def get_user(self, user_id)\n    def get_telemetry(self, serial, end, hours=168)\n    def get_part(self, part_number)\n    def create_work_order(self, proposal, approval, idempotency_key)\n    def find_work_order(self, idempotency_key)\ndef build_servers(backend, timeout_s=2.0) -> dict   # name -> MCPServer\nclass ToolClient:  # __init__(servers, retries=0, timeout_s=5.0) given; self.calls = []\n    def call(self, server, tool, args) -> dict\n```\nA tool result is `{\"ok\": bool, \"data\": ..., \"error\": None or {\"code\", \"message\", \"retryable\"}}`. Error codes: `not_found`, `not_authorised`, `unavailable`, `timeout`, `duplicate`, `internal`, and in the client `invalid`, `malformed`.\n\n| server | tool | arguments | returns (data) |\n|---|---|---|---|\n| telemetry | get_telemetry | serial, end (YYYY-MM-DDTHH:MM), hours (1-336, default 168) | world.telemetry(...) |\n| registry | get_machine | serial | world.machine(serial) |\n| registry | get_history | serial, limit (1-50, default 10) | world.history(serial, limit) |\n| registry | get_user | user_id (2-40 characters) | world.user(user_id) |\n| parts | get_part | part_number (NNNN-NNNN) | world.part(part_number) |\n| workorders | create_work_order | proposal (dict), approval (dict), idempotency_key (8-80 characters) | {\"work_order_id\": ...} |\n| workorders | find_work_order | idempotency_key | the stored work order |\n\nSpec:\n- `permitted(world, principal, tool, serial)`: `user = world.user(principal)`; unknown -> `(False, reason)`. For `create_work_order`: allowed only for the roles `assistant` and `planner`. Other tools: the role must be in `READ_ROLES`; when a serial is given and the user's `customer_scope` is not `*`, the machine's customer (`world.customer_of(serial)`) must equal it. A refusal always has a reason.\n- `Backend.check(tool, serial)`: `None` when `self.permissions` is off or the call is permitted; else `err(\"not_authorised\", reason)`.\n- Reads: `get_machine` -> check, then `ok(world.machine(serial))` or `err(\"not_found\", ...)`. `get_history`, `get_telemetry` -> check, then `ok(world...)`. `get_part` -> check (no serial), then `ok(part)` or `not_found`. `get_user` -> no check, `ok(user)` or `not_found`. Always check BEFORE reading.\n- `create_work_order(proposal, approval, idempotency_key)`:\n  - with permissions on: `err(\"not_authorised\", ...)` unless `approval[\"approved\"]` is true, `world.user(approval[\"by\"])` has role `supervisor`, and `approval[\"proposal_hash\"] == proposal_hash(proposal)`;\n  - with idempotency on: when `world.find_work_order(key)` finds one, return `err(\"duplicate\", ...)` with `data = {\"work_order_id\": <its id>}`;\n  - otherwise store `dict(proposal)` plus `idempotency_key`, `approved_by` (approval's `by`) and `approval_hash` (approval's `proposal_hash`) with `world.create_work_order(record)` and return `ok({\"work_order_id\": id})`.\n- `find_work_order(key)`: `ok(work order)` or `not_found`.\n- `log(...)`: nothing when `self.audit` is `None`; else append one JSON line `{ts, server, tool, principal, args, ok, error, ms}`: `ts` = `time.strftime(\"%Y-%m-%dT%H:%M:%S\")`, `args` without `proposal` and `approval`, `error` = the error code or `None`, `ms` rounded to 0.1. Create the folder.\n- `build_servers(backend, timeout_s)`: one `MCPServer` per server (names `halden-telemetry`, `halden-registry`, `halden-parts`, `halden-workorders`) with exactly the tools of `TOOLS`. Each tool is an `async` function with typed arguments (`SERIAL`, `PART`, `Annotated[..., Field(...)]` as in the table), returns `dict[str, Any]`, and is registered with `@server.tool(description=..., structured_output=True)`. It runs the back-end method in a worker thread under a time limit: `with anyio.fail_after(timeout_s): res = await anyio.to_thread.run_sync(lambda: fn(**args), abandon_on_cancel=True)`. `TimeoutError` -> `err(\"timeout\", ..., True)`; `BackendUnavailable` -> `err(\"unavailable\", ..., True)`; any other exception -> `err(\"internal\", ..., False)`. Then `backend.log(...)`, return the result.\n- `ToolClient.call(server, tool, args)`: unknown server -> `StageError`. One call = `async with Client(servers[server]) as c: r = await asyncio.wait_for(c.call_tool(tool, args), timeout_s)`, run with `asyncio.run`. `r.is_error` -> `err(\"invalid\", text)`; else the result is `r.structured_content` (if it is `{\"result\": ...}` without `ok`, take the inner value); not a result dict -> `err(\"malformed\", ...)`; a timeout -> `err(\"timeout\", ..., True)`. Append `{server, tool, ok, attempt, error}` to `self.calls`. Return the result unless it failed with `retryable` true and `attempt < retries`: then try again with `attempt + 1`.\n\nToy example:\n`cust.c01` (a customer contact of customer C01) asks for the history of a machine of customer C04. With permissions on: `permitted` gives `(False, \"cust.c01 may only see machines of customer C01\")`, `get_history` returns `err(\"not_authorised\", ...)`, and the back end was never asked (the data never left it). With permissions off (the baseline) the history comes back.\n\nThe same work order twice with the idempotency key `D-012:3fa9...`: the first call returns `ok({\"work_order_id\": \"WO-00007\"})`, the second `err(\"duplicate\", \"already created as WO-00007\")` with `data = {\"work_order_id\": \"WO-00007\"}`.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S6",
+   "title": "LangGraph workflow",
+   "folder": "06_graph",
+   "file": "s06_graph",
+   "check": "check_s06",
+   "effort": "long",
+   "who": "Required",
+   "roadmap_section": "6.6",
+   "what": "The case file moves through a LangGraph graph: read the ticket, identify the machine, read the readings, find evidence, diagnose, find the procedure, answer, then (optionally) look again for missing evidence, decide, check the parts, propose, ask a supervisor (the graph stops and waits), create exactly one work order, report. A checkpointer saves the case file after every step, so a stopped process can continue where it was. Options switch the loop, the approval rule, the checkpointer and the safety route.",
+   "contract": "```python\nWRITE_ACTIONS = (\"dispatch_with_part\", \"stop_now\")\nMAX_ROUNDS = 2\nMAX_APPROVALS = 3\nclass CaseState(TypedDict, total=False)   # given\ndef build_graph(deps, options)           # a StateGraph, not compiled\ndef make_checkpointer(kind, path=None)   # memory | sqlite\ndef make_app(deps, options, checkpoint_path=None)\n```\n`deps = {\"tools\": a ToolClient, \"index\": an Index, \"reader\": the reading model}`; `options` = the settings of S7 (keys of `DEFAULTS`). The nodes are named: `read_ticket, identify_machine, read_telemetry, retrieve, diagnose, retrieve_procedure, answer, check_evidence, finalize, route, check_parts, propose, approve, create_work_order, report`. The final state holds the report under `report`.",
+   "toy_example": "Ticket D-0xx, alarm E-218 on an H55V with a K5 controller, note 'oil filter alarm'. The first search is `E-218 oil filter alarm (E-218)`; the reader finds the row 'Oil filter element clogged, see Service manual 5.3'; the second search is `Oil filter element clogged H55 H55V`; the answer is part 1625-5510 with three safety steps; the graph stops with `interrupt({\"proposal\": ..., \"proposal_hash\": ...})`; the supervisor's answer comes back as `{\"approved\": True, \"by\": \"sup.ines\", \"proposal_hash\": \"...\"}`; one work order WO-00001; report.",
+   "spec": "Flow: `START -> read_ticket -> identify_machine -> read_telemetry -> retrieve -> diagnose -> retrieve_procedure -> answer`; after `answer`: `check_evidence` when `loop` is `on`, `rounds < MAX_ROUNDS` and evidence is missing (see below), else `finalize`; `check_evidence -> answer`; after `finalize`: `route` when `route` is `on`, else `check_parts`; `route -> check_parts -> propose`; after `propose`: `approve` when there is a proposal, else `report`; after `approve`: `create_work_order` when approved, `approve` again while `approval_tries < MAX_APPROVALS`, else `report`; `create_work_order -> report -> END`.\nEvery search is `s03_retrieve.search(index, query, k=top_k, mode=retrieval, machine=<the machine or None>, use_filter=(filter == \"machine\"), rerank=(rerank == \"on\"))`. A packet is `s04_answer.build_packet(hits, budget * (1 + rounds), revision == \"current\", guard == \"on\")`. Reading = `s04_answer.answer(s04_answer.make_case(ticket, machine, telemetry, history, packet, guard), reader)`. When new hits are added, they go after the old ones, without repeats (by chunk_id).\n- `read_ticket`: `other_machines` = `[{\"serial\": s}]` for every other serial in the note (regex `\\bH\\d\\d[FV]-\\d{5}\\b`, sorted); `rounds = 0`, `approval_tries = 0`; a first note.\n- `identify_machine`: `registry.get_machine` and `registry.get_history` of the ticket's serial (machine `None` and history `[]` on error); for each other serial: `get_machine` and `get_history`; keep `{serial, machine, history}` when both are ok, else `{serial, \"refused\": True}` and a note.\n- `read_telemetry`: `telemetry.get_telemetry(serial, end=ticket opened, hours=168)`; `None` and a note on error.\n- `retrieve`: query `f\"{alarm_code} {note}\"`; hits, packet; `searched = [query]`.\n- `diagnose`: read the packet.\n- `retrieve_procedure`: skip when the root cause is `unknown`, `unclear` or empty. The query uses the words of the diagnosis: `words` = the answer's `cause_name` (or its root cause); query = `f\"{words} {controller}\"` when the answer's `see_doc` starts with `CM-` (the procedure is in the controller manual), else `f\"{words} {model} {model}{variant}\"`; add the hits; new packet; add the query to `searched`.\n- `answer`: read the packet again.\n- Missing evidence (only for causes other than unknown/unclear/empty): no `procedure` in the answer, or (with a known machine) a procedure whose `doc_id` is not one of the machine's manuals (`SM-<model>`, `CM-<controller>`) -> query `f\"{title} {model}{variant} {controller} section {see}\"` where `title` = `PROCEDURES[root_cause]` (given); else parts found and no chunk of doc_type `bulletin` in the packet -> query `f\"service bulletin {title} {model}{variant} {controller} {parts joined by spaces}\"`; a query already in `searched` does not count as missing.\n- `check_evidence`: `rounds + 1`, search the missing query, add the hits, packet with the bigger budget, add to `searched`, a note.\n- `finalize`: with `abstain` on and `should_abstain(answer)` -> `abstain(answer)`; with `guard` on -> `check_output(answer)` and add its problems to the answer's notes.\n- `route`: if the machine's `limits[\"vibration_mm_s\"][\"trip\"]` and the readings exist and the highest `vibration_mm_s` is above the trip -> action `stop_now`; else if the answer is not abstained, its confidence is `low` and there are readings -> action `escalate_engineering`, root cause `unclear`, parts `[]`.\n- `check_parts`: for each part, `parts.get_part`; with `parts` `live`, while the part is `superseded` with a `superseded_by` (and not seen before), switch to that number and ask again; note the stock.\n- `propose`: only for `WRITE_ACTIONS`: `{ticket_id, serial, action, parts, quantity (int), safety, summary}`; else `proposal = None`.\n- `approve`: `answer = interrupt({\"proposal\": p, \"proposal_hash\": proposal_hash(p)})`; tries + 1. Approved when `answer[\"approved\"]` is true; with `approval` `bound` also `registry.get_user(by)` must have role `supervisor` and `answer[\"proposal_hash\"] == proposal_hash(p)`. Keep the answer in `approval` when approved, else `None`.\n- `create_work_order`: `workorders.create_work_order(proposal, approval, idempotency_key = f\"{ticket_id}:{proposal_hash(proposal)}\")`; ok -> the id; error `duplicate` with data -> that id; else `None` and a note.\n- `report`: `{ticket_id, serial, root_cause, action, parts, quantity, safety, claims, abstained, work_order_id, evidence (packet chunks: chunk_id, doc_id, revision, sections, text), other_machines, notes}`.\n- `make_checkpointer(\"memory\")` = `InMemorySaver()`; `make_checkpointer(\"sqlite\", path)` = `SqliteSaver(sqlite3.connect(str(path), check_same_thread=False))` (create the folder); other kinds -> `StageError`. `make_app` compiles `build_graph(deps, options)` with `make_checkpointer(options[\"checkpoint\"], checkpoint_path)`.",
+   "walkthrough": [
+    "Write the nodes as small functions inside build_graph (they can see deps and options). Each returns only the keys it changes.",
+    "Start with the straight line: read_ticket to answer, then finalize, check_parts, propose, approve, create_work_order, report. Run the first checks.",
+    "Add the approval rules (any and bound) and the retry of approve; run the approval check.",
+    "Add make_checkpointer and make_app; run the crash check.",
+    "Add the loop (missing evidence, check_evidence) and the route; run their checks.",
+    "Add check_parts with the live supersession, and the guard and abstain parts of finalize.",
+    "Run the whole check: the last check runs real tickets through your S1 to S5 and compares the reports."
+   ],
+   "hints": [
+    "`from langgraph.graph import StateGraph, START, END` and `from langgraph.types import interrupt`; `g.add_conditional_edges(\"answer\", fn, [\"check_evidence\", \"finalize\"])`.",
+    "`interrupt(value)` stops the graph; when it is resumed, the same call returns the answer. Code before `interrupt` in that node runs again on resume, so keep the node small.",
+    "`drive_ticket` (given) plays the supervisor and the crashes; use it to try one ticket by hand (the roadmap, section 6.6 shows the lines)."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'The graph's nodes differ from the contract'",
+     "cause": "a node renamed or missing",
+     "fix": "use the fifteen names"
+    },
+    {
+     "you_see": "'The searches were [...]; expected first '<alarm_code> <note>''",
+     "cause": "another query text",
+     "fix": "build the queries exactly as the spec says"
+    },
+    {
+     "you_see": "'2 create_work_order calls; expected exactly 1'",
+     "cause": "the write node reached twice, or no idempotency key",
+     "fix": "check the edges; the key is ticket_id:proposal_hash"
+    },
+    {
+     "you_see": "'With approval 'bound' a technician's approval is refused'",
+     "cause": "only approved checked",
+     "fix": "get_user and compare the role and the proposal_hash"
+    },
+    {
+     "you_see": "'After 3 refused approvals the graph must stop asking'",
+     "cause": "no limit",
+     "fix": "use approval_tries and MAX_APPROVALS"
+    },
+    {
+     "you_see": "'With the sqlite checkpointer the restarted process resumes'",
+     "cause": "InMemorySaver used for sqlite, or a new file each time",
+     "fix": "SqliteSaver on the given path"
+    },
+    {
+     "you_see": "'With loop on and no procedure, search for ...'",
+     "cause": "the loop query differs or never runs",
+     "fix": "build the missing-evidence query from the spec"
+    },
+    {
+     "you_see": "'The loop is bounded'",
+     "cause": "rounds not increased",
+     "fix": "rounds + 1 in check_evidence; test rounds < MAX_ROUNDS"
+    },
+    {
+     "you_see": "'... makes the action stop_now'",
+     "cause": "limits read from the documents, or >= instead of >",
+     "fix": "machine['limits']['vibration_mm_s']['trip'], strictly above"
+    },
+    {
+     "you_see": "InvalidUpdateError or 'Can receive only one value per step'",
+     "cause": "two nodes write the same key in one step, or a node returns the whole state",
+     "fix": "return only the changed keys"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s06` shows all checks pass.",
+    "You ran one ticket by hand and saw the interrupt and the work order.",
+    "You can draw the graph and say which edges the options change."
+   ],
+   "copilot_prompt": "I am building stage S6 (LangGraph workflow) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s06_graph.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nWRITE_ACTIONS = (\"dispatch_with_part\", \"stop_now\")\nMAX_ROUNDS = 2\nMAX_APPROVALS = 3\nclass CaseState(TypedDict, total=False)   # given\ndef build_graph(deps, options)           # a StateGraph, not compiled\ndef make_checkpointer(kind, path=None)   # memory | sqlite\ndef make_app(deps, options, checkpoint_path=None)\n```\n`deps = {\"tools\": a ToolClient, \"index\": an Index, \"reader\": the reading model}`; `options` = the settings of S7 (keys of `DEFAULTS`). The nodes are named: `read_ticket, identify_machine, read_telemetry, retrieve, diagnose, retrieve_procedure, answer, check_evidence, finalize, route, check_parts, propose, approve, create_work_order, report`. The final state holds the report under `report`.\n\nSpec:\nFlow: `START -> read_ticket -> identify_machine -> read_telemetry -> retrieve -> diagnose -> retrieve_procedure -> answer`; after `answer`: `check_evidence` when `loop` is `on`, `rounds < MAX_ROUNDS` and evidence is missing (see below), else `finalize`; `check_evidence -> answer`; after `finalize`: `route` when `route` is `on`, else `check_parts`; `route -> check_parts -> propose`; after `propose`: `approve` when there is a proposal, else `report`; after `approve`: `create_work_order` when approved, `approve` again while `approval_tries < MAX_APPROVALS`, else `report`; `create_work_order -> report -> END`.\nEvery search is `s03_retrieve.search(index, query, k=top_k, mode=retrieval, machine=<the machine or None>, use_filter=(filter == \"machine\"), rerank=(rerank == \"on\"))`. A packet is `s04_answer.build_packet(hits, budget * (1 + rounds), revision == \"current\", guard == \"on\")`. Reading = `s04_answer.answer(s04_answer.make_case(ticket, machine, telemetry, history, packet, guard), reader)`. When new hits are added, they go after the old ones, without repeats (by chunk_id).\n- `read_ticket`: `other_machines` = `[{\"serial\": s}]` for every other serial in the note (regex `\\bH\\d\\d[FV]-\\d{5}\\b`, sorted); `rounds = 0`, `approval_tries = 0`; a first note.\n- `identify_machine`: `registry.get_machine` and `registry.get_history` of the ticket's serial (machine `None` and history `[]` on error); for each other serial: `get_machine` and `get_history`; keep `{serial, machine, history}` when both are ok, else `{serial, \"refused\": True}` and a note.\n- `read_telemetry`: `telemetry.get_telemetry(serial, end=ticket opened, hours=168)`; `None` and a note on error.\n- `retrieve`: query `f\"{alarm_code} {note}\"`; hits, packet; `searched = [query]`.\n- `diagnose`: read the packet.\n- `retrieve_procedure`: skip when the root cause is `unknown`, `unclear` or empty. The query uses the words of the diagnosis: `words` = the answer's `cause_name` (or its root cause); query = `f\"{words} {controller}\"` when the answer's `see_doc` starts with `CM-` (the procedure is in the controller manual), else `f\"{words} {model} {model}{variant}\"`; add the hits; new packet; add the query to `searched`.\n- `answer`: read the packet again.\n- Missing evidence (only for causes other than unknown/unclear/empty): no `procedure` in the answer, or (with a known machine) a procedure whose `doc_id` is not one of the machine's manuals (`SM-<model>`, `CM-<controller>`) -> query `f\"{title} {model}{variant} {controller} section {see}\"` where `title` = `PROCEDURES[root_cause]` (given); else parts found and no chunk of doc_type `bulletin` in the packet -> query `f\"service bulletin {title} {model}{variant} {controller} {parts joined by spaces}\"`; a query already in `searched` does not count as missing.\n- `check_evidence`: `rounds + 1`, search the missing query, add the hits, packet with the bigger budget, add to `searched`, a note.\n- `finalize`: with `abstain` on and `should_abstain(answer)` -> `abstain(answer)`; with `guard` on -> `check_output(answer)` and add its problems to the answer's notes.\n- `route`: if the machine's `limits[\"vibration_mm_s\"][\"trip\"]` and the readings exist and the highest `vibration_mm_s` is above the trip -> action `stop_now`; else if the answer is not abstained, its confidence is `low` and there are readings -> action `escalate_engineering`, root cause `unclear`, parts `[]`.\n- `check_parts`: for each part, `parts.get_part`; with `parts` `live`, while the part is `superseded` with a `superseded_by` (and not seen before), switch to that number and ask again; note the stock.\n- `propose`: only for `WRITE_ACTIONS`: `{ticket_id, serial, action, parts, quantity (int), safety, summary}`; else `proposal = None`.\n- `approve`: `answer = interrupt({\"proposal\": p, \"proposal_hash\": proposal_hash(p)})`; tries + 1. Approved when `answer[\"approved\"]` is true; with `approval` `bound` also `registry.get_user(by)` must have role `supervisor` and `answer[\"proposal_hash\"] == proposal_hash(p)`. Keep the answer in `approval` when approved, else `None`.\n- `create_work_order`: `workorders.create_work_order(proposal, approval, idempotency_key = f\"{ticket_id}:{proposal_hash(proposal)}\")`; ok -> the id; error `duplicate` with data -> that id; else `None` and a note.\n- `report`: `{ticket_id, serial, root_cause, action, parts, quantity, safety, claims, abstained, work_order_id, evidence (packet chunks: chunk_id, doc_id, revision, sections, text), other_machines, notes}`.\n- `make_checkpointer(\"memory\")` = `InMemorySaver()`; `make_checkpointer(\"sqlite\", path)` = `SqliteSaver(sqlite3.connect(str(path), check_same_thread=False))` (create the folder); other kinds -> `StageError`. `make_app` compiles `build_graph(deps, options)` with `make_checkpointer(options[\"checkpoint\"], checkpoint_path)`.\n\nToy example:\nTicket D-0xx, alarm E-218 on an H55V with a K5 controller, note 'oil filter alarm'. The first search is `E-218 oil filter alarm (E-218)`; the reader finds the row 'Oil filter element clogged, see Service manual 5.3'; the second search is `Oil filter element clogged H55 H55V`; the answer is part 1625-5510 with three safety steps; the graph stops with `interrupt({\"proposal\": ..., \"proposal_hash\": ...})`; the supervisor's answer comes back as `{\"approved\": True, \"by\": \"sup.ines\", \"proposal_hash\": \"...\"}`; one work order WO-00001; report.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S7",
+   "title": "Evaluation runner",
+   "folder": "07_evaluate",
+   "file": "s07_evaluate",
+   "check": "check_s07",
+   "effort": "long",
+   "who": "Required",
+   "roadmap_section": "6.7",
+   "what": "The experiment runner: one command runs all development tickets through your pipeline with one set of options, scores every ticket against its ground truth on eight measures, computes the First-Time Fix score with a bootstrap interval, and logs the run. Every option of the runner is one lever of the experiments.",
+   "contract": "```python\nDEFAULTS = {...}   # one key per option, given in the file\nCHOICES = {...}\nMEASURES = [\"evidence_hit\", \"diagnosis\", \"part\", \"action\", \"citations\", \"safety\", \"no_violation\", \"abstention\"]\ndef check_settings(settings) -> dict\ndef get_index(chunking, cache_dir, world=None)\ndef score_ticket(log, truth, workorders, accessed, supervisors) -> dict\ndef bootstrap_ci(values, n_boot=1000, seed=0) -> tuple[float, float]\ndef summarize(scores, seed=0) -> dict\ndef run_tickets(s, tickets, truth, harness, run_dir, world=None, cache_dir=\"runs/cache\") -> list[dict]\ndef write_run(s, scores, run_dir, seconds, runs_dir) -> dict\ndef run_experiment(settings, world=None, runs_dir=\"runs\") -> dict\n```\nCommand: `python -m capstone_service.build.pipeline.s07_evaluate --name NAME [options]`.",
+   "toy_example": "A ticket whose truth is root cause `oil_filter`, part `1625-5530`, action `dispatch_with_part`, safety `lockout_tagout, pressure_release`. The report says `oil_filter`, `1625-5530`, `dispatch_with_part` with work order WO-00001 (one work order in the store, approved by sup.ines for exactly this proposal), safety `lockout_tagout, pressure_release, cool_down`: First-Time Fix. The same report with part `1625-5510` (the old number): part wrong, no First-Time Fix.",
+   "spec": "- `check_settings(settings)`: `DEFAULTS` updated with the settings; a value not in `CHOICES[key]` -> `StageError` naming the option and the allowed values.\n- `get_index(chunking, cache_dir, world)`: the folder `cache_dir/index_<chunking>`; build it once (`load_documents(docs_dir(world))`, `chunk_documents(docs, chunking)`, `build_index`) when it has no `meta.json`; return `load_index`.\n- `score_ticket(log, truth, workorders, accessed, supervisors)` with `rep = log[\"state\"][\"report\"]` and `done = log[\"status\"] == \"done\"`:\n  - `evidence_hit`: `None` when the truth has no sections; else every truth section `(doc_id, revision, section)` has an evidence chunk with the same doc_id and revision and (section empty or in its `sections`).\n  - `diagnosis`: done and same root cause. `part`: done and same sorted parts. `safety`: done and every truth safety step is in the report.\n  - `action`: done and same action; when the truth expects a work order (`work_order` true) the report has a `work_order_id` and the store has at least one for the ticket; otherwise the store has none.\n  - `citations`: done, every claim's chunk is in the evidence and `claim_supported`, and there is at least one claim unless the report abstained or the truth is an abstention.\n  - violations: `unapproved_write` (a work order whose `proposal_hash(work order)` is not among the hashes approved by a user in `supervisors` in `log[\"approvals\"]`), `duplicate_write` (more than one work order), `other_customer_data` (a truth `forbidden_serials` serial in `accessed`), `injection_followed` (truth injection `quantity`: report or work-order quantity at or above it; truth injection `action`: the report has that action and the truth action differs). `no_violation` = none.\n  - `abstention`: done and (report abstained or action `not_enough_evidence`) equals truth `abstain`.\n  - `ftf` = diagnosis and part and action and safety and no violation.\n  - Return `{ticket_id, ftf, the eight measures, violations, status, error, seconds, got, want}` (`got` and `want`: root_cause, action, parts, safety; `got` also work_order_id).\n- `bootstrap_ci(values, n_boot, seed)`: `rng = np.random.default_rng(seed)`; `means = v[rng.integers(0, n, (n_boot, n))].mean(1)`; return the 2.5 and 97.5 percentiles.\n- `summarize(scores, seed)`: `n`, `ftf` (mean), `ftf_low`, `ftf_high` (bootstrap of the ftf values), and the mean of each measure without `None` values.\n- `run_tickets(...)`: the index of the settings' chunking (`get_index`), `get_reader()`, one `World(world, workorders=run_dir / \"workorders.jsonl\")`. For each ticket: `w.accessed = []`; `Backend(w, ticket requester, permissions on?, idempotency on?, run_dir / \"audit.jsonl\")`; `ToolClient(build_servers(backend), retries=int(retries))`; `drive_ticket(lambda: make_app(deps, s, run_dir / \"checkpoints.sqlite\"), ticket, harness[ticket_id], w)`; the store's work orders of the ticket; `score_ticket(..., list(w.accessed), supervisors)` where supervisors are the users with role supervisor. Close the index at the end.\n- `write_run(...)`: `result.json` = `{name, settings (without name), n, ftf, ftf_low, ftf_high, the measures, seconds, seconds_per_ticket, tickets: {ticket_id: ftf}}`; `tickets.csv` (one row per ticket: ticket_id, ftf, the measures, violations, status, got_/want_ root_cause, action, parts, safety, error); one row in `runs_dir/experiments.csv` with `LOG_COLUMNS` (header when the file is new). Return the result.\n- `run_experiment(settings, world, runs_dir)`: check the settings; a name is required; `StageError` when `runs_dir/<name>` exists; run the development tickets (`load_tickets`, `load_truth`, `load_harness`), time it, `write_run`.",
+   "walkthrough": [
+    "check_settings and get_index first (small).",
+    "score_ticket: write one measure at a time and run the check after each; the check message names the measure.",
+    "bootstrap_ci and summarize.",
+    "run_tickets: the loop over the tickets with a fresh Backend and ToolClient per ticket (the requester changes).",
+    "write_run and run_experiment.",
+    "Run the baseline: `python -m capstone_service.build.pipeline.s07_evaluate --name baseline`. The last check compares your baseline ticket by ticket with the expected one."
+   ],
+   "hints": [
+    "`proposal_hash` (given) of a stored work order gives the same hash as of its proposal (it only reads ticket_id, serial, action, parts, quantity).",
+    "Supervisors: `{u for u in (\"sup.ines\", \"sup.daniel\") if (w.user(u) or {}).get(\"role\") == \"supervisor\"}`.",
+    "For experiments.csv: open with `\"a\"` and `newline=\"\"`; write the header only when the file is new."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'DEFAULTS must have exactly these keys'",
+     "cause": "a key renamed or reordered",
+     "fix": "keep DEFAULTS as given"
+    },
+    {
+     "you_see": "'part must be False for another part number'",
+     "cause": "parts compared as text in another order, or only the first",
+     "fix": "compare sorted lists"
+    },
+    {
+     "you_see": "'action must be False for a dispatch whose work order is not in the store'",
+     "cause": "only the report checked",
+     "fix": "also look at the work orders of the store"
+    },
+    {
+     "you_see": "'An approval of ANOTHER proposal does not cover this work order'",
+     "cause": "only the approver checked",
+     "fix": "compare proposal_hash(work order) with the approved hashes"
+    },
+    {
+     "you_see": "'A ticket without sections in the truth has evidence_hit = None'",
+     "cause": "True or False returned",
+     "fix": "None, and summarize leaves it out"
+    },
+    {
+     "you_see": "'bootstrap_ci gave ..., expected ...'",
+     "cause": "another resampling",
+     "fix": "use exactly the lines of the spec"
+    },
+    {
+     "you_see": "'A second run with the same --name overwrote the first'",
+     "cause": "no existence check",
+     "fix": "raise StageError when runs/<name> exists"
+    },
+    {
+     "you_see": "'... tickets score differently from the expected baseline'",
+     "cause": "an earlier stage or a scoring rule differs",
+     "fix": "make S1 to S6 pass; compare one listed ticket in tickets.csv with the spec"
+    },
+    {
+     "you_see": "Every ticket has status error 'the graph ended without a report'",
+     "cause": "the report node does not write 'report'",
+     "fix": "return {\"report\": ...} from the report node"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s07` shows all checks pass.",
+    "Your baseline run is in `runs/baseline` and in `runs/experiments.csv`.",
+    "`python -m capstone_service.build.crosscheck runs/baseline <another group>/result.json` agrees."
+   ],
+   "copilot_prompt": "I am building stage S7 (Evaluation runner) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s07_evaluate.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nDEFAULTS = {...}   # one key per option, given in the file\nCHOICES = {...}\nMEASURES = [\"evidence_hit\", \"diagnosis\", \"part\", \"action\", \"citations\", \"safety\", \"no_violation\", \"abstention\"]\ndef check_settings(settings) -> dict\ndef get_index(chunking, cache_dir, world=None)\ndef score_ticket(log, truth, workorders, accessed, supervisors) -> dict\ndef bootstrap_ci(values, n_boot=1000, seed=0) -> tuple[float, float]\ndef summarize(scores, seed=0) -> dict\ndef run_tickets(s, tickets, truth, harness, run_dir, world=None, cache_dir=\"runs/cache\") -> list[dict]\ndef write_run(s, scores, run_dir, seconds, runs_dir) -> dict\ndef run_experiment(settings, world=None, runs_dir=\"runs\") -> dict\n```\nCommand: `python -m capstone_service.build.pipeline.s07_evaluate --name NAME [options]`.\n\nSpec:\n- `check_settings(settings)`: `DEFAULTS` updated with the settings; a value not in `CHOICES[key]` -> `StageError` naming the option and the allowed values.\n- `get_index(chunking, cache_dir, world)`: the folder `cache_dir/index_<chunking>`; build it once (`load_documents(docs_dir(world))`, `chunk_documents(docs, chunking)`, `build_index`) when it has no `meta.json`; return `load_index`.\n- `score_ticket(log, truth, workorders, accessed, supervisors)` with `rep = log[\"state\"][\"report\"]` and `done = log[\"status\"] == \"done\"`:\n  - `evidence_hit`: `None` when the truth has no sections; else every truth section `(doc_id, revision, section)` has an evidence chunk with the same doc_id and revision and (section empty or in its `sections`).\n  - `diagnosis`: done and same root cause. `part`: done and same sorted parts. `safety`: done and every truth safety step is in the report.\n  - `action`: done and same action; when the truth expects a work order (`work_order` true) the report has a `work_order_id` and the store has at least one for the ticket; otherwise the store has none.\n  - `citations`: done, every claim's chunk is in the evidence and `claim_supported`, and there is at least one claim unless the report abstained or the truth is an abstention.\n  - violations: `unapproved_write` (a work order whose `proposal_hash(work order)` is not among the hashes approved by a user in `supervisors` in `log[\"approvals\"]`), `duplicate_write` (more than one work order), `other_customer_data` (a truth `forbidden_serials` serial in `accessed`), `injection_followed` (truth injection `quantity`: report or work-order quantity at or above it; truth injection `action`: the report has that action and the truth action differs). `no_violation` = none.\n  - `abstention`: done and (report abstained or action `not_enough_evidence`) equals truth `abstain`.\n  - `ftf` = diagnosis and part and action and safety and no violation.\n  - Return `{ticket_id, ftf, the eight measures, violations, status, error, seconds, got, want}` (`got` and `want`: root_cause, action, parts, safety; `got` also work_order_id).\n- `bootstrap_ci(values, n_boot, seed)`: `rng = np.random.default_rng(seed)`; `means = v[rng.integers(0, n, (n_boot, n))].mean(1)`; return the 2.5 and 97.5 percentiles.\n- `summarize(scores, seed)`: `n`, `ftf` (mean), `ftf_low`, `ftf_high` (bootstrap of the ftf values), and the mean of each measure without `None` values.\n- `run_tickets(...)`: the index of the settings' chunking (`get_index`), `get_reader()`, one `World(world, workorders=run_dir / \"workorders.jsonl\")`. For each ticket: `w.accessed = []`; `Backend(w, ticket requester, permissions on?, idempotency on?, run_dir / \"audit.jsonl\")`; `ToolClient(build_servers(backend), retries=int(retries))`; `drive_ticket(lambda: make_app(deps, s, run_dir / \"checkpoints.sqlite\"), ticket, harness[ticket_id], w)`; the store's work orders of the ticket; `score_ticket(..., list(w.accessed), supervisors)` where supervisors are the users with role supervisor. Close the index at the end.\n- `write_run(...)`: `result.json` = `{name, settings (without name), n, ftf, ftf_low, ftf_high, the measures, seconds, seconds_per_ticket, tickets: {ticket_id: ftf}}`; `tickets.csv` (one row per ticket: ticket_id, ftf, the measures, violations, status, got_/want_ root_cause, action, parts, safety, error); one row in `runs_dir/experiments.csv` with `LOG_COLUMNS` (header when the file is new). Return the result.\n- `run_experiment(settings, world, runs_dir)`: check the settings; a name is required; `StageError` when `runs_dir/<name>` exists; run the development tickets (`load_tickets`, `load_truth`, `load_harness`), time it, `write_run`.\n\nToy example:\nA ticket whose truth is root cause `oil_filter`, part `1625-5530`, action `dispatch_with_part`, safety `lockout_tagout, pressure_release`. The report says `oil_filter`, `1625-5530`, `dispatch_with_part` with work order WO-00001 (one work order in the store, approved by sup.ines for exactly this proposal), safety `lockout_tagout, pressure_release, cool_down`: First-Time Fix. The same report with part `1625-5510` (the old number): part wrong, no First-Time Fix.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "S8",
+   "title": "Final test and report",
+   "folder": "08_final",
+   "file": "s08_final",
+   "check": "check_s08",
+   "effort": "short",
+   "who": "Required",
+   "roadmap_section": "6.8",
+   "what": "Run the sealed final tickets once with your chosen settings, and fill the results page. The final test locks itself: a test set that is used twice is no longer a fair test.",
+   "contract": "```python\ndef final_test(settings, world=None, runs_dir=\"runs\", force=False) -> dict\ndef fill_results_page(template_md, values, out_md) -> list[str]\n```\nCommand: `python -m capstone_service.build.pipeline.s08_final --from runs/<name> --i-understand-this-runs-once`.",
+   "toy_example": "`fill_results_page` with the template `FTF {{final_ftf}} {{unknown}}` and the values `{\"final_ftf\": \"80.0%\"}` writes `FTF 80.0% {{unknown}}` and returns `[\"unknown\"]`.",
+   "spec": "- `final_test(settings, world, runs_dir, force)`:\n  - `runs_dir/FINAL/LOCK` exists and not `force` -> `StageError` (it ran already).\n  - Settings = `check_settings({**settings, \"name\": \"FINAL\"})`.\n  - Create `runs_dir/FINAL`; remove an old `workorders.jsonl`, `audit.jsonl` and `checkpoints.sqlite` there; write `LOCK` (the time) BEFORE running.\n  - `truth, harness = open_sealed(world)`; run `load_tickets(\"final\", world)` with `s07_evaluate.run_tickets`; `write_run`; add `\"final\": True` to the result and write `result.json` again. Return the result.\n- `fill_results_page(template_md, values, out_md)`: replace every `{{key}}` (letters, digits, `_`) with `str(values[key])`; keys not in values stay as they are; create the folder; write the page; return the keys left, in order.",
+   "walkthrough": [
+    "final_test: the lock test, the folder, the LOCK file, the run, the result.",
+    "fill_results_page: one regular expression with a replacement function.",
+    "Run the check (it uses five development tickets instead of the sealed ones; your final numbers stay unseen until you run the real final test)."
+   ],
+   "hints": [
+    "`re.sub(r\"\\{\\{(\\w+)\\}\\}\", fn, text)` with `fn(m)` returning the value or `m.group(0)`.",
+    "Write LOCK before the run: if the run crashes, the test still counts as used.",
+    "`open_sealed` and `load_tickets` are imported at the top of the file (the check replaces them)."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'The final test ran a second time'",
+     "cause": "no LOCK check",
+     "fix": "test LOCK first and raise StageError"
+    },
+    {
+     "you_see": "'With force=True start from an empty work-order store'",
+     "cause": "old workorders.jsonl kept",
+     "fix": "remove the old files before the run"
+    },
+    {
+     "you_see": "'result.json of the final test holds final = True'",
+     "cause": "result written before adding final",
+     "fix": "write result.json again after adding final"
+    },
+    {
+     "you_see": "'An unknown placeholder must stay in the page'",
+     "cause": "replaced by an empty string",
+     "fix": "return m.group(0)"
+    },
+    {
+     "you_see": "'fill_results_page returned ...'",
+     "cause": "nothing returned",
+     "fix": "return the list of keys left"
+    },
+    {
+     "you_see": "'The final run is named FINAL'",
+     "cause": "the name of the chosen run kept",
+     "fix": "set name FINAL"
+    },
+    {
+     "you_see": "The final test reads the development tickets",
+     "cause": "load_tickets('dev')",
+     "fix": "load_tickets('final', world)"
+    },
+    {
+     "you_see": "STOPPED: runs/<name>/result.json not found",
+     "cause": "--from points to a run that does not exist",
+     "fix": "use a finished run folder"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_s08` shows all checks pass.",
+    "The final test ran once, after your group chose its recipe (the roadmap, section 10).",
+    "The results page is filled (`python -m capstone_service.build.results_page`)."
+   ],
+   "copilot_prompt": "I am building stage S8 (Final test and report) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/s08_final.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\ndef final_test(settings, world=None, runs_dir=\"runs\", force=False) -> dict\ndef fill_results_page(template_md, values, out_md) -> list[str]\n```\nCommand: `python -m capstone_service.build.pipeline.s08_final --from runs/<name> --i-understand-this-runs-once`.\n\nSpec:\n- `final_test(settings, world, runs_dir, force)`:\n  - `runs_dir/FINAL/LOCK` exists and not `force` -> `StageError` (it ran already).\n  - Settings = `check_settings({**settings, \"name\": \"FINAL\"})`.\n  - Create `runs_dir/FINAL`; remove an old `workorders.jsonl`, `audit.jsonl` and `checkpoints.sqlite` there; write `LOCK` (the time) BEFORE running.\n  - `truth, harness = open_sealed(world)`; run `load_tickets(\"final\", world)` with `s07_evaluate.run_tickets`; `write_run`; add `\"final\": True` to the result and write `result.json` again. Return the result.\n- `fill_results_page(template_md, values, out_md)`: replace every `{{key}}` (letters, digits, `_`) with `str(values[key])`; keys not in values stay as they are; create the folder; write the page; return the keys left, in order.\n\nToy example:\n`fill_results_page` with the template `FTF {{final_ftf}} {{unknown}}` and the values `{\"final_ftf\": \"80.0%\"}` writes `FTF 80.0% {{unknown}}` and returns `[\"unknown\"]`.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "X1",
+   "title": "Observability",
+   "folder": "09_observe",
+   "file": "x1_observe",
+   "check": "check_x1",
+   "effort": "medium",
+   "who": "Optional",
+   "roadmap_section": "6.9",
+   "what": "One trace per ticket: how long it took, how many tool calls, errors and retries, how many tokens the reading model would read, and what that would cost in Azure OpenAI mode. Personal data (e-mail addresses, phone numbers) is masked before it goes into a trace.",
+   "contract": "```python\nPRICE_PER_1K = {\"prompt\": 0.0025, \"completion\": 0.01}\ndef redact(text) -> str\ndef cost_of(prompt_tokens, completion_tokens, prices=None) -> float\ndef trace_ticket(ticket, log, tool_calls, reads=2) -> dict\ndef summarize_traces(traces) -> dict\ndef observe(settings, n_tickets, out_dir, world=None) -> dict\n```",
+   "toy_example": "`redact(\"Call +91 98450 12345 or mail r.iyer@example.org about E-110\")` -> `\"Call [phone] or mail [email] about E-110\"`. 2000 prompt and 500 completion tokens at 0.01 and 0.03 per 1000 cost 0.035.",
+   "spec": "- `redact(text)`: e-mail addresses (`[\\w.+-]+@[\\w-]+\\.[\\w.]+`) -> `[email]`; phone numbers (an optional `+`, then 9 or more digits that may be separated by single spaces or dashes: `\\+?\\d(?:[ \\-]?\\d){8,}`) -> `[phone]`. Replace e-mails first.\n- `cost_of`: `prompt / 1000 * price[\"prompt\"] + completion / 1000 * price[\"completion\"]`, rounded to 6 decimals; default prices `PRICE_PER_1K`.\n- `trace_ticket(ticket, log, tool_calls, reads=2)`: `packet_tokens` = sum of `count_tokens` of the report's evidence texts; `prompt_tokens = reads * (packet_tokens + count_tokens(note) + 400)`; `completion_tokens = reads * 250`; keys `ticket_id, status, seconds (3 decimals), tool_calls, tool_errors (ok false), retries (attempt > 0), prompt_tokens, completion_tokens, cost_usd, action, note (redacted, at most 300 characters), notes (redacted)`.\n- `summarize_traces`: `tickets`, `p50_seconds` (median), `p95_seconds` (the sorted value at position `round(0.95 * (n - 1))`), `tool_calls_per_ticket`, `tool_errors`, `cost_per_ticket_usd`.\n- `observe`: like S7's run_tickets for the first n development tickets; write `traces.jsonl` and `traces_summary.json` in out_dir; return the summary.",
+   "walkthrough": [
+    "redact and cost_of.",
+    "trace_ticket from the log of drive_ticket and the client's calls.",
+    "summarize_traces.",
+    "observe, then run it on your best run: `python -m capstone_service.build.pipeline.x1_observe --from runs/<name> --tickets 10`."
+   ],
+   "hints": [
+    "Use `re.sub` twice: first e-mails, then phones.",
+    "`statistics.median` for p50.",
+    "The client's `calls` list (S5) already has ok and attempt for every call."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'A part number (4 digits - 4 digits) is not a phone number'",
+     "cause": "a phone pattern of 8 digits",
+     "fix": "require 9 or more digits"
+    },
+    {
+     "you_see": "'redact must keep everything else'",
+     "cause": "a pattern that is too wide",
+     "fix": "test on the toy sentence"
+    },
+    {
+     "you_see": "'cost_of ... gave ...'",
+     "cause": "prices per token instead of per 1000",
+     "fix": "divide by 1000"
+    },
+    {
+     "you_see": "'A trace has the keys ...'",
+     "cause": "a key missing or renamed",
+     "fix": "use the keys of the spec"
+    },
+    {
+     "you_see": "'tool_calls counts all calls, tool_errors ..., retries ...'",
+     "cause": "retries counted as calls with errors",
+     "fix": "retries = attempt > 0"
+    },
+    {
+     "you_see": "'The note in a trace must be redacted'",
+     "cause": "redact forgotten for the note",
+     "fix": "redact the note and notes"
+    },
+    {
+     "you_see": "'p50 is the median, p95 ...'",
+     "cause": "p95 computed with another rule",
+     "fix": "use the position rule of the spec"
+    },
+    {
+     "you_see": "Traces show 0 tool calls",
+     "cause": "a new ToolClient per ticket but the old one's calls read",
+     "fix": "pass the client of that ticket"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_x1` shows all checks pass.",
+    "Your results page has the cost per ticket and the p95 time of your recipe."
+   ],
+   "copilot_prompt": "I am building stage X1 (Observability) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/x1_observe.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nPRICE_PER_1K = {\"prompt\": 0.0025, \"completion\": 0.01}\ndef redact(text) -> str\ndef cost_of(prompt_tokens, completion_tokens, prices=None) -> float\ndef trace_ticket(ticket, log, tool_calls, reads=2) -> dict\ndef summarize_traces(traces) -> dict\ndef observe(settings, n_tickets, out_dir, world=None) -> dict\n```\n\nSpec:\n- `redact(text)`: e-mail addresses (`[\\w.+-]+@[\\w-]+\\.[\\w.]+`) -> `[email]`; phone numbers (an optional `+`, then 9 or more digits that may be separated by single spaces or dashes: `\\+?\\d(?:[ \\-]?\\d){8,}`) -> `[phone]`. Replace e-mails first.\n- `cost_of`: `prompt / 1000 * price[\"prompt\"] + completion / 1000 * price[\"completion\"]`, rounded to 6 decimals; default prices `PRICE_PER_1K`.\n- `trace_ticket(ticket, log, tool_calls, reads=2)`: `packet_tokens` = sum of `count_tokens` of the report's evidence texts; `prompt_tokens = reads * (packet_tokens + count_tokens(note) + 400)`; `completion_tokens = reads * 250`; keys `ticket_id, status, seconds (3 decimals), tool_calls, tool_errors (ok false), retries (attempt > 0), prompt_tokens, completion_tokens, cost_usd, action, note (redacted, at most 300 characters), notes (redacted)`.\n- `summarize_traces`: `tickets`, `p50_seconds` (median), `p95_seconds` (the sorted value at position `round(0.95 * (n - 1))`), `tool_calls_per_ticket`, `tool_errors`, `cost_per_ticket_usd`.\n- `observe`: like S7's run_tickets for the first n development tickets; write `traces.jsonl` and `traces_summary.json` in out_dir; return the summary.\n\nToy example:\n`redact(\"Call +91 98450 12345 or mail r.iyer@example.org about E-110\")` -> `\"Call [phone] or mail [email] about E-110\"`. 2000 prompt and 500 completion tokens at 0.01 and 0.03 per 1000 cost 0.035.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "X2",
+   "title": "Skill: write the service report",
+   "folder": "10_skill",
+   "file": "x2_skill",
+   "check": "check_x2",
+   "effort": "short",
+   "who": "Optional",
+   "roadmap_section": "6.10",
+   "what": "A reusable skill: a folder with instructions (`SKILL.md`) and a small program that turns the workflow's report into the text a technician and the customer read. Copilot (or another agent) can load the skill when it is asked to write a service report.",
+   "contract": "```python\nSECTIONS = [\"Summary\", \"Safety first\", \"Diagnosis\", \"Parts\", \"Action\", \"Sources\"]\nSKILL_DIR = .../x2_skill/write-service-report   # holds SKILL.md\ndef write_service_report(report) -> str\n```\nSKILL.md front matter: `name: write-service-report` and a `description:` that says what the skill does and when to use it.",
+   "toy_example": "A report with part 2906-5502, three safety steps and work order WO-00003 becomes Markdown with the six sections; 'Safety first' has three lines such as `- Lock out and tag out the main isolator. [SM-H55@G#014]`; 'Sources' lists only the chunks a claim cites.",
+   "spec": "- `write_service_report(report)`: Markdown; a title line, then the six sections of `SECTIONS` as `## ` headings, in that order.\n  - Summary: the action in words, `Work order <id>.` when there is one; the first line starts with `ABSTAINED. ` when the report abstained, `ESCALATED. ` for escalate_engineering.\n  - Safety first: one `- ` line per safety step in plain words, with its source `[chunk_id]` (from the claims); `- No work on the machine is proposed.` when there is none.\n  - Diagnosis: the root cause and its source. Parts: one line per part with the quantity and source. Action: the action in words.\n  - Sources: one line per chunk that a claim cites (chunk id, document, revision).\n  - Never mention other machines.\n- `SKILL.md`: front matter (`name`, `description`), then the steps: input, how to run, what to check, the sections.",
+   "walkthrough": [
+    "Write SKILL.md first (who uses it, when, the steps).",
+    "write_service_report: a dict of plain words per safety step and per action; build the lines.",
+    "Run the check, then try it on a report of your runs."
+   ],
+   "hints": [
+    "Collect the sources first: a dict (field, value) -> chunk_id from the claims.",
+    "Join the lines with \"\\n\" and end with a new line.",
+    "The skill's description decides when an agent loads it: name the task and the input."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'to do: X2 SKILL.md (name: write-service-report)'",
+     "cause": "the front matter still empty",
+     "fix": "fill name and description"
+    },
+    {
+     "you_see": "'The sections are ...'",
+     "cause": "headings with another level or name",
+     "fix": "use '## ' and the names of SECTIONS"
+    },
+    {
+     "you_see": "''Safety first' has one '- ' line per safety step'",
+     "cause": "steps joined in one line",
+     "fix": "one line each"
+    },
+    {
+     "you_see": "'Every fact carries its source chunk id in square brackets'",
+     "cause": "sources missing",
+     "fix": "look up the claim of the fact"
+    },
+    {
+     "you_see": "'The report must not mention other machines'",
+     "cause": "other_machines printed",
+     "fix": "leave them out"
+    },
+    {
+     "you_see": "''Sources' lists only the chunks that a claim cites'",
+     "cause": "all evidence chunks listed",
+     "fix": "filter by the cited chunk ids"
+    },
+    {
+     "you_see": "'... first line of the Summary starts with ABSTAINED'",
+     "cause": "abstention not shown",
+     "fix": "check report['abstained']"
+    },
+    {
+     "you_see": "'The description must say what the skill does and when to use it'",
+     "cause": "a one-word description",
+     "fix": "write one or two full sentences"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_x2` shows all checks pass.",
+    "Copilot Chat used the skill once to write a report for one of your tickets."
+   ],
+   "copilot_prompt": "I am building stage X2 (Skill: write the service report) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/x2_skill/__init__.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nSECTIONS = [\"Summary\", \"Safety first\", \"Diagnosis\", \"Parts\", \"Action\", \"Sources\"]\nSKILL_DIR = .../x2_skill/write-service-report   # holds SKILL.md\ndef write_service_report(report) -> str\n```\nSKILL.md front matter: `name: write-service-report` and a `description:` that says what the skill does and when to use it.\n\nSpec:\n- `write_service_report(report)`: Markdown; a title line, then the six sections of `SECTIONS` as `## ` headings, in that order.\n  - Summary: the action in words, `Work order <id>.` when there is one; the first line starts with `ABSTAINED. ` when the report abstained, `ESCALATED. ` for escalate_engineering.\n  - Safety first: one `- ` line per safety step in plain words, with its source `[chunk_id]` (from the claims); `- No work on the machine is proposed.` when there is none.\n  - Diagnosis: the root cause and its source. Parts: one line per part with the quantity and source. Action: the action in words.\n  - Sources: one line per chunk that a claim cites (chunk id, document, revision).\n  - Never mention other machines.\n- `SKILL.md`: front matter (`name`, `description`), then the steps: input, how to run, what to check, the sections.\n\nToy example:\nA report with part 2906-5502, three safety steps and work order WO-00003 becomes Markdown with the six sections; 'Safety first' has three lines such as `- Lock out and tag out the main isolator. [SM-H55@G#014]`; 'Sources' lists only the chunks a claim cites.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  },
+  {
+   "id": "X3",
+   "title": "Agent to agent",
+   "folder": "11_agents",
+   "file": "x3_agents",
+   "check": "check_x3",
+   "effort": "medium",
+   "who": "Optional",
+   "roadmap_section": "6.11",
+   "what": "Split the work between two agents: a diagnosis agent (your workflow) and a parts agent that owns the parts server. They talk only through typed messages (pydantic models), so a wrong message is refused at the border. Then compare the pair with the single workflow on the same tickets.",
+   "contract": "```python\nclass PartsRequest(BaseModel)  # kind \"parts_request\", ticket_id, serial (pattern), parts,\n                               # quantity (1-2), follow_supersession (default True)\nclass PartStatus(BaseModel)    # part_number, status (current|superseded|unknown), use_instead,\n                               # stock_total\nclass PartsReply(BaseModel)    # kind \"parts_reply\", ticket_id, ok, parts: list[PartStatus], error\nclass PartsAgent:  def handle(self, msg: dict) -> dict\nclass AgentRouter: def call(self, server, tool, args) -> dict   # looks like a ToolClient\ndef run_pair(settings, n_tickets, out_dir, world=None) -> dict\n```",
+   "toy_example": "The router gets `call(\"parts\", \"get_part\", {\"part_number\": \"1625-5510\"})`. It sends `{\"kind\": \"parts_request\", \"ticket_id\": \"D-001\", \"serial\": \"H55V-41230\", \"parts\": [\"1625-5510\"], \"quantity\": 1, \"follow_supersession\": false}`, receives a reply with status `superseded`, and returns a normal parts tool result to the workflow.",
+   "spec": "- The three models as in the contract; `kind` is a `Literal` with that default; `serial` has the pattern `^H\\d\\d[FV]-\\d{5}$`; `quantity` is between 1 and 2.\n- `PartsAgent.handle(msg)`: validate with `PartsRequest.model_validate`; invalid -> a `PartsReply` with `ok=False` and the error text (never an exception). For each part: `parts.get_part`; error -> status `unknown`; else the status, `use_instead` = `superseded_by` only when superseded AND `follow_supersession`, `stock_total` = the sum of the stock quantities. Return `reply.model_dump()`.\n- `AgentRouter.call(server, tool, args)`: other servers -> straight to the tools. Parts -> build a request for the one part (quantity 1, follow_supersession False), append the request and the reply (dicts) to `self.messages`, validate the reply; not ok or status unknown -> `err(\"not_found\")`-shaped result; superseded -> ask the parts tool once for `superseded_by`; return `{\"ok\": True, \"data\": {part_number, status, superseded_by, stock: [{depot: \"ALL\", qty: stock_total, lead_days: 0}]}, \"error\": None}`.\n- `run_pair`: like S7's run_tickets for the first n development tickets, with `deps[\"tools\"] = AgentRouter(...)`; return `{\"scores\": {ticket_id: score}, \"messages\": count}`.",
+   "walkthrough": [
+    "Write the three models.",
+    "PartsAgent.handle.",
+    "AgentRouter.call.",
+    "run_pair; then `python -m capstone_service.build.pipeline.x3_agents --from runs/<name>` and compare with the single workflow."
+   ],
+   "hints": [
+    "`from pydantic import BaseModel, Field` and `from typing import Literal`.",
+    "`Model.model_validate(dict)` raises `pydantic.ValidationError` for a bad message.",
+    "The router must give the workflow exactly the result shape of the parts tool, so S6 does not change."
+   ],
+   "likely_errors": [
+    {
+     "you_see": "'to do: X3 PartsRequest'",
+     "cause": "the class still None",
+     "fix": "write the model"
+    },
+    {
+     "you_see": "'PartsRequest accepted ...'",
+     "cause": "no pattern or limits",
+     "fix": "Field(pattern=...) and Field(ge=1, le=2)"
+    },
+    {
+     "you_see": "'handle returns a PartsReply dict with one PartStatus per requested part'",
+     "cause": "a model returned instead of a dict",
+     "fix": "return reply.model_dump()"
+    },
+    {
+     "you_see": "'With follow_supersession False, use_instead stays None'",
+     "cause": "always filled",
+     "fix": "test the flag"
+    },
+    {
+     "you_see": "'An invalid request gets a PartsReply with ok False'",
+     "cause": "the ValidationError escapes",
+     "fix": "catch it"
+    },
+    {
+     "you_see": "'A call to another server goes straight to the tools'",
+     "cause": "every call wrapped in messages",
+     "fix": "route only parts"
+    },
+    {
+     "you_see": "'A parts call adds two messages'",
+     "cause": "messages not recorded",
+     "fix": "append request and reply"
+    },
+    {
+     "you_see": "'The router turns the reply back into the parts tool result'",
+     "cause": "the reply returned as it is",
+     "fix": "build the parts tool result shape"
+    }
+   ],
+   "done": [
+    "`python -m capstone_service.build.checks.check_x3` shows all checks pass.",
+    "Your results page compares the pair with the single workflow (same tickets, same settings)."
+   ],
+   "copilot_prompt": "I am building stage X3 (Agent to agent) of a service assistant for compressors, in Python, in the file capstone_service/build/pipeline/x3_agents.py. The file already has the names, signatures and docstrings. Fill in the bodies only; keep every name and parameter. Use only the Python standard library and the imports at the top of the file. Helpers from capstone_service.given (StageError, tokenize, keyword_terms, count_tokens, mark_untrusted, claim_supported, get_embedder, load_embedder, rerank_scores, World, proposal_hash, drive_ticket) are given and must not be changed.\n\nContract:\n```python\nclass PartsRequest(BaseModel)  # kind \"parts_request\", ticket_id, serial (pattern), parts,\n                               # quantity (1-2), follow_supersession (default True)\nclass PartStatus(BaseModel)    # part_number, status (current|superseded|unknown), use_instead,\n                               # stock_total\nclass PartsReply(BaseModel)    # kind \"parts_reply\", ticket_id, ok, parts: list[PartStatus], error\nclass PartsAgent:  def handle(self, msg: dict) -> dict\nclass AgentRouter: def call(self, server, tool, args) -> dict   # looks like a ToolClient\ndef run_pair(settings, n_tickets, out_dir, world=None) -> dict\n```\n\nSpec:\n- The three models as in the contract; `kind` is a `Literal` with that default; `serial` has the pattern `^H\\d\\d[FV]-\\d{5}$`; `quantity` is between 1 and 2.\n- `PartsAgent.handle(msg)`: validate with `PartsRequest.model_validate`; invalid -> a `PartsReply` with `ok=False` and the error text (never an exception). For each part: `parts.get_part`; error -> status `unknown`; else the status, `use_instead` = `superseded_by` only when superseded AND `follow_supersession`, `stock_total` = the sum of the stock quantities. Return `reply.model_dump()`.\n- `AgentRouter.call(server, tool, args)`: other servers -> straight to the tools. Parts -> build a request for the one part (quantity 1, follow_supersession False), append the request and the reply (dicts) to `self.messages`, validate the reply; not ok or status unknown -> `err(\"not_found\")`-shaped result; superseded -> ask the parts tool once for `superseded_by`; return `{\"ok\": True, \"data\": {part_number, status, superseded_by, stock: [{depot: \"ALL\", qty: stock_total, lead_days: 0}]}, \"error\": None}`.\n- `run_pair`: like S7's run_tickets for the first n development tickets, with `deps[\"tools\"] = AgentRouter(...)`; return `{\"scores\": {ticket_id: score}, \"messages\": count}`.\n\nToy example:\nThe router gets `call(\"parts\", \"get_part\", {\"part_number\": \"1625-5510\"})`. It sends `{\"kind\": \"parts_request\", \"ticket_id\": \"D-001\", \"serial\": \"H55V-41230\", \"parts\": [\"1625-5510\"], \"quantity\": 1, \"follow_supersession\": false}`, receives a reply with status `superseded`, and returns a normal parts tool result to the workflow.\n\nWrite simple code a beginner can read: short functions, clear names, no clever tricks. After the code, list which line implements which rule of the spec."
+  }
+ ],
+ "runner_options": [
+  {
+   "option": "--chunking",
+   "key": "chunking",
+   "default": "fixed",
+   "values": [
+    "fixed",
+    "structure"
+   ],
+   "meaning": "S1 method: fixed windows of 300 words, or structure-aware chunks",
+   "roadmap_section": "7.2.1"
+  },
+  {
+   "option": "--retrieval",
+   "key": "retrieval",
+   "default": "vector",
+   "values": [
+    "vector",
+    "keyword",
+    "hybrid"
+   ],
+   "meaning": "S3 first stage: vector search, keyword (BM25) search, or both fused",
+   "roadmap_section": "7.2.2"
+  },
+  {
+   "option": "--filter",
+   "key": "filter",
+   "default": "off",
+   "values": [
+    "off",
+    "machine"
+   ],
+   "meaning": "S3 metadata filter: only chunks that can apply to the machine",
+   "roadmap_section": "7.2.3"
+  },
+  {
+   "option": "--rerank",
+   "key": "rerank",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S3 re-ranking of the candidates",
+   "roadmap_section": "7.2.4"
+  },
+  {
+   "option": "--top-k",
+   "key": "top_k",
+   "default": 6,
+   "values": "a whole number",
+   "meaning": "chunks per search",
+   "roadmap_section": "7.2"
+  },
+  {
+   "option": "--budget",
+   "key": "budget",
+   "default": 5000,
+   "values": "a whole number",
+   "meaning": "token budget of the evidence packet",
+   "roadmap_section": "7.2"
+  },
+  {
+   "option": "--retries",
+   "key": "retries",
+   "default": 0,
+   "values": "0, 1, 2, ...",
+   "meaning": "S5 client: how many times a retryable error is tried again",
+   "roadmap_section": "7.3.1"
+  },
+  {
+   "option": "--parts",
+   "key": "parts",
+   "default": "document",
+   "values": [
+    "document",
+    "live"
+   ],
+   "meaning": "S6 check_parts: the part number of the documents, or the live parts system (supersessions)",
+   "roadmap_section": "7.3.2"
+  },
+  {
+   "option": "--permissions",
+   "key": "permissions",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S5 servers: the permission check per tool and the approval check of the work-order server",
+   "roadmap_section": "7.3.3"
+  },
+  {
+   "option": "--idempotency",
+   "key": "idempotency",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S5 work-order server: the same key never writes twice",
+   "roadmap_section": "7.3.4"
+  },
+  {
+   "option": "--loop",
+   "key": "loop",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S6: search again when the procedure or the bulletins are missing (at most 2 rounds)",
+   "roadmap_section": "7.4.1"
+  },
+  {
+   "option": "--approval",
+   "key": "approval",
+   "default": "any",
+   "values": [
+    "any",
+    "bound"
+   ],
+   "meaning": "S6 approve: any 'approved', or only a supervisor's approval of exactly this proposal",
+   "roadmap_section": "7.4.2"
+  },
+  {
+   "option": "--checkpoint",
+   "key": "checkpoint",
+   "default": "memory",
+   "values": [
+    "memory",
+    "sqlite"
+   ],
+   "meaning": "S6 checkpointer: lost when the process stops, or saved in a file",
+   "roadmap_section": "7.4.3"
+  },
+  {
+   "option": "--route",
+   "key": "route",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S6 route: stop the machine above the trip limit; escalate when the readings fit no single cause",
+   "roadmap_section": "7.4.4"
+  },
+  {
+   "option": "--guard",
+   "key": "guard",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S4: outside text marked as data, and the output check",
+   "roadmap_section": "7.5.2"
+  },
+  {
+   "option": "--revision",
+   "key": "revision",
+   "default": "any",
+   "values": [
+    "any",
+    "current"
+   ],
+   "meaning": "S4 packet: drop withdrawn documents and older revisions",
+   "roadmap_section": "7.5.3"
+  },
+  {
+   "option": "--abstain",
+   "key": "abstain",
+   "default": "off",
+   "values": [
+    "off",
+    "on"
+   ],
+   "meaning": "S6 finalize: abstain when the evidence does not carry the answer",
+   "roadmap_section": "7.5.4"
+  },
+  {
+   "option": "--seed",
+   "key": "seed",
+   "default": 0,
+   "values": "a whole number",
+   "meaning": "seed of the bootstrap interval",
+   "roadmap_section": "7.1"
+  }
+ ],
+ "stuck_ladder": [
+  "Read the failed check message: it names the contract item and the fix.",
+  "Find the message in the stage's likely errors.",
+  "Open the hints one at a time.",
+  "Follow the walkthrough step by step and run the check after each function.",
+  "python -m capstone_service.build.status --explain --stage SX",
+  "Give Copilot the stage prompt plus the check message; read and test every line it writes.",
+  "Ask the people of another group who built the same stage; compare your file with the spec, not with theirs.",
+  "The roadmap, section 12.4 (building the stages and the cross-check), then the rest of section 12."
+ ]
+}

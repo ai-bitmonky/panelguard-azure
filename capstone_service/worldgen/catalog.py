@@ -21,7 +21,20 @@ K5_FROM = 40000
 MANUAL_REV = {"H37": "F", "H55": "G", "H75": "E"}
 RETIRED_MANUALS = {"H55": "F", "H75": "D"}
 CONTROLLER_REV = {"K4": "C", "K5": "B"}
-TROUBLE_SECTION = "3.1"
+CODES_IN_ORDER = sorted(["E-061", "E-110", "E-217", "E-218", "E-305", "E-412", "E-415", "E-520"])
+TROUBLE_SECTIONS = {code: f"3.{i + 1}" for i, code in enumerate(CODES_IN_ORDER)}
+# what users typically say about an alarm (printed in the controller manual next to each alarm)
+USER_WORDS = {
+    "Discharge temperature high": "the machine runs hot, trips on temperature in warm weather, the temperature "
+                                  "creeps up",
+    "Discharge temperature signal implausible": "the temperature display jumps, strange temperature values",
+    "Oil filter differential pressure high": "oil filter warning, filter blocked",
+    "Separator differential pressure high": "oil in the compressed air, oily air at the outlets, separator warning",
+    "Vibration high": "noise, shaking, grinding from the compressor",
+    "Inlet valve response slow": "the machine does not reach its pressure, slow loading",
+    "Inverter heat sink temperature high": "drive or inverter too hot",
+    "Motor overload": "motor trips, belts squeal or slip",
+}
 
 # Safety step codes the assistant must list, and the words that state them in the documents.
 SAFETY = ["lockout_tagout", "pressure_release", "cool_down", "capacitor_discharge"]
@@ -221,7 +234,7 @@ def proc_doc(cause, model, controller):
 
 def true_sections(cause, model, variant, controller, serial):
     """(doc_id, revision, section) the answer must rest on: the troubleshooting table, the procedure, bulletins."""
-    out = [(f"CM-{controller}", CONTROLLER_REV[controller], TROUBLE_SECTION),
+    out = [(f"CM-{controller}", CONTROLLER_REV[controller], TROUBLE_SECTIONS[code_for(cause, controller)]),
            (*proc_doc(cause, model, controller), section_for(cause, variant))]
     for b in BULLETINS:
         if b["cause"] == cause and model in b["models"] and variant in b["variants"] and \

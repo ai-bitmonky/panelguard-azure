@@ -272,17 +272,21 @@ _ID_RE = re.compile(r"^(?:e-\d{3}|\d{4}-\d{4}|h\d\d[fv]?|k[45]|sb-\d{4}|a-\d\d)$
 def rerank_scores(query: str, texts: list[str]) -> list[float]:
     """The re-ranking model: one score per text, higher = more relevant to the query.
 
-    It reads the query and the text together (like a cross-encoder): shared exact identifiers (codes, part numbers,
-    model names) count most, then shared words, and a section that starts with a matching heading gets a bonus."""
-    q = [t for t in keyword_terms(query)]
-    qset = set(q)
-    ids = {t for t in qset if _ID_RE.match(t)}
+    It reads the query and each text together (like a cross-encoder): exact identifiers shared with the query
+    (alarm codes, part numbers, model names) count most; then the query words the text covers, rare words more
+    than common ones; a text that is a numbered manual section (a procedure or an alarm table) gets a bonus."""
+    q = list(dict.fromkeys(keyword_terms(query)))
+    ids = [t for t in q if _ID_RE.match(t)]
+    words = [t for t in q if t not in ids]
+    sets = [set(keyword_terms(t)) for t in texts]
+    n = len(texts)
+    idf = {w: math.log(1 + n / (1 + sum(w in s for s in sets))) for w in words}
+    total = sum(idf.values()) or 1.0
     out = []
-    for text in texts:
-        toks = keyword_terms(text)
-        tset = set(toks)
-        s = 3.0 * len(ids & tset) + 1.0 * len((qset - ids) & tset) / max(1.0, math.sqrt(len(qset - ids)))
-        s -= 0.002 * len(toks)
+    for text, tset in zip(texts, sets):
+        s = 2.0 * sum(1 for t in ids if t in tset)
+        s += 3.0 * sum(idf[w] for w in words if w in tset) / total
+        s += 1.0 if re.search(r"(^|\s)###\s+\d+\.\d+\s", text) else 0.0
         out.append(round(s, 6))
     return out
 
@@ -418,7 +422,8 @@ class OfflineReader:
 
     It behaves like a careful but naive reader:
     - it only knows what is in the case file you give it (ticket, machine, readings, history, evidence packet);
-    - when two chunks say different things, it believes the one that comes first in the packet;
+    - it prefers chunks from the manuals of the machine (its model, its controller); among the rest, and among
+      two revisions of the same manual, it believes the chunk that comes first in the packet;
     - it cannot see a rule that is broken by a page header, and it reads a table row without its header by the
       first column that has a value;
     - it does not check whether a document is withdrawn or superseded;
@@ -438,9 +443,10 @@ class OfflineReader:
         out = {"root_cause": "unknown", "cause_name": "", "confidence": "low", "action": "not_enough_evidence",
                "procedure": None, "parts": [], "quantity": 1, "safety": [], "claims": [], "notes": [],
                "pattern_matches": []}
+        own = _own_first(chunks, machine)
         # 1. troubleshooting rows for the code: from the first chunk that has the code in a table row
         rows, row_chunk = [], None
-        for c in chunks:
+        for c in own:
             found = [r for r in _ROW_RE.findall(c["text"]) if r[0] == code]
             if found:
                 rows, row_chunk = found, c
@@ -482,13 +488,22 @@ class OfflineReader:
                         out["action"] = "dispatch_with_part"
                         break
         # 2. the procedure: the first chunk that holds the section heading
+        out["see"] = see or ""
+        out["see_doc"] = see_doc or ""
         if see:
-            for c in chunks:
+            found = []
+            for c in own:
                 if see_doc and not str(c.get("doc_id", "")).startswith(see_doc):
                     continue
                 reg = _region(c["text"], see)
-                if reg is None:
-                    continue
+                if reg is not None:
+                    found.append((c, reg))
+            # several chunks may hold the heading (overlapping passages): within the first document that has it,
+            # read the passage with the most text after the heading
+            if found:
+                first_doc = (found[0][0].get("doc_id"), found[0][0].get("revision"))
+                same = [f for f in found if (f[0].get("doc_id"), f[0].get("revision")) == first_doc]
+                c, reg = max(same, key=lambda f: len(f[1]))
                 out["procedure"] = {"chunk_id": c["chunk_id"], "doc_id": c.get("doc_id"),
                                     "revision": c.get("revision"), "section": see}
                 for code_s, rx in _SAFETY_RE.items():
@@ -514,7 +529,6 @@ class OfflineReader:
                 if late and machine and _serial_no(machine) >= int(late.group(1)) and out["parts"]:
                     out["parts"] = [late.group(2)]
                     out["claims"].append({"field": "part", "value": late.group(2), "chunk_id": c["chunk_id"]})
-                break
         # 3. bulletins in the packet that apply to this machine (in packet order)
         if machine and out["parts"]:
             for c in chunks:
@@ -550,6 +564,14 @@ class OfflineReader:
         if out["root_cause"] in ("unknown",) and out["action"] != "remote_advice":
             out["action"] = "not_enough_evidence"
         return out
+
+
+def _own_first(chunks, machine):
+    """Chunks of the machine's own manuals (its model, its controller) first, then the rest, each in packet order."""
+    if not machine:
+        return list(chunks)
+    own = {f"SM-{machine.get('model')}", f"CM-{machine.get('controller')}"}
+    return [c for c in chunks if c.get("doc_id") in own] + [c for c in chunks if c.get("doc_id") not in own]
 
 
 def _serial_no(machine: dict) -> int:

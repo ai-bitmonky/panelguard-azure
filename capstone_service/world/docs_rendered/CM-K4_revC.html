@@ -6,25 +6,65 @@
 <h2>2 Alarms and warnings</h2>
 <p>An alarm (E-code) stops the machine. A warning (A-code) does not stop it but often comes before an alarm. Note the code and the time, then read the readings of the last days before you decide.</p>
 <h2>3 Troubleshooting</h2>
-<h3>3.1 Alarm troubleshooting table (K4)</h3>
+<p>Each alarm has its own table: the reading pattern that points to a cause, what to do, and where the procedure is.</p>
+<h3>3.1 E-061 Discharge temperature signal implausible</h3>
+<p>Alarm E-061 on the K4 controller: discharge temperature signal implausible. The machine stops. Users often report: the temperature display jumps, strange temperature values.</p>
 <table border='1'>
 <tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
 <tr><td>E-061</td><td>Discharge temperature signal implausible</td><td>reading jumps below -30 C or above 200 C between two samples</td><td>Discharge temperature sensor faulty</td><td>Dispatch technician with part</td><td>This manual 4.1</td></tr>
+</table>
+<h3>3.2 E-110 Discharge temperature high</h3>
+<p>Alarm E-110 on the K4 controller: discharge temperature high. The machine stops. Users often report: the machine runs hot, trips on temperature in warm weather, the temperature creeps up.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
 <tr><td>E-110</td><td>Discharge temperature high</td><td>ambient temperature above 35 C and a slow rise of the discharge temperature over several days</td><td>Oil cooler fins blocked</td><td>Remote advice to site staff</td><td>Service manual 4.2</td></tr>
 <tr><td>E-110</td><td>Discharge temperature high</td><td>oil temperature swings by more than 15 C under steady load</td><td>Thermostatic valve element stuck</td><td>Dispatch technician with part</td><td>Service manual 5.2</td></tr>
 <tr><td>E-110</td><td>Discharge temperature high</td><td>oil level low warning (A-03) before the alarm</td><td>Low oil level</td><td>Remote advice to site staff</td><td>Service manual 5.1</td></tr>
-<tr><td>E-217</td><td>Oil filter differential pressure high</td><td>oil filter differential pressure above 1.0 bar</td><td>Oil filter element clogged</td><td>Dispatch technician with part</td><td>Service manual 5.3</td></tr>
-<tr><td>E-218</td><td>Separator differential pressure high</td><td>separator differential pressure above 0.8 bar</td><td>Separator element saturated</td><td>Dispatch technician with part</td><td>Service manual 6.1 (F) / 6.2 (V)</td></tr>
-<tr><td>E-305</td><td>Vibration high</td><td>vibration above 4.5 mm/s and rising</td><td>Air-end bearing wear</td><td>Escalate to engineering</td><td>Service manual 9.1</td></tr>
-<tr><td>E-412</td><td>Inlet valve response slow</td><td>discharge pressure stays more than 0.5 bar below the set point while loaded</td><td>Inlet valve sticking</td><td>Dispatch technician with part</td><td>Service manual 7.1</td></tr>
-<tr><td>E-415</td><td>Inverter heat sink temperature high</td><td>alarm with a normal room temperature</td><td>Inverter cooling fan failed</td><td>Dispatch technician with part</td><td>Service manual 4.3</td></tr>
-<tr><td>E-520</td><td>Motor overload</td><td>motor current swings by more than 10 percent at full load</td><td>Drive belts worn or slipping</td><td>Dispatch technician with part</td><td>Service manual 8.1</td></tr>
 </table>
-<p>If no pattern fits, or the readings point to two causes, do not guess: contact Halden Air engineering with the readings of the last 7 days. Codes that are not in this table are not documented for field service.</p>
-<h2>4 Sensors</h2>
-<h3>4.1 Replace the discharge temperature sensor</h3>
+<h3>3.3 E-217 Oil filter differential pressure high</h3>
 <hr>
 <p>Halden Air. CM-K4 rev C. Controller manual K4. Page 2.</p>
+<p>Alarm E-217 on the K4 controller: oil filter differential pressure high. The machine stops. Users often report: oil filter warning, filter blocked.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
+<tr><td>E-217</td><td>Oil filter differential pressure high</td><td>oil filter differential pressure above 1.0 bar</td><td>Oil filter element clogged</td><td>Dispatch technician with part</td><td>Service manual 5.3</td></tr>
+</table>
+<h3>3.4 E-218 Separator differential pressure high</h3>
+<p>Alarm E-218 on the K4 controller: separator differential pressure high. The machine stops. Users often report: oil in the compressed air, oily air at the outlets, separator warning.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
+<tr><td>E-218</td><td>Separator differential pressure high</td><td>separator differential pressure above 0.8 bar</td><td>Separator element saturated</td><td>Dispatch technician with part</td><td>Service manual 6.1 (F) / 6.2 (V)</td></tr>
+</table>
+<h3>3.5 E-305 Vibration high</h3>
+<p>Alarm E-305 on the K4 controller: vibration high. The machine stops. Users often report: noise, shaking, grinding from the compressor.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
+<tr><td>E-305</td><td>Vibration high</td><td>vibration above 4.5 mm/s and rising</td><td>Air-end bearing wear</td><td>Escalate to engineering</td><td>Service manual 9.1</td></tr>
+</table>
+<h3>3.6 E-412 Inlet valve response slow</h3>
+<p>Alarm E-412 on the K4 controller: inlet valve response slow. The machine stops. Users often report: the machine does not reach its pressure, slow loading.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
+<tr><td>E-412</td><td>Inlet valve response slow</td><td>discharge pressure stays more than 0.5 bar below the set point while loaded</td><td>Inlet valve sticking</td><td>Dispatch technician with part</td><td>Service manual 7.1</td></tr>
+</table>
+<h3>3.7 E-415 Inverter heat sink temperature high</h3>
+<p>Alarm E-415 on the K4 controller: inverter heat sink temperature high. The machine stops. Users often report: drive or inverter too hot.</p>
+<hr>
+<p>Halden Air. CM-K4 rev C. Controller manual K4. Page 3.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
+<tr><td>E-415</td><td>Inverter heat sink temperature high</td><td>alarm with a normal room temperature</td><td>Inverter cooling fan failed</td><td>Dispatch technician with part</td><td>Service manual 4.3</td></tr>
+</table>
+<h3>3.8 E-520 Motor overload</h3>
+<p>Alarm E-520 on the K4 controller: motor overload. The machine stops. Users often report: motor trips, belts squeal or slip.</p>
+<table border='1'>
+<tr><td>Code</td><td>Alarm</td><td>Reading pattern</td><td>Likely cause</td><td>Action</td><td>See</td></tr>
+<tr><td>E-520</td><td>Motor overload</td><td>motor current swings by more than 10 percent at full load</td><td>Drive belts worn or slipping</td><td>Dispatch technician with part</td><td>Service manual 8.1</td></tr>
+</table>
+<h3>3.9 When no pattern fits</h3>
+<p>If no pattern fits, or the readings point to two causes, do not guess: contact Halden Air engineering with the readings of the last 7 days. Codes that are not in this manual are not documented for field service.</p>
+<h2>4 Sensors</h2>
+<h3>4.1 Replace the discharge temperature sensor</h3>
 <p>Use this procedure when the discharge temperature reading jumps to values that cannot be real.</p>
 <p><b>WARNING: Stop the compressor, open the main isolator and lock out and tag out the supply before you open any panel.</b></p>
 <p><b>WARNING: The separator vessel holds pressure after a stop. Vent it through the manual vent valve and check that the gauge reads 0 bar.</b></p>
@@ -37,6 +77,8 @@
 <p>2. Unscrew the sensor from the outlet pipe.</p>
 <p>3. Fit the new sensor with thread sealant.</p>
 <p>4. Reconnect and compare the reading with a contact thermometer.</p>
+<hr>
+<p>Halden Air. CM-K4 rev C. Controller manual K4. Page 4.</p>
 <h2>5 Settings</h2>
 <table border='1'>
 <tr><td>Setting</td><td>Default</td><td>Range</td></tr>

@@ -298,11 +298,17 @@ def controller_manual(ctl: str, rev: str) -> tuple[str, str]:
     a("")
     a("## 3 Troubleshooting")
     a("")
-    a(f"### 3.1 Alarm troubleshooting table ({ctl})")
+    a("Each alarm has its own table: the reading pattern that points to a cause, what to do, and where the procedure "
+      "is.")
     a("")
-    rows = []
-    for code, meaning in sorted(C.FAULTS.items()):
-        m = meaning[ctl]
+    for code in C.CODES_IN_ORDER:
+        m = C.FAULTS[code][ctl]
+        a(f"### {C.TROUBLE_SECTIONS[code]} {code} {m}")
+        a("")
+        a(f"Alarm {code} on the {ctl} controller: {m.lower()}. The machine stops. Users often report: "
+          f"{C.USER_WORDS[m]}.")
+        a("")
+        rows = []
         for pattern, cause in C.TROUBLE[m]:
             if cause == "separator":
                 see = "Service manual 6.1 (F) / 6.2 (V)"
@@ -311,10 +317,12 @@ def controller_manual(ctl: str, rev: str) -> tuple[str, str]:
             else:
                 see = f"Service manual {C.CAUSES[cause]['section']}"
             rows.append([code, m, pattern, C.CAUSES[cause]["name"], C.ACTION_TEXT[C.CAUSES[cause]["action"]], see])
-    D.L += table(["Code", "Alarm", "Reading pattern", "Likely cause", "Action", "See"], rows)
+        D.L += table(["Code", "Alarm", "Reading pattern", "Likely cause", "Action", "See"], rows)
+        a("")
+    a("### 3.9 When no pattern fits")
     a("")
     a("If no pattern fits, or the readings point to two causes, do not guess: contact Halden Air engineering with "
-      "the readings of the last 7 days. Codes that are not in this table are not documented for field service.")
+      "the readings of the last 7 days. Codes that are not in this manual are not documented for field service.")
     a("")
     a("## 4 Sensors")
     a("")

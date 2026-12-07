@@ -1,0 +1,2 @@
+run_label,step,question,changed_setting,command,prediction,prediction_reason,ftf,ftf_interval,fixed_tickets,broken_tickets,measure_that_moved,decision,checked_by,git_commit,notes
+baseline,,the baseline of our own pipeline,none,python -m capstone_service.build.pipeline.s07_evaluate --name baseline,,,,,,,,,,,
