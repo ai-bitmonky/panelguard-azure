@@ -113,7 +113,7 @@ def entry(main, argv=None) -> int:
     except Exception:
         say("")
         say("UNEXPECTED ERROR. This may be a bug in the course tools, not your mistake.")
-        say("Look up the last line below in the roadmap, section 12 (FAQ and troubleshooting). If it is not there,")
-        say("open an issue in the course repository with everything below this line:")
+        say("Read the last line below, then the roadmap, section 12.4 (\"UNEXPECTED ERROR\"). The file and line just")
+        say("above the last line show where it happened:")
         say(_ascii(traceback.format_exc()))
         return 1

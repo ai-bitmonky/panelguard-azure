@@ -66,9 +66,9 @@ def main(argv=None):
         print(f"Next: {'fix' if result == 'FAIL' else 'build'} {sid}. Read its page in capstone_service/build/stages/, "
               f"then run: python -m capstone_service.build.checks.{check}")
     elif not want:
-        print("All required stages pass. Run your baseline, then compare it with another group's baseline:")
+        print("All required stages pass. Run your baseline, then cross-check it with a second laptop (the roadmap, section 7.1):")
         print("  python -m capstone_service.build.pipeline.s07_evaluate --name baseline")
-        print("  python -m capstone_service.build.crosscheck runs/baseline OTHER/baseline/result.json")
+        print("  python -m capstone_service.build.crosscheck runs/baseline <the other laptop's result.json>")
     return 0
 
 

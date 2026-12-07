@@ -78,7 +78,7 @@ python -m capstone_service.build.status --explain --stage S7
 ## Done when
 - [ ] `python -m capstone_service.build.checks.check_s07` shows all checks pass.
 - [ ] Your baseline run is in `runs/baseline` and in `runs/experiments.csv`.
-- [ ] `python -m capstone_service.build.crosscheck runs/baseline <another group>/result.json` agrees.
+- [ ] The baseline of a second laptop (or of another group) agrees: `python -m capstone_service.build.crosscheck runs/baseline <its result.json>` (the roadmap, section 7.1).
 - [ ] Everyone in your group can explain every line of the file.
 - [ ] Committed.
 

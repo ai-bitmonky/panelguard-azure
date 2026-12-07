@@ -1,11 +1,12 @@
 # Plan of our group
 
-Fill every section. How to fill it: the roadmap, section 8.1. Save it as `capstone_service/results/plan.md`. Use
-step numbers and an order, no dates.
+Fill every section before any stage is written. How to fill it: the roadmap, section 8.1. The checklist: the
+roadmap, section 8.2. Save it as `capstone_service/results/plan.md`. Use step numbers and an order, no dates.
 
 ## 1. Who does what
 
-Every stage needs one person who builds it and a different person who checks it.
+Every stage has one person who builds it and a different person who checks it (the checker explains every function
+to the group).
 
 | work | builds it | checks it |
 |---|---|---|
@@ -18,6 +19,7 @@ Every stage needs one person who builds it and a different person who checks it.
 | S7 Evaluation runner | | |
 | S8 Final test and report | | |
 | experiment log | | |
+| failure lists | | |
 | results page | | |
 
 ## 2. Our pipeline
@@ -30,7 +32,8 @@ flowchart LR
   S4 --> S6 --> S7[S7 evaluate] --> S8[S8 final test]
 ```
 
-Add, next to each box, what goes in and what comes out (a file, a list of dicts, a tool result).
+Add, next to each arrow, what goes over it (a file, a list of dicts, a tool result). Mark the stages that can be
+built at the same time.
 
 ## 3. Hand-overs
 
@@ -41,19 +44,38 @@ Add, next to each box, what goes in and what comes out (a file, a list of dicts,
 | S3, S4 | S6 | |
 | S5 | S6 | |
 | S6 | S7 | |
+| S7 | S8 | |
 
 ## 4. Experiments, in our order
 
-| step | one change | our prediction (better, same, worse) | why we think so |
-|---|---|---|---|
-| | | | |
+Every required card of the roadmap, section 7. One change per run, against a named reference run.
+
+| order | card | run name | reference run | one change | prediction (better, same, worse; which measure) | why we think so |
+|---|---|---|---|---|---|---|
+| 1 | 7.1 | baseline | none | none | | |
+| | | | | | | |
+
+After Step 13: our recipe (the last kept run of the chain) and the decision for every lever.
 
 ## 5. Decision rules we use
 
-<Copy the rules of the roadmap, section 9, that you will apply, in your own words.>
+<The rules of the roadmap, section 9, in your own words.>
 
 ## 6. Risks
 
 | risk | what we do then |
+|---|---|
+| | |
+| | |
+
+## 7. Review
+
+| sections | read by (did not write them) | result: pass / not yet | items to fix |
+|---|---|---|---|
+| | | | |
+
+## 8. Our laptops
+
+| laptop of | used for (experiments, final test, cross-check, Copilot) |
 |---|---|
 | | |

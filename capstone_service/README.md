@@ -23,11 +23,13 @@ runs on a CPU laptop, offline, without a cloud account.
 | `build/crosscheck.py` | do two groups' pipelines agree |
 | `build/results_page.py` | fills your results page through your S8 |
 | `templates/` | PLAN_TEMPLATE.md, EXPERIMENT_LOG_TEMPLATE.csv, RESULTS_TEMPLATE.md |
-| `results/` | your plan, experiment log and results page |
+| `roadmap/` | the roadmap: `CAPSTONE2_ROADMAP.md` and `.pdf` (start here) |
+| `results/` | your plan, experiment log, failure lists, final result and results page |
 | `requirements.txt` | the Python packages (pinned) |
 
-The roadmap (`CAPSTONE2_ROADMAP.md`, also as PDF) has the case, the ideas, every stage in full, the experiments,
-the decision rules, the final test and the FAQ. Pointers in this package say "the roadmap, section N".
+The roadmap is `capstone_service/roadmap/CAPSTONE2_ROADMAP.md` (also as PDF, same folder). It has the case, the
+ideas, the setup, the steps, every stage in full, the experiments, the decision rules, the final test and the FAQ.
+Pointers in this package say "the roadmap, section N". Start there.
 
 ## 1. Setup
 
@@ -86,7 +88,7 @@ python -m capstone_service.build.pipeline.s07_evaluate --name baseline
 python -m capstone_service.build.pipeline.s07_evaluate --name chunking_structure --chunking structure
 # what did that change fix and break?
 python -m capstone_service.build.compare runs/baseline runs/chunking_structure
-# do two groups agree? (same settings)
+# do two laptops (or two groups) agree? (same settings)
 python -m capstone_service.build.crosscheck runs/baseline path/to/other/baseline/result.json
 # once, after your group chose its recipe: the sealed final tickets
 python -m capstone_service.build.pipeline.s08_final --from runs/<recipe> --i-understand-this-runs-once
