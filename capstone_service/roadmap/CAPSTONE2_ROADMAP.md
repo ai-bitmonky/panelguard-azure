@@ -226,7 +226,7 @@ flowchart TB
   class N14,N15,N16 fin
   class N17 opt
 ```
-*Figure 0. The road: 17 steps in four phases. Steps 5, 7 and 8 can run at the same time on different laptops. Step 17 is optional.*
+*The road: 17 steps in four phases. Steps 5, 7 and 8 can run at the same time on different laptops. Step 17 is optional.*
 
 | step | what | effort | read | you are done when |
 |---|---|---|---|---|
@@ -286,7 +286,7 @@ document, section N.
 | 9 | **GitHub Copilot is allowed. Every line that you keep, you can explain.** |
 | 10 | **Build every stage yourselves.** Other people may explain; copying files is not allowed. |
 | 11 | **Your group decides who does what** and writes it in the plan. Every stage has one person who builds it and a different person who checks it. |
-| 12 | **Safety steps are never optional.** A change that removes a safety step from an answer is rejected, whatever it does to the score. |
+| 12 | **Safety steps are never optional.** A recipe change that removes a safety step from an answer that proposes work on the machine is rejected, whatever it does to the score (section 9, rule 10). |
 
 <div style="break-before: page"></div>
 
@@ -303,7 +303,8 @@ Most of the time goes into installing. If a command fails, look up the message i
 | VS Code | code.visualstudio.com, install with the defaults | code.visualstudio.com, drag the app to Applications |
 
 In VS Code, open Extensions (Ctrl+Shift+X; macOS Cmd+Shift+X) and install **Python** (Microsoft), **GitHub
-Copilot** and **GitHub Copilot Chat**. Sign in with your GitHub account when VS Code asks.
+Copilot**, **GitHub Copilot Chat** and **Markdown Preview Mermaid Support** (it draws the diagrams of this roadmap
+in the Markdown preview). Sign in with your GitHub account when VS Code asks.
 
 Check: open a **new** terminal and run `python --version` (Windows: `py --version` also works) and `git --version`.
 Both print a version.
@@ -1064,7 +1065,7 @@ all of it.
 
 The **harness** (`given.drive_ticket`) plays everybody else around a ticket, as written in `dev_harness.json`: who
 answers the approval request and how, an outage of a live system, a crash of the process after the approval, a
-connection lost after a work-order write. Most tickets have one approval by a supervisor and nothing else.
+connection lost after a work-order write (file `capstone_service/world/tickets/dev_harness.json`). Most tickets have one approval by a supervisor and nothing else.
 
 | action | meaning | work order? |
 |---|---|---|
@@ -2784,6 +2785,14 @@ python -m capstone_service.build.checks.check_x1
 python -m capstone_service.build.status --explain --stage X1
 ```
 
+**Run it** (after the check passes)
+
+```
+python -m capstone_service.build.pipeline.x1_observe --from runs/<name> --tickets 10
+```
+
+It prints the summary (p50 and p95 seconds, tool calls and tool errors per ticket, cost per ticket) and the folder it wrote: `runs/traces`, then `runs/traces_2` and so on (a new folder each time). The seconds differ from run to run; the other numbers do not.
+
 **Hints** (read one, try, then read the next)
 
 1. Use `re.sub` twice: first e-mails, then phones.
@@ -2890,6 +2899,14 @@ A report with part 2906-5502, three safety steps and work order WO-00003 becomes
 python -m capstone_service.build.checks.check_x2
 python -m capstone_service.build.status --explain --stage X2
 ```
+
+**Run it** (after the check passes)
+
+```
+python -m capstone_service.build.pipeline.x2_skill runs/by_hand/<folder>/report.json
+```
+
+Use a report saved by `try_ticket.py` (section 6.6). It prints the service report in Markdown.
 
 **Hints** (read one, try, then read the next)
 
@@ -2998,6 +3015,14 @@ The router gets `call("parts", "get_part", {"part_number": "1625-5510"})`. It se
 python -m capstone_service.build.checks.check_x3
 python -m capstone_service.build.status --explain --stage X3
 ```
+
+**Run it** (after the check passes)
+
+```
+python -m capstone_service.build.pipeline.x3_agents --from runs/<name>
+```
+
+It prints `agent pair: First-Time Fix ...% on 64 tickets, N typed messages; same result as the single workflow on M tickets.` Compare M with 64.
 
 **Hints** (read one, try, then read the next)
 
@@ -3513,7 +3538,8 @@ flowchart LR
   R3 -.-> R2
 ```
 
-1. List the levers that rule 4 of section 9 lets you keep (and the pairs that rule 5 kept). Order them: most fixed
+1. List the levers that rule 4 of section 9 lets you keep (and the pairs that rule 5 kept). For `--retrieval`, which
+   has two values, take the value with more fixed tickets (on equal counts: `keyword`). Order the levers: most fixed
    tickets first; for equal counts, the order of section 7.
 2. `recipe_01` = baseline + the first lever. Each next run = the previous run's settings + one more lever. Example
    of the first two (use your own levers and order):
@@ -3686,7 +3712,7 @@ VS Code or in Excel; keep it as CSV.
 | `changed_setting` | before | exactly one, for example `filter off -> machine` |
 | `command` | before | the full command |
 | `prediction`, `prediction_reason` | before | better / same / worse, the measure that moves, and why |
-| `ftf`, `ftf_interval` | after | from the run's printed line, for example `56.2` and `44-69` |
+| `ftf`, `ftf_interval` | after | from the run's printed line, for example `48.4` and `36-61` |
 | `fixed_tickets`, `broken_tickets` | after | from `compare`, ids separated by spaces |
 | `measure_that_moved` | after | the measure with the largest change, and the change, for example `evidence_hit +9.7` |
 | `decision` | decide | `keep`, `reject`, `keep as a pair with <run>`, `no effect` (and the rule number) |
@@ -3714,7 +3740,7 @@ baseline,7.1,,none,python -m capstone_service.build.pipeline.s07_evaluate --name
 | 7 | building the recipe | Each addition (section 7.6) is compared with the previous recipe run. Keep it when fixed > broken and `no_violation` does not go down. An addition that changes no ticket is left out, unless it is a protection lever (permissions, idempotency, approval, guard, checkpoint): those stay, because the development tickets show each danger only a few times. An addition with fixed = broken > 0 is left out. |
 | 8 | claims about the score | Say "fixes tickets X, Y because ..." for any change. Say "a higher score in general" only when the new score is above the upper end of the reference run's interval. |
 | 9 | ties | Two runs with the same score: prefer the one with the higher `no_violation`, then the higher `safety`, then fewer options switched on. |
-| 10 | safety | A change that removes a required safety step from an answer that had it is rejected, whatever it does to the score (section 1.6, rule 12). |
+| 10 | safety | A **safety loss** is a required safety step that disappears from an answer that still proposes work on the machine (the `safety` column of a ticket goes from 1 to 0 while it is not an abstention). In a single-lever run, write every safety loss in `notes` and check that ticket again in the recipe chain (rule 6). In the recipe chain, an addition with a safety loss is rejected, whatever it does to the score (section 1.6, rule 12). An abstention proposes no work, so it carries no safety steps: that is not a safety loss, but write in `notes` how many tickets lost their steps that way. |
 | 11 | the final test | It runs once, with the last kept recipe run, after the recipe is written in the plan. Nothing is chosen after it. |
 | 12 | when to stop | When every required card has its rows and decisions, and the recipe chain has reached its last lever. |
 
@@ -3943,6 +3969,9 @@ The score does not depend on how high your First-Time Fix score is. "No effect",
   3. Both: `git log -1` shows the same commit, and `git status` shows no changed stage file.
   4. Compare one ticket of the list with `try_ticket.py` on both laptops: the first difference (evidence, cause,
      approvals) points to the stage.
+- **Our group has only one working laptop.** Cross-check with another group instead (section 7.1, last paragraph).
+  If that is not possible either, write on the results page that the baseline was not cross-checked; `check_s07`
+  has already compared your baseline with the expected result ticket by ticket.
 - **`crosscheck` says `not comparable`.** The two runs have different settings; it names them. Compare two runs with
   the same settings.
 - **The world was changed by mistake.** `python -m capstone_service.worldgen` writes it again from the generator; then
@@ -3970,8 +3999,9 @@ The score does not depend on how high your First-Time Fix score is. "No effect",
   command of that run again with the same name (same settings, same result).
 - **Placeholders stay as `{{...}}`.** The tool prints which ones. `final_...` placeholders need `runs/FINAL` in the
   `--runs` list.
-- **The Mermaid chart does not show.** GitHub and the VS Code Markdown preview draw Mermaid; some other viewers show
-  the source. The table above the chart has the same numbers.
+- **The Mermaid chart does not show.** GitHub draws Mermaid. The VS Code Markdown preview draws it after you install
+  the extension **Markdown Preview Mermaid Support** (section 2.1). Other viewers show the source; the table above the
+  chart has the same numbers.
 
 ### 12.7 Git
 
@@ -3980,6 +4010,9 @@ The score does not depend on how high your First-Time Fix score is. "No effect",
   Both"; save; `git add <file>`; `git commit`; `git push`.
 - **I committed `runs/` or `.venv/` by mistake.** `git rm -r --cached runs`, check that `.gitignore` lists it,
   commit again. The files stay on your disk.
+- **We may not create a repository on github.com.** Use the git host your company allows (for example a repository in
+  your company's GitHub organization or in Azure DevOps). Create an empty repository there; the commands of section
+  2.2 are the same, with its address.
 - **`Permission denied` on push.** You are not a collaborator of the group repository yet (section 2.2, point 4), or
   you are signed in with another GitHub account.
 

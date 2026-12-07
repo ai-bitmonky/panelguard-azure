@@ -257,7 +257,8 @@ def run_checks(stage_id: str, title: str, module: str, checks, argv=None, mod=No
     ap.add_argument("--stop-at-first-fail", action="store_true", help="stop after the first failed check")
     a = ap.parse_args(argv)
     say = (lambda *x: None) if a.quiet else (lambda *x: print(*x, flush=True))
-    who = a.file or (f"package {a.package}" if a.package else f"build/pipeline/{module}.py")
+    own = f"build/pipeline/{module}/__init__.py" if module == "x2_skill" else f"build/pipeline/{module}.py"
+    who = a.file or (f"package {a.package}" if a.package else own)
     say(f"{stage_id} {title}: checks for {who}")
     results = []
     ctx = None
