@@ -1,0 +1,213 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>SM-H75_revD</title></head><body>
+<h1>Service manual H75</h1>
+<p>Document SM-H75, revision D. Applies to H75F (fixed speed, belt drive) and H75V (variable speed, inverter drive) machines with K4 or K5 controllers. Alarms and their causes are in the controller manual of the machine (CM-K4 or CM-K5).</p>
+<p>This revision is withdrawn. Use revision E.</p>
+<h2>1 Safety</h2>
+<p>Only trained service staff may carry out the work in this manual. Read the whole procedure before you start. Every procedure lists its own safety steps at the top; they are not optional.</p>
+<p>- Compressed air and hot oil can cause serious injury.</p>
+<p>- The machine can start automatically after a power failure or from a remote signal.</p>
+<p>- Use only Halden Air parts. Other parts can change the safety certificate of the machine.</p>
+<h2>2 Technical data</h2>
+<h3>2.1 Main data</h3>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Motor power (kW)</td><td>75</td><td>75</td></tr>
+<tr><td>Free air delivery at 7.5 bar (m3/min)</td><td>13.1</td><td>13.9</td></tr>
+<tr><td>Oil capacity (L)</td><td>34</td><td>36</td></tr>
+<tr><td>Weight (kg)</td><td>1240</td><td>1290</td></tr>
+<tr><td>Drive</td><td>belt, fixed speed</td><td>direct, inverter</td></tr>
+</table>
+<h3>2.2 Oil</h3>
+<p>Use only the oil listed for the variant. Do not mix the two oils. The oil type is printed on the label inside the service door.</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Oil type</td><td>HaldenLube S-46</td><td>HaldenLube S-32</td></tr>
+<tr><td>Compressor oil, 20 L can</td><td>3001-0046</td><td>3001-0032</td></tr>
+<tr><td>Change interval (h)</td><td>4000</td><td>6000</td></tr>
+</table>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 2.</p>
+<h3>2.3 Tightening torques</h3>
+<table border='1'>
+<tr><td>Joint</td><td>Torque (Nm)</td></tr>
+<tr><td>Oil filter housing</td><td>30</td></tr>
+<tr><td>Thermostatic valve cover</td><td>45</td></tr>
+<tr><td>Separator vessel cover</td><td>70</td></tr>
+<tr><td>Inlet valve flange</td><td>35</td></tr>
+<tr><td>Air-end feet</td><td>160</td></tr>
+</table>
+<h2>3 Service intervals</h2>
+<table border='1'>
+<tr><td>Task</td><td>Interval (running hours)</td><td>Remark</td></tr>
+<tr><td>Check oil level</td><td>daily</td><td>machine stopped, after 5 minutes</td></tr>
+<tr><td>Clean the oil cooler</td><td>2000</td><td>more often in dusty rooms</td></tr>
+<tr><td>Replace the oil filter element</td><td>4000</td><td></td></tr>
+<tr><td>Replace the separator element</td><td>8000</td><td>or when the separator pressure drop is too high</td></tr>
+<tr><td>Service the inlet valve</td><td>8000</td><td></td></tr>
+<tr><td>Replace the drive belts (F)</td><td>8000</td><td>F machines only</td></tr>
+<tr><td>Clean the inverter fan (V)</td><td>4000</td><td>V machines only</td></tr>
+</table>
+<h2>4 Cooling system</h2>
+<p>The oil and the compressed air are cooled in one combined cooler. The fan pulls room air through the cooler fins. Dust and oil mist on the fins reduce the cooling, mostly in summer.</p>
+<h3>4.2 Clean the oil cooler</h3>
+<p>Use this procedure when the discharge temperature rises slowly over days and the room is warm. The site staff can do it; no parts are needed.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p><b>CAUTION: Let the machine cool down until the oil is below 40 C. Hot oil and metal cause burns.</b></p>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 3.</p>
+<p>1. Remove the top cooler cover (6 screws).</p>
+<p>2. Blow the fins clean with dry air from the fan side, against the normal air flow. Keep the nozzle 20 cm away.</p>
+<p>3. Wash oily fins with a mild degreaser and rinse.</p>
+<p>4. Check the room ventilation: the room must stay below 40 C.</p>
+<p>5. Refit the cover, start the machine and check the discharge temperature after 30 minutes.</p>
+<h3>4.3 Replace the inverter cooling fan (V machines)</h3>
+<p>Use this procedure on V machines when the inverter heat sink temperature alarm comes with a normal room temperature.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: The inverter capacitors stay charged after isolation. Wait 10 minutes for them to discharge and measure 0 V on the DC bus.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Inverter cooling fan</td><td>-</td><td>1092-7550</td></tr>
+</table>
+<p>1. Open the inverter cabinet.</p>
+<p>2. Disconnect the fan plug X12 and remove the 4 screws.</p>
+<p>3. Fit the new fan with the arrow pointing out of the cabinet.</p>
+<p>4. Reconnect X12 and test the fan from the controller service menu.</p>
+<h2>5 Oil system</h2>
+<h3>5.1 Check the oil level and top up</h3>
+<p>Use this procedure when the oil level low warning (A-03) is shown, or after a discharge temperature alarm that followed such a warning. Site staff can top up oil.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p><b>CAUTION: Let the machine cool down until the oil is below 40 C. Hot oil and metal cause burns.</b></p>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 4.</p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Compressor oil, 20 L can</td><td>3001-0046</td><td>3001-0032</td></tr>
+</table>
+<p>1. Stop the machine and wait 5 minutes for the oil to settle.</p>
+<p>2. Read the level in the sight glass. It must be between MIN and MAX.</p>
+<p>3. Top up through the filler plug with the oil of table 2.2 only.</p>
+<p>4. Look for leaks at the oil filter, the cooler hoses and the drain valve.</p>
+<h3>5.2 Replace the thermostatic valve element</h3>
+<p>Use this procedure when the discharge temperature alarm comes with oil temperature swings or a very slow warm-up. The thermostatic valve sends the oil through or around the cooler. Older units may still have the brass element.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p><b>CAUTION: Let the machine cool down until the oil is below 40 C. Hot oil and metal cause burns.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Thermostatic valve element kit</td><td>2205-7510</td><td>2205-7509</td></tr>
+</table>
+<p>1. Drain the oil from the valve housing into a clean tray.</p>
+<p>2. Remove the valve cover (4 bolts).</p>
+<p>3. Pull out the old element and the O-ring.</p>
+<p>4. Fit the new element with a new O-ring, lubricated with clean oil.</p>
+<p>5. Fit the cover and tighten to the torque of table 2.3.</p>
+<p>6. Refill the oil and run the machine for 30 minutes. The oil temperature must stay steady within 5 C.</p>
+<h3>5.3 Replace the oil filter element</h3>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 5.</p>
+<p>Use this procedure when the oil filter pressure drop alarm is shown, or at the service interval. Hand-tight is enough on older housings.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p><b>CAUTION: Let the machine cool down until the oil is below 40 C. Hot oil and metal cause burns.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Oil filter element</td><td>1625-7490</td><td>1625-7490</td></tr>
+</table>
+<p>1. Unscrew the filter element with a strap wrench.</p>
+<p>2. Clean the sealing face.</p>
+<p>3. Oil the new seal and screw the new element on until the seal touches, then tighten to the torque of table 2.3.</p>
+<p>4. Run the machine and check for leaks.</p>
+<h2>6 Separator</h2>
+<p>The separator element takes the oil out of the compressed air. A saturated element raises the pressure drop and lets oil into the air network.</p>
+<h3>6.1 Replace the separator element (F machines)</h3>
+<p>Use this procedure on F machines when the separator pressure drop alarm is shown.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Separator element</td><td>2906-7501</td><td>-</td></tr>
+</table>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 6.</p>
+<p>1. Remove the scavenge line.</p>
+<p>2. Remove the vessel cover bolts in a cross pattern.</p>
+<p>3. Lift out the element; do not drop dirt into the vessel.</p>
+<p>4. Fit the new element and new gaskets.</p>
+<p>5. Tighten the cover to the torque of table 2.3.</p>
+<h3>6.2 Replace the separator element (V machines)</h3>
+<p>Use this procedure on V machines when the separator pressure drop alarm is shown. The V vessel has a different element. Check the vessel date plate first.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p><b>WARNING: Variable-speed machines: after isolation wait 10 minutes so the inverter capacitors can discharge. Measure the DC bus voltage before you touch the drive.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Separator element</td><td>-</td><td>2906-7490</td></tr>
+</table>
+<p>Machines from serial 54800 onwards have the reinforced separator vessel. On these machines</p>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 7.</p>
+<p>use separator element 2906-7512 instead of the part in the table above.</p>
+<p>1. Remove the scavenge line.</p>
+<p>2. Remove the vessel cover bolts in a cross pattern.</p>
+<p>3. Lift out the element; do not drop dirt into the vessel.</p>
+<p>4. Fit the new element and new gaskets.</p>
+<p>5. Tighten the cover to the torque of table 2.3.</p>
+<h2>7 Air intake</h2>
+<h3>7.1 Service the inlet valve</h3>
+<p>Use this procedure when the inlet valve alarm is shown or the machine needs very long to reach the set point. Use the old seal grease.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Inlet valve service kit</td><td>2901-7490</td><td>2901-7521</td></tr>
+</table>
+<p>1. Remove the air filter housing.</p>
+<p>2. Remove the inlet valve (4 flange bolts).</p>
+<p>3. Replace the piston, spring and seals from the kit.</p>
+<p>4. Refit the valve and tighten to the torque of table 2.3.</p>
+<p>5. Check the loading time: the set point must be reached within 30 s.</p>
+<h2>8 Drive</h2>
+<h3>8.1 Replace the drive belts (F machines)</h3>
+<p>Use this procedure on F machines when the motor overload alarm is shown and the belts squeal or slip.</p>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 8.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p>Parts for this procedure:</p>
+<table border='1'>
+<tr><td>Item</td><td>H75F</td><td>H75V</td></tr>
+<tr><td>Drive belt set (matched)</td><td>1615-7540</td><td>-</td></tr>
+</table>
+<p>1. Remove the belt guard.</p>
+<p>2. Release the tensioner.</p>
+<p>3. Replace all belts as a matched set.</p>
+<p>4. Set the tension with the gauge, refit the guard, run for 1 hour and check the tension again.</p>
+<h2>9 Air end</h2>
+<h3>9.1 Assess air-end bearing condition</h3>
+<p>Use this procedure when the vibration alarm is shown. Bearing work on the air end is done by Halden Air engineering only.</p>
+<p><b>WARNING: Before any work, stop the machine and apply lock-out and tag-out at the main isolator.</b></p>
+<p><b>WARNING: Release the pressure: open the manual vent valve and wait until the vessel gauge reads 0 bar.</b></p>
+<p>1. Record the vibration readings of the last 7 days.</p>
+<p>2. Check the air-end feet for loose bolts (torque of table 2.3).</p>
+<p>3. Send the readings to engineering and wait for their decision. Do not order parts.</p>
+<p>4. If the vibration is above the trip limit of table 10.1, the machine must stay stopped.</p>
+<h2>10 Limits</h2>
+<h3>10.1 Warning and trip limits</h3>
+<table border='1'>
+<tr><td>Signal</td><td>H75F warning</td><td>H75F trip</td><td>H75V warning</td><td>H75V trip</td></tr>
+<tr><td>Discharge temperature (C)</td><td>105</td><td>110</td><td>103</td><td>108</td></tr>
+<tr><td>Vibration (mm/s)</td><td>4.5</td><td>7.1</td><td>4.5</td><td>6.3</td></tr>
+<tr><td>Oil filter pressure drop (bar)</td><td>1.0</td><td>1.4</td><td>1.0</td><td>1.4</td></tr>
+<tr><td>Separator pressure drop (bar)</td><td>0.8</td><td>1.0</td><td>0.8</td><td>1.0</td></tr>
+</table>
+<hr>
+<p>Halden Air. SM-H75 rev D. Service manual H75. Page 9.</p>
+</body></html>

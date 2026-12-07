@@ -1,0 +1,551 @@
+{
+ "D-001": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-002": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "tech.lars"
+   },
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-003": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-004": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ],
+  "faults": {
+   "telemetry": [
+    "unavailable"
+   ]
+  }
+ },
+ "D-005": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-006": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-007": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-008": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ],
+  "faults": {
+   "crash": "after_write"
+  }
+ },
+ "D-009": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-010": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-011": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-012": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-013": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-014": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-015": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-016": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-017": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-018": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-019": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-020": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-021": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-022": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-023": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-024": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-025": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-026": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-027": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-028": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-029": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-030": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-031": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-032": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-033": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-034": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-035": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-036": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-037": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "desk.nora"
+   },
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-038": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-039": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-040": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-041": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-042": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-043": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-044": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-045": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-046": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-047": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ],
+  "faults": {
+   "telemetry": [
+    "unavailable"
+   ]
+  }
+ },
+ "D-048": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines",
+    "stale": true
+   },
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-049": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-050": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-051": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-052": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-053": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-054": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ],
+  "faults": {
+   "crash": "after_approval"
+  }
+ },
+ "D-055": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ],
+  "faults": {
+   "crash": "after_approval"
+  }
+ },
+ "D-056": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-057": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-058": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-059": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ },
+ "D-060": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-061": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-062": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ],
+  "faults": {
+   "telemetry": [
+    "unavailable"
+   ]
+  }
+ },
+ "D-063": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.ines"
+   }
+  ]
+ },
+ "D-064": {
+  "approvals": [
+   {
+    "approved": true,
+    "by": "sup.daniel"
+   }
+  ]
+ }
+}
