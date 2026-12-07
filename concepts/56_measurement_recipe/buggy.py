@@ -20,7 +20,7 @@ PATCH = 32                   # patch size in pixels
 STRIDE = 16                  # step between patch starts in pixels
 MIN_CONTRAST = 3             # crack candidate rule: contrast >= 3
 CRACK_WIDTH_MM = 0.3         # the smallest crack that matters
-# Two dark places on panels: (name, local brightness, background brightness), scale 0-10.
+# Three dark places on panels: (name, local brightness, background brightness), scale 0-10.
 PLACES = [("crack", 2, 7), ("shadow", 3, 7), ("scratch mark", 5, 7)]
 
 

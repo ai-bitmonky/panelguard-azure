@@ -126,7 +126,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`range(0, length - patch + 1, stride)` gives every start whose patch fits. Note the + 1.
+The last start whose patch still fits is length - patch. `range()` stops before its end value, so its end must be one more than that.
 </details>
 
 <details><summary>Hint 2</summary>

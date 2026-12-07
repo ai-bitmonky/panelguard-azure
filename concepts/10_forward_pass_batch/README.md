@@ -140,7 +140,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-One loop, or one list comprehension: `[forward(r, w, b) for r in records]`.
+One loop over the records. For each record, call forward from Step 1 with the same w and b, and collect the rows in a list.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -189,7 +189,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`sum(row["loss"] for row in rows)` adds the losses.
+Add the "loss" value of every row: `sum()` can add the values that a loop over the rows gives.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -219,7 +219,7 @@ Result: the largest loss is P102 (0.8259)
 ```
 Read the output. The line 'w and b' is the same for all three rows: the model stays fixed. The mean loss is 1.7887 / 3 = 0.5962. The worksheet rounds every operation to 2 decimals and shows 0.58, 0.82, 0.39, sum 1.79, mean 0.60. Its P102 loss is 0.82 because it uses the rounded q = 0.44; the exact loss is 0.8259.
 
-Your prediction and the result: P102. It is accepted (y = 0), but the model gives it p = 0.56 for damaged. So q = 0.44, the smallest q of the three, and the loss is -ln(0.44) = 0.83 (exact 0.8259). P101 has q = 0.56 and P103 has q = 0.68.
+Your prediction and the result: P102. It is accepted (y = 0), but the model gives it p = 0.5622 (0.56 on the worksheet) for damaged. So q = 1 - p = 0.4378, the smallest q of the three, and the loss is -ln(q) = 0.8259. The worksheet, with the rounded q = 0.44, gives -ln(0.44) = 0.82. P101 has q = 0.56 and P103 has q = 0.68.
 
 ## 4. Review: questions about your own code
 Copilot can write code. Only you can check that you understand it. Answer these about the code in your `starter.py`.

@@ -81,7 +81,7 @@ First the difference between the probability and the label, then multiply by the
 
 <details><summary>Hint 2</summary>
 
-The difference needs brackets: `(p - y) * f`. Without them, Python computes `p - y * f`.
+The difference needs brackets. Without them, Python first multiplies y by f and then subtracts.
 </details>
 
 ### Step 2. One declared start: z, p and g_w for the fixed record
@@ -187,12 +187,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-One loop over `starts`. Unpack each pair: `for w, b in starts:`.
+One loop over `starts`. Each item is a pair: unpack it into w and b in the loop header.
 </details>
 
 <details><summary>Hint 2</summary>
 
-A list comprehension also works: `[start_report(record, w, b) for w, b in starts]`.
+Each item of the list is the dict that start_report returns for one (w, b) pair. Do not change the record.
 </details>
 
 ## 3. Prove

@@ -2,6 +2,9 @@
 
 It runs the same checks as "python checks.py". By default it checks starter.py. To check another file:
     CARD_FILE=buggy.py python -m pytest concepts/08_sigmoid_exact_and_worksheet
+In Windows PowerShell:
+    $env:CARD_FILE = "buggy.py"; py -m pytest concepts/08_sigmoid_exact_and_worksheet; Remove-Item Env:CARD_FILE
+(concepts/README.md shows both forms.)
 """
 import importlib.util
 import os

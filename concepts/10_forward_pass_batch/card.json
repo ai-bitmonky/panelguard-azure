@@ -31,7 +31,7 @@
       }
     ],
     "answer": "P102",
-    "result": "P102. It is accepted (y = 0), but the model gives it p = 0.56 for damaged. So q = 0.44, the smallest q of the three, and the loss is -ln(0.44) = 0.83 (exact 0.8259). P101 has q = 0.56 and P103 has q = 0.68."
+    "result": "P102. It is accepted (y = 0), but the model gives it p = 0.5622 (0.56 on the worksheet) for damaged. So q = 1 - p = 0.4378, the smallest q of the three, and the loss is -ln(q) = 0.8259. The worksheet, with the rounded q = 0.44, gives -ln(0.44) = 0.82. P101 has q = 0.56 and P103 has q = 0.68."
   },
   "steps": [
     {
@@ -52,7 +52,7 @@
       "title": "Step 2. The batch: the same w and b for every record",
       "spec": "Write `batch_rows(records, w, b)`.\n- Return a list with `forward(record, w, b)` for each record, in the order of `records`.\n- Use the same `w` and `b` for every record. Do not change w or b inside the loop: the parameters are updated only after the whole batch.\n- Expected: three rows. Their losses are about 0.5759, 0.8259 and 0.3869.",
       "hints": [
-        "One loop, or one list comprehension: `[forward(r, w, b) for r in records]`.",
+        "One loop over the records. For each record, call forward from Step 1 with the same w and b, and collect the rows in a list.",
         "Nothing in this function assigns a new value to w or b."
       ],
       "check": "check_2",
@@ -64,7 +64,7 @@
       "title": "Step 3. The mean loss of the batch",
       "spec": "Write `mean_loss(rows)`.\n- `rows`: the list from Step 2.\n- Return the sum of the `\"loss\"` values divided by the number of rows. Do not round.\n- It must work for any number of rows.\n- Expected for the three panels: sum `1.7887`, mean `0.5962` (here rounded to 4 decimals).",
       "hints": [
-        "`sum(row[\"loss\"] for row in rows)` adds the losses.",
+        "Add the \"loss\" value of every row: `sum()` can add the values that a loop over the rows gives.",
         "Divide by `len(rows)`, not by the number 3: a batch can have more or fewer records."
       ],
       "check": "check_3",
@@ -88,7 +88,7 @@
     {
       "type": "line",
       "step": 3,
-      "pattern": "/|len\\(",
+      "pattern": "/|len\\(|mean\\(",
       "question": "Click the line in your code that divides by the number of records.",
       "wrong": "Not this line. Look in Step 3 for the division.",
       "explain": "The mean divides by the number of rows. With len(rows) the same function works for a batch of any size."

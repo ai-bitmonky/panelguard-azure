@@ -38,7 +38,7 @@
       "title": "Step 1. Count outcomes on grouped, frozen scores",
       "spec": "Write `counts_at_cutoff(damaged, accepted, cutoff)`.\n- `damaged` and `accepted` are lists of pairs `(score, number of panels with this score)`.\n- A panel gets REVIEW when its score is at or above the cutoff (`>=`).\n- TP = damaged panels with REVIEW. FN = the other damaged panels. FP = accepted panels with REVIEW. TN = the other accepted panels. Count panels: add the numbers, not the pairs.\n- Return a dict with the keys `\"TP\"`, `\"FN\"`, `\"FP\"`, `\"TN\"`.\n- Expected at c = 0.50: TP 8, FN 2, FP 5, TN 985. At c = 0.30: TP 10, FN 0, FP 20, TN 970.",
       "hints": [
-        "`sum(n for score, n in damaged if score >= cutoff)` counts the reviewed damaged panels.",
+        "Each pair is (score, n). For TP, add n over the damaged groups whose score is >= cutoff.",
         "FN = all damaged panels - TP. TN = all accepted panels - FP."
       ],
       "check": "check_1",
@@ -50,7 +50,7 @@
       "title": "Step 2. The highest cutoff that still catches every defect",
       "spec": "Write `full_recall_cutoff(damaged)`.\n- Return the highest cutoff at which every damaged panel gets REVIEW (score >= cutoff): this is the lowest score among the damaged groups.\n- Any higher cutoff misses at least one defect.\n- When `damaged` is empty, return `None`.\n- Return only the score, a number.\n- Expected for DAMAGED: `0.4`.",
       "hints": [
-        "`min(score for score, n in damaged)`.",
+        "Take the smallest score among the damaged groups. The counts n do not matter here.",
         "Check for an empty list first."
       ],
       "check": "check_2",

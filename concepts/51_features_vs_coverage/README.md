@@ -46,7 +46,7 @@ Write `make_inputs(records, feature_set)`.
 <details><summary>Prompt for Copilot (Step 1)</summary>
 
 ````text
-I am doing a small Python exercise in the file starter.py ("Better features or better coverage?"). Write only Step 1.
+I am doing a small Python exercise in the file starter.py ("Better features versus better coverage"). Write only Step 1.
 
 Context: A logistic model is trained (zero start, full batch, learning rate 0.05, 4000 updates) and then checked on six validation panels at the cutoff 0.50 against the gate recall 100% AND FP <= 1. A run is described by its feature set ("f" or "fhd") and its training set ("original" or "expanded"). Step 1 turns records into model inputs for one feature set.
 
@@ -113,7 +113,7 @@ Write `run(feature_set, training)`.
 <details><summary>Prompt for Copilot (Step 2)</summary>
 
 ````text
-I am doing a small Python exercise in the file starter.py ("Better features or better coverage?"). Write only Step 2.
+I am doing a small Python exercise in the file starter.py ("Better features versus better coverage"). Write only Step 2.
 
 Context: A logistic model is trained (zero start, full batch, learning rate 0.05, 4000 updates) and then checked on six validation panels at the cutoff 0.50 against the gate recall 100% AND FP <= 1. A run is described by its feature set ("f" or "fhd") and its training set ("original" or "expanded"). Step 2 runs one combination of a feature set and a training set with the shared settings. It may use make_inputs from Step 1, which is already in the file.
 
@@ -164,7 +164,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Use the parameter `training` to choose the records: `TRAINING_SETS[training]`.
+Use the parameter `training` as the key in TRAINING_SETS to choose the records.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -182,7 +182,7 @@ Write `changed_settings(run_a, run_b)`.
 <details><summary>Prompt for Copilot (Step 3)</summary>
 
 ````text
-I am doing a small Python exercise in the file starter.py ("Better features or better coverage?"). Write only Step 3.
+I am doing a small Python exercise in the file starter.py ("Better features versus better coverage"). Write only Step 3.
 
 Context: A logistic model is trained (zero start, full batch, learning rate 0.05, 4000 updates) and then checked on six validation panels at the cutoff 0.50 against the gate recall 100% AND FP <= 1. A run is described by its feature set ("f" or "fhd") and its training set ("original" or "expanded"). Step 3 tells if a comparison of two runs is matched (exactly one difference).
 
@@ -228,7 +228,7 @@ python starter.py
 ```
 The output must look like this (your prediction line shows your own answer):
 ```text
-Better features or better coverage?
+Better features versus better coverage
 Same settings in every run: rate 0.05, 4000 updates, cutoff 0.50, validation P201-P206
 Inputs of P201 (accepted) and P205 (damaged): "f" [(3.0,), (3.0,)], "fhd" [(3.0, 2, -2), (3.0, 2, 2)]
 

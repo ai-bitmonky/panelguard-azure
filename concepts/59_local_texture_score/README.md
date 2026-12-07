@@ -125,12 +125,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`image[top:top + size]` gives the rows. A slice stops before its end index.
+First take the rows: a slice of the image from top, `size` rows long. A slice stops before its end index.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For each of these rows, `row[left:left + size]` gives the values.
+Then, from each of these rows, take the values with a slice from left, `size` values long.
 </details>
 
 ### Step 3. The panel score T: the largest patch score
@@ -212,7 +212,7 @@ Part 3. Patch scores (4 x 4, stride 2), one digit:
 Your prediction: (not written)
 Result: 0 and 0.8
 ```
-Read Part 3: the patches of the normal finish score 0.1 (the small 5/6 variation); the patch at top 6, left 10 scores 0.8. T = 0.80. One score for the whole image is only 0.13: the small rough area is diluted by the large smooth surface.
+Read Part 3: the patches of the normal finish score about 0.07, shown as 0.1 with one digit (the small 5/6 variation); the patch at top 6, left 10 scores 0.8. T = 0.80. One score for the whole image is only 0.13: the small rough area is diluted by the large smooth surface.
 
 Your prediction and the result: 0 and 0.8. [5, 5, 5, 5] has the differences 0, 0, 0. [1, 9, 1, 9] has 8, 8, 8, so the mean is 8 and T_patch = 8 / 10 = 0.8. The mean brightness is the same; the texture is not.
 
@@ -237,8 +237,8 @@ Copilot can write code. Only you can check that you understand it. Answer these 
    b) A local score keeps a small anomaly that a global average can dilute. The heat map of patch scores also keeps WHERE the anomaly is.
    </details>
 
-3. The normal finish also scores 0.1, not 0. What follows for training?
-   - a) Nothing: 0.1 is small.
+3. The normal finish also scores about 0.07 (0.1 in the table), not 0. What follows for training?
+   - a) Nothing: 0.07 is small.
    - b) Noise and the normal finish also create variation, so train on both normal and rough panels.
    - c) Set every score below 0.5 to 0.
    - d) Use only rough panels for training.

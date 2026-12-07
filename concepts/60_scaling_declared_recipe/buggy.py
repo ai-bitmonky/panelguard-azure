@@ -16,7 +16,7 @@ MY_PREDICTION = ""
 # ---- Given numbers -------------------------------------------------------------------
 # The declared recipe of the saved model: feature -> divisor.
 RECIPE = {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}
-# One panel record: f, h, d in brightness units, L in mm, A in mm², T on its own 0-1 scale.
+# One panel record: f, h, d in brightness units, L in mm, A in mm^2, T on its own 0-1 scale.
 RECORD = {"f": 4.0, "h": 6, "d": -6, "L": 8.0, "A": 3.2, "T": 0.8}
 
 

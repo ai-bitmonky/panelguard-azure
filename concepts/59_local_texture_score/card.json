@@ -50,8 +50,8 @@
       "title": "Step 2. Cut one patch from the image",
       "spec": "Write `cut(image, top, left, size)`.\n- Return the size x size patch whose upper left pixel is `image[top][left]`: the rows `top` to `top + size - 1`, and in each of them the values `left` to `left + size - 1`.\n- Return it as a list of rows (lists).\n- Expected: `cut(image, 0, 0, 4)` gives the first 4 values of the first 4 rows.",
       "hints": [
-        "`image[top:top + size]` gives the rows. A slice stops before its end index.",
-        "For each of these rows, `row[left:left + size]` gives the values."
+        "First take the rows: a slice of the image from top, `size` rows long. A slice stops before its end index.",
+        "Then, from each of these rows, take the values with a slice from left, `size` values long."
       ],
       "check": "check_2",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Local texture score\"). Write only Step 2.\n\nContext: A brightness image of panel P308 is a list of rows (lists of numbers from 0 to 10). Most of the surface is the normal finish (values 5 and 6); a small area has a local rough texture (1, 9, 1, 9, ...). Patches are square parts of the image. The given function patch_starts(length, patch, stride) returns the start positions of patches that cover one side. Step 2 cuts one square patch out of the image.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef cut(image, top, left, size):\n    \"\"\"Return the size x size patch whose upper left pixel is image[top][left], as a list of rows.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `cut(image, top, left, size)`.\n- Return the size x size patch whose upper left pixel is `image[top][left]`: the rows `top` to `top + size - 1`, and in each of them the values `left` to `left + size - 1`.\n- Return it as a list of rows (lists).\n- Expected: `cut(image, 0, 0, 4)` gives the first 4 values of the first 4 rows.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -69,7 +69,7 @@
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Local texture score\"). Write only Step 3.\n\nContext: A brightness image of panel P308 is a list of rows (lists of numbers from 0 to 10). Most of the surface is the normal finish (values 5 and 6); a small area has a local rough texture (1, 9, 1, 9, ...). Patches are square parts of the image. The given function patch_starts(length, patch, stride) returns the start positions of patches that cover one side. Step 3 scans all patches and keeps the largest score. It uses patch_texture (Step 1) and cut (Step 2), which are already in the file.\n\nThe file already has these lines (outside Step 3):\n```python\ndef patch_starts(length, patch, stride):\n    \"\"\"Start positions of the patches along one side; they cover the whole length.\"\"\"\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef panel_texture(image, size, stride):\n    \"\"\"Return (T, (top, left)): the largest T_patch over all patches, and where that patch starts.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `panel_texture(image, size, stride)`.\n- For every `top` in `patch_starts(len(image), size, stride)` and every `left` in `patch_starts(len(image[0]), size, stride)`: score the patch `cut(image, top, left, size)` with `patch_texture`.\n- Return the pair `(T, (top, left))`: the largest score and the position of its patch. On a tie, keep the first patch (top to bottom, then left to right).\n- Expected for P308: `(0.8, (6, 10))`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
     }
   ],
-  "prove": "Read Part 3: the patches of the normal finish score 0.1 (the small 5/6 variation); the patch at top 6, left 10 scores 0.8. T = 0.80. One score for the whole image is only 0.13: the small rough area is diluted by the large smooth surface.",
+  "prove": "Read Part 3: the patches of the normal finish score about 0.07, shown as 0.1 with one digit (the small 5/6 variation); the patch at top 6, left 10 scores 0.8. T = 0.80. One score for the whole image is only 0.13: the small rough area is diluted by the large smooth surface.",
   "review": [
     {
       "type": "line",
@@ -93,9 +93,9 @@
     },
     {
       "type": "choice",
-      "question": "The normal finish also scores 0.1, not 0. What follows for training?",
+      "question": "The normal finish also scores about 0.07 (0.1 in the table), not 0. What follows for training?",
       "options": [
-        "Nothing: 0.1 is small.",
+        "Nothing: 0.07 is small.",
         "Noise and the normal finish also create variation, so train on both normal and rough panels.",
         "Set every score below 0.5 to 0.",
         "Use only rough panels for training."

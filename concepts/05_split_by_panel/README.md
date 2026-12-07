@@ -128,7 +128,7 @@ Look up the split with the panel id of the photo, not with the photo id.
 
 <details><summary>Hint 2</summary>
 
-One loop over `photos` is enough: `result[photo["photo"]] = ...`.
+One loop over `photos` is enough. The key of the result is the photo id; the value is the split of its panel.
 </details>
 
 ### Step 3. Find leakage: one panel in two splits

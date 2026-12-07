@@ -38,8 +38,8 @@
       "title": "Step 1. Count the recorded labels",
       "spec": "Write `count_labels(records)`.\n- `records` is a list of dicts with the keys `id`, `tray` and `label` (0 = accepted, 1 = damaged).\n- Return a dict `{0: number of records with label 0, 1: number of records with label 1}`.\n- Both keys must be in the dict, also when a class has no records (then its value is 0).\n- Count only the labels. Do not use the tray.\n- Expected for the 32 training records: `{0: 14, 1: 18}`.",
       "hints": [
-        "Start with `counts = {0: 0, 1: 0}`.",
-        "In the loop, the label itself is the key: add 1 to `counts[record[\"label\"]]`."
+        "Start with a dict that has both keys, 0 and 1, each with the count 0.",
+        "In the loop, the label of the record is the key: add 1 to the count under that key."
       ],
       "check": "check_1",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Count the training labels\"). Write only Step 1.\n\nContext: A metal panel inspection model was trained on 32 records (R401 to R432) in three trays. Each record is a dict with the keys id, tray and label. label 0 = accepted, 1 = damaged (the inspector's record). Step 1 counts the accepted and damaged training records from the labels.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef count_labels(records):\n    \"\"\"Return a dict {0: number of accepted records, 1: number of damaged records}.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `count_labels(records)`.\n- `records` is a list of dicts with the keys `id`, `tray` and `label` (0 = accepted, 1 = damaged).\n- Return a dict `{0: number of records with label 0, 1: number of records with label 1}`.\n- Both keys must be in the dict, also when a class has no records (then its value is 0).\n- Count only the labels. Do not use the tray.\n- Expected for the 32 training records: `{0: 14, 1: 18}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -50,7 +50,7 @@
       "title": "Step 2. The share of each class",
       "spec": "Write `class_shares(counts)`.\n- Input: a dict `{0: accepted, 1: damaged}` like the result of Step 1.\n- Return a tuple `(share accepted, share damaged)`. Each share is the count of the class divided by the number of all records.\n- Return fractions between 0 and 1, not percents. Do not round.\n- Expected for `{0: 14, 1: 18}`: `(0.4375, 0.5625)`, which the program prints as 43.75% and 56.25%.",
       "hints": [
-        "The total is `counts[0] + counts[1]`.",
+        "The total is the sum of the two counts.",
         "Return two divisions, separated by a comma."
       ],
       "check": "check_2",
@@ -62,7 +62,7 @@
       "title": "Step 3. Count each tray separately",
       "spec": "Write `counts_by_tray(records)`.\n- Return a dict: tray number -> `{0: accepted, 1: damaged}` for the records of that tray.\n- Each tray needs its own new count dict. Both keys 0 and 1 must be in it.\n- Expected for the training records: tray 1 `{0: 6, 1: 6}`, tray 2 `{0: 8, 1: 0}`, tray 3 `{0: 0, 1: 12}`.",
       "hints": [
-        "When a tray is not yet a key of the result, add it with a new `{0: 0, 1: 0}`.",
+        "When a tray is not yet a key of the result, add it with a new dict that has both labels, 0 and 1, each with the count 0.",
         "Do not use `dict.fromkeys(..., {0: 0, 1: 0})`: it puts the same dict object under every key."
       ],
       "check": "check_3",

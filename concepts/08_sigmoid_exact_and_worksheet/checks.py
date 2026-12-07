@@ -10,6 +10,7 @@ import json
 from decimal import ROUND_HALF_UP, Decimal
 import math
 import numbers
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -27,19 +28,27 @@ class Fail(Exception):
 
 def load(path):
     """Run the file without starting main() and return its names (functions and given values)."""
-    source = Path(path).read_text(encoding="utf-8")
+    source = Path(path).read_text(encoding="utf-8-sig")  # utf-8-sig: also a file saved with a BOM
     names = {"__name__": "checked_file", "__file__": str(path)}
     exec(compile(source, str(path), "exec"), names)
     return names
 
 
-def show(value):
-    """Short text for a value in a message: floats with at most 4 decimals."""
+def show(value, other=None, digits=4):
+    """Short text for a value in a message: floats with at most 4 decimals.
+
+    other: the value it is compared with. When the two would print the same, more decimals are shown.
+    """
+    if other is not None:
+        for more in range(digits, 18):
+            if show(value, digits=more) != show(other, digits=more):
+                return show(value, digits=more)
     if isinstance(value, float):
-        text = f"{value:.4f}".rstrip("0")
-        return text + "0" if text.endswith(".") else text
+        text = f"{value:.{digits}f}".rstrip("0")
+        text = text + "0" if text.endswith(".") else text
+        return "0.0" if text == "-0.0" else text  # a tiny negative number is shown as 0.0, not -0.0
     if isinstance(value, tuple):
-        return "(" + ", ".join(show(v) for v in value) + ("," if len(value) == 1 else "") + ")"
+        return "(" + ", ".join(show(v, digits=digits) for v in value) + ("," if len(value) == 1 else "") + ")"
     return repr(value)
 
 
@@ -52,6 +61,10 @@ def call(names, func_name, *args):
         return func(*args)
     except NotImplementedError:
         raise
+    except SystemExit:  # exit() or sys.exit() inside the function would end the checks without a word
+        shown = ", ".join(show(a) for a in args)
+        raise Fail(f"{func_name}({shown}) called exit() or sys.exit(). A step function returns its result; "
+                   "it does not end the program.") from None
     except Exception as error:  # the student's code crashed: report it, do not crash the checks
         shown = ", ".join(show(a) for a in args)
         raise Fail(f"{func_name}({shown}) stopped with {type(error).__name__}: {error}") from None
@@ -87,7 +100,7 @@ def check_1(names):
         got = call(names, "probability", z)
         if close(got, want, 1e-6):
             continue
-        start = f"probability({show(z)}) returned {show(got)}, expected {show(want)}."
+        start = f"probability({show(z)}) returned {show(got, want)}, expected {show(want, got)}."
         if not is_number(got):
             raise Fail(f"probability({show(z)}) returned {show(got)}. Return one number between 0 and 1.")
         if not 0 < got < 1:
@@ -99,16 +112,20 @@ def check_1(names):
         if close(got, round(want, 2)) or close(got, round(want, 3)) or close(got, _r2(want)):
             raise Fail(f"{start} The probability is rounded. Return the full value. "
                        "The program rounds only when it prints.")
+        if close(got, want, 1e-3):
+            raise Fail(f"probability({show(z)}) returned {got!r}, expected {want!r}. Your value is close, but not exact. "
+                       "Use math.exp, not a rounded value of e such as 2.718.")
         raise Fail(f"{start} The probability is p = 1 / (1 + exp(-z)).")
 
 
 def check_2(names):
-    for z in (-0.25, 0.25, 0.75, 0.0, -2.0):
+    # z = 0.514 and z = 0.51: d = 1.60 and 1 / d = 0.625, a half. 0.514 finds round(), 0.51 finds rounding only once.
+    for z in (-0.25, 0.25, 0.75, 0.0, -2.0, 0.514, 0.51):
         e = _r2(math.exp(-z))
         d = _r2(1 + e)
         want = (e, d, _r2(1 / d))
         got = call(names, "worksheet", z)
-        shown = f"worksheet({show(z)}) returned {show(got)}, expected {show(want)}."
+        shown = f"worksheet({show(z)}) returned {show(got, want)}, expected {show(want, got)}."
         if not isinstance(got, (tuple, list)) or len(got) != 3:
             raise Fail(f"worksheet({show(z)}) returned {show(got)}. Return a tuple of three values: (e, d, p).")
         got = tuple(got)
@@ -126,12 +143,15 @@ def check_2(names):
         if close(got[2], _r2(1 / (1 + math.exp(-z)))) and not close(got[2], want[2]):
             raise Fail(f"{shown} p was rounded only once, from the exact value. The worksheet rounds every "
                        "operation and uses the rounded results.")
+        if close(got[0], e) and close(got[1], d) and close(got[2], round(1 / d, 2)) and not close(got[2], want[2]):
+            raise Fail(f"{shown} 1 / {show(d)} = {show(1 / d)} is rounded down. Python's round() rounds a half to the "
+                       "even digit. The worksheet rounds half up: use round2.")
         raise Fail(f"{shown} e = round2(exp(-z)), d = round2(1 + e), p = round2(1 / d).")
 
 
 def check_3(names):
     panels = [{"id": "P101", "readings": (1, 3)}, {"id": "P102", "readings": (2, 4)},
-              {"id": "P900", "readings": (0, 6, 3)}]
+              {"id": "P900", "readings": (0, 6, 3)}, {"id": "P901", "readings": (1, 2, 2)}]
     for w, b in ((0.5, -1.25), (1.0, -2.0)):
         got = call(names, "sigmoid_rows", [dict(p) for p in panels], w, b)
         if not isinstance(got, list) or len(got) != len(panels) or not all(isinstance(r, dict) for r in got):
@@ -146,7 +166,7 @@ def check_3(names):
             if not close(row["z"], z):
                 if close(row["z"], 0.5 * (sum(panel["readings"]) / len(panel["readings"])) - 1.25):
                     raise Fail(f"{shown} 'z' uses W and B from the top of the file. Use the parameters w and b.")
-                raise Fail(f"{shown} 'z' must be score(feature(readings), w, b) = {show(z)}.")
+                raise Fail(f"{shown} 'z' must be score(feature(readings), w, b) = {show(z)}, not rounded.")
             own_p = call(names, "probability", z)
             own_sheet = call(names, "worksheet", z)
             if isinstance(row["sheet_p"], (tuple, list)):
@@ -158,6 +178,16 @@ def check_3(names):
 
 
 # ---- Runner (the same in every card) -------------------------------------------------------------
+def tidy(message):
+    """Last touches on a message: no "-0.0", and a note when "returned X, expected X" look the same."""
+    message = re.sub(r"(?<![\w.])-(0\.0+)(?![0-9])", r"\1", message)
+    same = re.search(r"(?:returned|is|gave) (.+?)[,;] expected (.+?)(?:[.;:](?:\s|$)|$)", message)
+    if same and same.group(1) == same.group(2):
+        message += (" The two values differ only after the printed digits. The usual cause is rounding: round(), "
+                    "or a rounded number such as 2.718 for e where the exact value is needed.")
+    return message
+
+
 def run_checks(path):
     """Return one result per step: {"step", "name", "status": "pass" | "fail" | "todo", "message"}."""
     path = Path(path)
@@ -165,6 +195,10 @@ def run_checks(path):
         names = load(path)
     except SyntaxError as error:
         message = f"{path.name} does not run: SyntaxError on line {error.lineno}: {error.msg}."
+        return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
+    except SystemExit:  # exit() or sys.exit() outside main(): say so, do not end the checks without a word
+        message = (f"{path.name} stops while it loads: it calls exit() or sys.exit() outside main(). "
+                   "Remove that line, or move it into main().")
         return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
     except Exception as error:
         message = f"{path.name} does not run: {type(error).__name__}: {error}"
@@ -180,7 +214,12 @@ def run_checks(path):
             else:
                 status, message = "fail", f"This step uses {missing}, which is not written yet. Write {missing} first."
         except Fail as problem:
-            status, message = "fail", str(problem)
+            status, message = "fail", tidy(str(problem))
+        except SystemExit:
+            status, message = "fail", "Your code called exit() or sys.exit() during this check. Remove that call."
+        except Exception as error:  # a value of a kind the check did not expect: report it, do not crash
+            status, message = "fail", (f"The check could not use what your code returned ({type(error).__name__}: "
+                                       f"{error}). Compare the type and shape of your result with the spec.")
         results.append({"step": n, "name": name, "status": status, "message": message})
     failed = {r["step"] for r in results if r["status"] != "pass"}
     for r in results:  # a step that uses a failing earlier step: say so first

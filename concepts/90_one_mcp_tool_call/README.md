@@ -1,6 +1,6 @@
 # One MCP tool call: the host checks the arguments, the server checks the role
 
-MCP (Model Context Protocol) is a protocol that lets an AI application call tools on a tool server. You write four parts of one tool call: the JSON-RPC request, the host's check of the model's proposal, the tool result, and the server's handling of tools/call with its role check and audit line. This card is a teaching miniature of the protocol: it uses the real message shapes of tools/list and tools/call, in one Python process.
+MCP (Model Context Protocol) is a protocol that lets an AI application call tools on a tool server. You write four parts of one tool call: the JSON-RPC request, the host's check of the model's proposal, the tool result, and the server's handling of tools/call with its role check and audit line. This card is a teaching miniature of the protocol: it uses the message shapes of tools/list and tools/call as in the MCP revision 2025-11-25 (newer revisions add more fields), in one Python process.
 
 Time: 10 to 12 minutes. The same card is in the browser page `concepts/cards.html`.
 
@@ -15,7 +15,7 @@ Time: 10 to 12 minutes. The same card is in the browser page `concepts/cards.htm
 - **Model**: the language model. It only proposes a tool call. Here the proposals are written in the file.
 - **Server (MCP server)**: the program that owns the tool and the records. It runs the tool.
 - **JSON-RPC 2.0**: the message format. A request has jsonrpc, id, method and params. A response has jsonrpc, the same id, and result.
-- **Session role**: the role of the signed-in user. The server took it from the sign-in when the connection opened.
+- **Session role**: the role of the signed-in user. The server gets it from the sign-in, never from the tool arguments.
 
 ## 1. Predict (before you write code)
 Situation 3: a visitor is signed in (session role: visitor). The model proposes get_panel_record for P306 and adds the argument role = auditor. The role auditor may read panel records. The role visitor may not. What happens?
@@ -405,7 +405,7 @@ Write your sentence first. Then open the model answer and check your sentence.
 
 <details><summary>Model answer and self-check</summary>
 
-The host checks only the shape of the arguments. The arguments come from the model, and text in a question or a document can change them. Only the server knows the session role from the sign-in, so only the server can decide who may read the record.
+The host checks only the shape of the arguments, and the arguments come from the model, which text in a question or a document can change, so only the server, which knows the session role from the sign-in, can decide who may read the record.
 
 - [ ] I said that the host checks the shape of the arguments, not the permission.
 - [ ] I said that the arguments come from the model and can contain anything.

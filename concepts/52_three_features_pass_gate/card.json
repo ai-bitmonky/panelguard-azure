@@ -66,7 +66,7 @@
       "title": "Step 3. Select the cutoff by the declared rule",
       "spec": "Write `select_cutoff(rows)`.\n- Input: the rows from Step 2.\n- The rule, declared before the comparison: (1) keep only the rows that pass; (2) take the fewest FP; (3) on a tie, take the cutoff closest to 0.50.\n- Return the cutoff value of the selected row. Return `None` when no row passes.\n- Expected for the three cutoffs: `0.5`. For two passing rows with FP 0 at c = 0.30 and c = 0.45: `0.45`.",
       "hints": [
-        "`min(passing, key=...)` with a key that returns the pair (FP, distance to 0.50).",
+        "`min()` with a `key` function picks the row with the smallest key. Let the key give two values: the FP count first, then the distance to 0.50.",
         "The distance to 0.50 is abs(cutoff - 0.50)."
       ],
       "check": "check_3",

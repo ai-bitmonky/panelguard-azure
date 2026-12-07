@@ -55,7 +55,7 @@
       "title": "Step 2. The sigmoid table",
       "spec": "Write `table_rows(zs)`.\n- `zs`: a list of scores.\n- Return a list of dicts, one per score, in the same order, with the keys `\"z\"`, `\"p\"` (the probability of damaged) and `\"percent\"` (= 100 * p). Do not round: the program rounds when it prints.\n- Expected for z = 1: p `0.7311`, percent `73.11` (here rounded).",
       "hints": [
-        "One dict per score: `{\"z\": z, \"p\": p, \"percent\": 100 * p}`.",
+        "One dict per score, with the three keys. percent is p multiplied by 100.",
         "Keep the order of `zs`."
       ],
       "check": "check_2",
@@ -79,7 +79,7 @@
     {
       "type": "line",
       "step": 1,
-      "pattern": "1\\s*-",
+      "pattern": "1(\\.0*)?\\s*-|probability\\(\\s*-",
       "question": "Click the line in your code that gives the label accepted its probability.",
       "wrong": "Not this line. Look in Step 1 for 1 - p.",
       "explain": "The sigmoid gives the probability of damaged. accepted is the only other label, so it gets 1 - p."

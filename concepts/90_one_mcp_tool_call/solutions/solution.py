@@ -2,7 +2,7 @@
 
 MCP (Model Context Protocol) is a protocol that lets an AI application call tools on a tool server.
 This program follows one tool call from the model's proposal to the result. It uses the JSON-RPC 2.0
-message shapes of MCP for two methods: tools/list and tools/call.
+message shapes of MCP (as in the revision 2025-11-25) for two methods: tools/list and tools/call.
 It is a teaching miniature of the protocol: host, model and server run in one Python process,
 there is no network and no connection handshake. There is no language model either:
 the model's proposals are written in the file.
@@ -45,8 +45,8 @@ READER_ROLES = {"operator", "quality_engineer", "auditor"}
 AUDIT = []
 
 # ---- Given: three situations ---------------------------------------------------------
-# session_role = the role of the signed-in user. The server took it from the sign-in
-#                when the connection opened.
+# session_role = the role of the signed-in user. The server gets it from the sign-in,
+#                never from the tool arguments.
 # proposal     = the tool call that the model proposes.
 SITUATIONS = [
     {"title": "operator asks about P306", "session_role": "operator",
@@ -179,6 +179,7 @@ def main():
         request_id += 1
         request = make_request(request_id, "tools/call", proposal)  # Step 1
         show("host -> server", request)
+        tool_result("", False)  # Step 3 (the server uses it inside Step 4)
         response = server(request, role)  # Step 4
         show("server audit", AUDIT[-1])
         show("server -> host", response)

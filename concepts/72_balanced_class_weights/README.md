@@ -141,7 +141,7 @@ Write the numerator and the denominator as two separate lines.
 
 <details><summary>Hint 2</summary>
 
-The denominator is the total weight of all records: n0 * a0 + n1 * a1.
+The denominator is the total weight of all records: each class count times the weight of its class, added together.
 </details>
 
 ### Step 3. Which constant p does the weighted loss prefer?

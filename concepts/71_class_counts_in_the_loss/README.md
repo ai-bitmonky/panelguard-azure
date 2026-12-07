@@ -138,7 +138,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Unpack the pair: `a, d = class_totals(p, n0, n1)`.
+class_totals returns a pair. Unpack it into the two class totals.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -192,12 +192,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`min(candidates, key=...)` returns the item with the smallest key, and the first one on a tie.
+`min()` with a `key` function returns the item with the smallest key, and the first one on a tie.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The key is a function of one candidate p: `lambda p: mean_loss(p, n0, n1)`.
+The key is the mean loss of one candidate p, from Step 2.
 </details>
 
 ## 3. Prove

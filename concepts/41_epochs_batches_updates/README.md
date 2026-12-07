@@ -79,12 +79,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`range(0, len(order), batch_size)` gives the start index of every batch.
+`range()` with a step gives the start index of every batch: 0, batch_size, 2 * batch_size, and so on.
 </details>
 
 <details><summary>Hint 2</summary>
 
-A slice `order[i:i + batch_size]` stops at the end of the list without an error.
+A slice from a start index to start + batch_size stops at the end of the list without an error, so the last batch can be shorter.
 </details>
 
 ### Step 2. How many updates does one epoch have?

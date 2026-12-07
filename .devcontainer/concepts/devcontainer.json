@@ -1,11 +1,11 @@
 {
   "name": "Concept build cards (Python 3.12, GitHub Copilot)",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
   "containerEnv": {
     "PG_LLM": "stub",
     "PYTHONPATH": "${containerWorkspaceFolder}/src"
   },
-  "postCreateCommand": "python -m pip install -r requirements/dev.txt && python -m pip install -e . --no-deps",
+  "postCreateCommand": "python -m pip install -r requirements/dev.txt -r requirements/agents.txt && python -m pip install -e . --no-deps",
   "customizations": {
     "codespaces": {
       "openFiles": ["concepts/README.md"]

@@ -77,7 +77,7 @@ def main():
     print(f"Parameters after the probe: w = {PARAMS['w']:.2f}, b = {PARAMS['b']:.2f}")
     print()
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")
-    print(f"Result: after the probe w = {PARAMS['w']:.2f}, not the trial 0.51.")
+    print(f"Result: after the probe w = {PARAMS['w']:.2f}, not the trial {w + DELTA:g}.")
 
 
 if __name__ == "__main__":

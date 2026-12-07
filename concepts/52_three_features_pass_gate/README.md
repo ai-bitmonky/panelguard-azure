@@ -207,7 +207,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`min(passing, key=...)` with a key that returns the pair (FP, distance to 0.50).
+`min()` with a `key` function picks the row with the smallest key. Let the key give two values: the FP count first, then the distance to 0.50.
 </details>
 
 <details><summary>Hint 2</summary>

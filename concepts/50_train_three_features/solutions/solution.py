@@ -102,6 +102,7 @@ def main():
     Y = [y for _, _, y in rows]
     print(f"Part 2. Train on all {len(rows)} records: rate {LEARNING_RATE}, {UPDATES} updates, zero start")
     print(f"  mean loss at the start: {mean_loss(X, Y, [0.0, 0.0, 0.0], 0.0):.4f}")
+    mean_gradients(X, Y, [0.0, 0.0, 0.0], 0.0)  # Step 2 on its own first: a missing Step 2 is named before Step 3
     weights, bias = train(X, Y, LEARNING_RATE, UPDATES)  # Steps 1, 2 and 3
     print(f"  mean loss at the end:   {mean_loss(X, Y, weights, bias):.4f}")
     print(f"  {formula(weights, bias)}")

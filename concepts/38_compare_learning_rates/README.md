@@ -95,7 +95,7 @@ Subtract: the step goes against the gradient.
 ### Step 2. One candidate per rate, each from the same start
 Write `compare_rates(w, b, rates)`.
 - For each `alpha` in `rates`, in order: `w_new, b_new = one_step(w, b, alpha)` from the SAME start `(w, b)`.
-- Append the row `(alpha, w_new, b_new, mean_loss(w_new, b_new))`.
+- Append the row `(alpha, w_new, b_new, mean_loss(w_new, b_new))`. Do not round.
 - Do not carry the result of one candidate into the next: every candidate restarts from `(w, b)`.
 - Expected training losses: alpha 0.10 `0.575746`, alpha 0.50 `0.551434`, alpha 5.00 `2.970754`.
 
@@ -127,7 +127,7 @@ def compare_rates(w, b, rates):
 Spec for Step 2:
 Write `compare_rates(w, b, rates)`.
 - For each `alpha` in `rates`, in order: `w_new, b_new = one_step(w, b, alpha)` from the SAME start `(w, b)`.
-- Append the row `(alpha, w_new, b_new, mean_loss(w_new, b_new))`.
+- Append the row `(alpha, w_new, b_new, mean_loss(w_new, b_new))`. Do not round.
 - Do not carry the result of one candidate into the next: every candidate restarts from `(w, b)`.
 - Expected training losses: alpha 0.10 `0.575746`, alpha 0.50 `0.551434`, alpha 5.00 `2.970754`.
 

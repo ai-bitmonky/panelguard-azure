@@ -152,6 +152,7 @@ Write `trial_table(w, b, deltas)`.
 - Return a list with one tuple per delta, in the same order: `(delta, w_new, L_new, dL, slope)`.
   - `w_new = w + delta`, `L_new = mean_loss(w_new, b)`, `dL = L_new - mean_loss(w, b)`, `slope = dL / delta`.
 - Every trial starts from the same `w`. Do not change `w` between the trials: reset before each trial.
+- Do not round. The expected values below are rounded for display; your function returns the full values.
 - Expected first row: `(0.1, 0.6, 0.64967757, 0.05342762, 0.534276)`. Last row: slope `0.426308`.
 
 <details><summary>Prompt for Copilot (Step 3)</summary>
@@ -183,6 +184,7 @@ Write `trial_table(w, b, deltas)`.
 - Return a list with one tuple per delta, in the same order: `(delta, w_new, L_new, dL, slope)`.
   - `w_new = w + delta`, `L_new = mean_loss(w_new, b)`, `dL = L_new - mean_loss(w, b)`, `slope = dL / delta`.
 - Every trial starts from the same `w`. Do not change `w` between the trials: reset before each trial.
+- Do not round. The expected values below are rounded for display; your function returns the full values.
 - Expected first row: `(0.1, 0.6, 0.64967757, 0.05342762, 0.534276)`. Last row: slope `0.426308`.
 
 Rules:

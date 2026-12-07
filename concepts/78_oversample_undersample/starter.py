@@ -47,6 +47,7 @@ def main():
     print(f"Training pool: {len(ACCEPTED)} accepted + {len(DAMAGED)} damaged physical panels")
     print()
     over = oversample(DAMAGED, len(ACCEPTED), random.Random(SEED))  # Step 1
+    kept = undersample(ACCEPTED, len(DAMAGED), random.Random(SEED))  # Step 2
     counts = {}
     for e in over:
         counts[e["id"]] = counts.get(e["id"], 0) + 1
@@ -55,7 +56,6 @@ def main():
     print(f"  distinct damaged panels: {distinct_panels(over)}")  # Step 3
     print("  entries per damaged id: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     print()
-    kept = undersample(ACCEPTED, len(DAMAGED), random.Random(SEED))  # Step 2
     print("Random undersampling (accepted records, without replacement)")
     print(f"  entries: {len(kept)} accepted + {len(DAMAGED)} damaged = {len(kept) + len(DAMAGED)}")
     print(f"  distinct accepted panels kept: {distinct_panels(kept)}; not used in this run: "

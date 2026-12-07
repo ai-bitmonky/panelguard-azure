@@ -1,6 +1,6 @@
 {
   "id": "16_calibration_on_groups",
-  "title": "Does a probability of 0.68 mean what it says? Calibration checks groups of predictions",
+  "title": "A probability of 0.68 is checked on a group: calibration compares predictions with observed labels",
   "short": "Calibration on groups",
   "minutes": "7 to 9",
   "part": "One feature",
@@ -36,7 +36,7 @@
       "title": "Step 1. The average predicted probability of a group",
       "spec": "Write `mean_predicted(group)`.\n- `group`: a list of `(p, y)` pairs.\n- Return the mean of the p values. Do not round.\n- Expected for the 100 panels near 0.68: `0.68`.",
       "hints": [
-        "Use only the first value of each pair: `for p, y in group`.",
+        "Use only the first value of each pair, p, and add these values.",
         "Divide by `len(group)`."
       ],
       "check": "check_1",
@@ -48,7 +48,7 @@
       "title": "Step 2. The observed fraction of damaged labels",
       "spec": "Write `observed_fraction(group)`.\n- `group`: a list of `(p, y)` pairs.\n- Return the number of pairs with y = 1, divided by the number of pairs. Use the labels y only: they come from the independent inspector. Do not use p here.\n- Expected for the 100 panels near 0.68: 70 damaged, so `0.7`.",
       "hints": [
-        "`sum(y for p, y in group)` counts the labels 1.",
+        "Each label is 0 or 1, so the sum of the labels is the number of damaged panels.",
         "Do not compare p with 0.5: that counts the model's own calls, not the real labels."
       ],
       "check": "check_2",
@@ -60,7 +60,7 @@
       "title": "Step 3. A calibration table for several score ranges",
       "spec": "Write `calibration_table(predictions, ranges)`.\n- `ranges`: a list of `(lo, hi)` pairs. A prediction belongs to a range when `lo < p <= hi`.\n- For each range, in order: take the pairs of that range. Skip a range that has no pairs.\n- For each range with pairs, return a dict with the keys `\"range\"` (the `(lo, hi)` pair), `\"count\"`, `\"predicted\"` (Step 1), `\"observed\"` (Step 2) and `\"gap\"` = observed - predicted.\n- Expected for the range (0.5, 0.8): count `100`, predicted `0.68`, observed `0.7`, gap `0.02`.",
       "hints": [
-        "For one range: `part = [(p, y) for p, y in predictions if lo < p <= hi]`.",
+        "For one range, keep only the pairs whose p is inside it: lo < p <= hi. A list comprehension with an `if` does this.",
         "The gap is observed minus predicted. A positive gap: more defects than the model predicted."
       ],
       "check": "check_3",

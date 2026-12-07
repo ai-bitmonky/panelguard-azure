@@ -1,6 +1,6 @@
 # The recorded label chooses q: two missed defects get the same action but different losses
 
-One probability p gives two different outputs. The action uses p and the cutoff, not the label. The loss uses q, the probability of the label that the inspector recorded. Panels A and B are both damaged and both get NO REVIEW, but B gets a much larger loss, because the model was confident and wrong.
+One probability p gives two different outputs. The action uses p and the cutoff, not the label. The loss uses q, the probability of the label that the inspector recorded. Panels A and B are both damaged and both get NO REVIEW, but B gets a much larger loss, because the model was confident and wrong. P101 uses the rounded p = 0.44, not the exact 0.4378 from z = -0.25: this card takes p as given, and the rounded value keeps the numbers short.
 
 Time: 7 to 9 minutes. The same card is in the browser page `concepts/cards.html`.
 
@@ -194,7 +194,7 @@ Build the list of pairs first. Then sort it.
 
 <details><summary>Hint 2</summary>
 
-`sorted(pairs, key=lambda pair: pair[1], reverse=True)` sorts by the second value, largest first.
+`sorted` can sort by the second value of each pair with its `key` argument. `reverse=True` puts the largest first.
 </details>
 
 ## 3. Prove

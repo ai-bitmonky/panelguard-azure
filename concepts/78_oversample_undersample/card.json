@@ -38,8 +38,8 @@
       "title": "Step 1. Random oversampling: repeat damaged records",
       "spec": "Write `oversample(minority, target, rng)`.\n- `minority` is a list of records (dicts with `id` and `label`). `rng` is a `random.Random` object.\n- If `target` is smaller than `len(minority)`, raise `ValueError`.\n- Start a new list with every original record once, in the original order.\n- Then append `rng.choice(minority)` until the list has `target` entries. Call `rng.choice` once for each new entry, so that the checks can reproduce your result.\n- Use the `rng` parameter. Do not call `random.choice` directly and do not make a new generator.\n- Expected for the 10 damaged records and target 990: 990 entries.",
       "hints": [
-        "`entries = list(minority)` makes a new list with the originals.",
-        "A `while len(entries) < target:` loop appends one random choice at a time."
+        "First copy the originals into a new list. Then the input list stays unchanged.",
+        "A while loop that runs until the list has target entries can append one random choice per pass."
       ],
       "check": "check_1",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Oversampling and undersampling\"). Write only Step 1.\n\nContext: A training pool for metal-panel inspection has 990 accepted and 10 damaged physical panels. Each record is a dict {\"id\": ..., \"label\": 0 or 1}. The physical panels were already split into train, validation and test; resampling happens only inside training. A random.Random object with a fixed seed is passed in as rng. Step 1 oversamples the rare damaged class: records are drawn with replacement until both classes have the same number of entries.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef oversample(minority, target, rng):\n    \"\"\"Return a new list of `target` entries: every original once, then rng.choice(minority) until full.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `oversample(minority, target, rng)`.\n- `minority` is a list of records (dicts with `id` and `label`). `rng` is a `random.Random` object.\n- If `target` is smaller than `len(minority)`, raise `ValueError`.\n- Start a new list with every original record once, in the original order.\n- Then append `rng.choice(minority)` until the list has `target` entries. Call `rng.choice` once for each new entry, so that the checks can reproduce your result.\n- Use the `rng` parameter. Do not call `random.choice` directly and do not make a new generator.\n- Expected for the 10 damaged records and target 990: 990 entries.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -50,7 +50,7 @@
       "title": "Step 2. Random undersampling: keep fewer accepted records",
       "spec": "Write `undersample(majority, size, rng)`.\n- Return `size` records chosen at random WITHOUT replacement: no record twice.\n- Use `rng.sample(majority, size)`. Do not use `rng.choices`: it draws with replacement.\n- Expected for the 990 accepted records and size 10: 10 different accepted records.",
       "hints": [
-        "One line: `return rng.sample(majority, size)`.",
+        "One line is enough. The spec names the method of rng that draws without replacement.",
         "sample = without replacement, choices = with replacement."
       ],
       "check": "check_2",
@@ -63,7 +63,7 @@
       "spec": "Write `distinct_panels(entries)`.\n- Return the number of different `id` values among the entries.\n- A repeated record is the same physical panel: it counts once.\n- Expected after oversampling: 990 damaged entries but `10` distinct damaged panels.",
       "hints": [
         "A set keeps each value only once.",
-        "`len({e[\"id\"] for e in entries})`."
+        "Collect the ids in a set, then count the set."
       ],
       "check": "check_3",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Oversampling and undersampling\"). Write only Step 3.\n\nContext: A training pool for metal-panel inspection has 990 accepted and 10 damaged physical panels. Each record is a dict {\"id\": ..., \"label\": 0 or 1}. The physical panels were already split into train, validation and test; resampling happens only inside training. A random.Random object with a fixed seed is passed in as rng. Step 3 counts how many independent physical panels the entries really contain.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef distinct_panels(entries):\n    \"\"\"Return the number of different physical panel ids among the entries.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `distinct_panels(entries)`.\n- Return the number of different `id` values among the entries.\n- A repeated record is the same physical panel: it counts once.\n- Expected after oversampling: 990 damaged entries but `10` distinct damaged panels.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -116,7 +116,7 @@
       "distinct_panels counts entries."
     ],
     "answer": 1,
-    "explain": "rng.choices draws with replacement. With 10 draws from 990 records a repeat is rare, so the output often looks fine, but the method is wrong, and the kept records differ from rng.sample. The check of Step 2 finds it.",
+    "explain": "rng.choices draws with replacement. With 10 draws from 990 records a repeat is rare, so the output often looks correct, but the method is wrong, and the kept records differ from rng.sample. The check of Step 2 finds it.",
     "failing_step": 2
   },
   "change": {

@@ -64,8 +64,8 @@ def main():
     old, new = mean_loss(W, B), mean_loss(W, B + STEP)
     print(f"b = {B:.2f}:  L = {old:.8f}")
     print(f"b = {B + STEP:.2f}:  L = {new:.8f}")
-    print(f"Δb = {STEP}   ΔL = {new - old:.8f}")
-    print(f"slope = ΔL / Δb = {slope(old, new, STEP):.6f}")  # Step 1
+    print(f"db = {STEP}   dL = {new - old:.8f}")
+    print(f"slope = dL / db = {slope(old, new, STEP):.6f}")  # Step 1
     s = trial_bias(W, B, STEP)  # Step 2
     print(f"Your trial_bias: {s:.6f}")
     print(f"Direction: {direction(s)}")  # Step 3

@@ -2,6 +2,9 @@
 
 It runs the same checks as "python checks.py". By default it checks starter.py. To check another file:
     CARD_FILE=buggy.py python -m pytest concepts/04_training_record
+In Windows PowerShell:
+    $env:CARD_FILE = "buggy.py"; py -m pytest concepts/04_training_record; Remove-Item Env:CARD_FILE
+(concepts/README.md shows both forms.)
 """
 import importlib.util
 import os

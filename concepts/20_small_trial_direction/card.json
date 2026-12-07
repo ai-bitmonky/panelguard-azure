@@ -9,7 +9,7 @@
   "terms": [
     "Mean BCE loss (L): the mean of -ln(q) over the three records. BCE means binary cross-entropy. L measures the model's error. It is not a derivative.",
     "Trial: change one parameter by a small step, compute L again, keep everything else fixed.",
-    "Δb: the step of the bias, new b minus old b. ΔL: new L minus old L.",
+    "Δb: the step of the bias, new b minus old b. ΔL: new L minus old L. The program prints them as db and dL.",
     "Local slope: ΔL / Δb. It estimates how fast L changes with b near the current b.",
     "Estimate: a finite trial is not the exact derivative. A smaller step gives a closer estimate."
   ],
@@ -66,12 +66,12 @@
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"A small trial on b\"). Write only Step 3.\n\nContext: A panel-inspection model z = w * f + b with three fixed training records f = [2, 3, 4], y = [0, 0, 1]. The file already has mean_loss(w, b): the mean BCE loss of the three records, at full precision. At w = 0.50, b = -1.25 it is 0.59624995. Step 3 turns the sign of the slope into a direction that lowers the loss.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef direction(slope_value):\n    \"\"\"Return \"reduce b\", \"increase b\" or \"keep b\" from the sign of the slope.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `direction(slope_value)`.\n- Return `\"reduce b\"` when the slope is above 0, `\"increase b\"` when it is below 0, and `\"keep b\"` when it is exactly 0.\n- Expected: slope 0.227576 gives `\"reduce b\"`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
     }
   ],
-  "prove": "Read the output. Δb = 0.01, ΔL = 0.00227576, slope = 0.227576. The slope is positive, so the direction is 'reduce b'. w and the three records did not change.",
+  "prove": "Read the output. db = 0.01, dL = 0.00227576, slope = 0.227576. The slope is positive, so the direction is 'reduce b'. w and the three records did not change.",
   "review": [
     {
       "type": "line",
       "step": 2,
-      "pattern": "step",
+      "pattern": "\\+\\s*step|step\\s*\\+",
       "question": "Click the line in your code that changes only b.",
       "wrong": "Not this line. Look in Step 2 for b + step.",
       "explain": "Only the bias moves. w and the records stay fixed, so the change of L belongs to b alone."

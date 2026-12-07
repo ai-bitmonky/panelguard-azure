@@ -78,12 +78,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`row[dx:]` drops the first dx characters.
+A slice that starts at index dx drops the first dx characters of a row.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`"." * dx` is a string of dx dots.
+Multiplying a string by a number repeats it. Add dx dots at the end, so that every row keeps its length.
 </details>
 
 ### Step 2. Count the missing pixels
@@ -152,7 +152,7 @@ Fill in this function. Keep the name and the parameters exactly as they are:
 
 ```python
 def area_mm2(pixels, mm_per_pixel):
-    """Return the area in mm²: pixels x (mm_per_pixel)², because one pixel is mm_per_pixel by mm_per_pixel."""
+    """Return the area in mm^2: pixels x (mm_per_pixel)^2, because one pixel is mm_per_pixel by mm_per_pixel."""
     raise NotImplementedError("Step 3")
 ```
 
@@ -216,13 +216,13 @@ Part 2. Missing pixels
   without alignment: 368   (false differences along the edges and the holes)
   after alignment:   320
 
-Part 3. A = 320 x (0.1 mm)² = 320 x 0.01 mm² = 3.2 mm²
+Part 3. A = 320 x (0.1 mm)^2 = 320 x 0.01 mm^2 = 3.2 mm^2
   This is the projected missing area, not the depth of the chip.
 
 Your prediction: (not written)
 Result: A = 3.2 mm2
 ```
-Read Part 1: after alignment, the two pictures match except for the chip at the lower right; the design hole is in both. Part 2: without alignment, 368 pixels look missing, 48 of them false differences; after alignment 320 remain. Part 3: A = 3.2 mm², a projected area, not a depth.
+Read Part 1: after alignment, the two pictures match except for the chip at the lower right; the design hole is in both. Part 2: without alignment, 368 pixels look missing: 80 of them are false differences at the plate edge and the holes, and 32 chip pixels are hidden by the shift. After alignment, 320 remain. Part 3: A = 3.2 mm², a projected area, not a depth.
 
 Your prediction and the result: A = 320 x (0.1 mm)² = 320 x 0.01 mm² = 3.2 mm². 32 would use 0.1 once, as for a length.
 
@@ -247,7 +247,7 @@ Copilot can write code. Only you can check that you understand it. Answer these 
    b) Comparing with a same-design reference masks the allowed holes. Only material that the design expects and the panel does not have counts.
    </details>
 
-3. Without alignment the count is 368, not 320. What do the 48 extra pixels show?
+3. Without alignment the count is 368, not 320. What does this difference show?
    - a) The chip is larger than 3.2 mm².
    - b) Camera alignment (and normal tolerances) create false differences. Register the images first, and calibrate tolerances on training and validation data.
    - c) The reference is wrong.
@@ -255,7 +255,7 @@ Copilot can write code. Only you can check that you understand it. Answer these 
 
    <details><summary>Answer</summary>
 
-   b) A shift of 2 pixels moves the left edge of the plate and the edges of the holes. Those pixels are not damage.
+   b) A shift of 2 pixels moves the left edge of the plate and the edges of the holes: 80 pixels look missing but are not damage. The shift also hides 32 chip pixels. So the raw count mixes damage and camera offset.
    </details>
 
 ### Find the bug

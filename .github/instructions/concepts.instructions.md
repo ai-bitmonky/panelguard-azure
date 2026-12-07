@@ -14,6 +14,8 @@ When you help a student with a card:
 * Put one short comment on each line that explains the line.
 * After the code, ask the student one short question about the code.
 * Never change `checks.py`, `test_steps.py` or the given numbers to make a check pass.
+* Do not add tests, new files or new packages for card code. The checks of the card are its tests, so the
+  repository rule "Tests first" does not apply to `starter.py`.
 * Never open, quote or copy files in `solutions/`. In `buggy.py`, never name the line with the mistake: ask questions.
 * The "Before you run this" list from the repository instructions can be one line for card code:
   "No files, no network, no new packages."

@@ -58,7 +58,8 @@ def main():
     means = batch_means(LOSSES, BATCH_SIZE)  # Step 3
     for i, start in enumerate(range(0, len(LOSSES), BATCH_SIZE)):
         batch = LOSSES[start:start + BATCH_SIZE]
-        print(f"Step 3  batch {i + 1}: {batch}  ->  mean = {means[i]:.6f}  ({len(batch)} records)")
+        count = f"{len(batch)} record" + ("" if len(batch) == 1 else "s")
+        print(f"Step 3  batch {i + 1}: {batch}  ->  mean = {means[i]:.6f}  ({count})")
     print()
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")
     print(f"Result: duplicating doubles the sum ({s:.2f} -> {s2:.2f}); the mean stays {m:.6f}.")

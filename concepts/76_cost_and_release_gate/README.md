@@ -12,7 +12,7 @@ Time: 6 to 7 minutes. The same card is in the browser page `concepts/cards.html`
 
 ## Words used in this card
 - **Outcome**: the counts of one candidate procedure on validation, here misses (FN) and false alarms (FP).
-- **Cost rule**: a price per error type. Here a miss costs 5 and a false alarm costs 1.
+- **Cost rule**: a fixed cost per error type. Here a miss costs 5 and a false alarm costs 1.
 - **Release gate**: hard limits that must all hold. Here 0 misses AND at most 1 false alarm.
 - **INVESTIGATE**: the decision when no candidate passes. Improve the evidence or the model; do not pick a failing candidate.
 
@@ -48,7 +48,7 @@ Write `outcome_cost(misses, false_alarms, miss_cost, false_alarm_cost)`.
 ````text
 I am doing a small Python exercise in the file starter.py ("Cost and the release gate"). Write only Step 1.
 
-Context: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule prices each error type. A release gate sets hard limits: max_misses and max_false_alarms. Step 1 computes the cost of one validation outcome from a cost rule.
+Context: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule gives each error type a cost. A release gate sets hard limits: max_misses and max_false_alarms. Step 1 computes the cost of one validation outcome from a cost rule.
 
 Fill in this function. Keep the name and the parameters exactly as they are:
 
@@ -96,7 +96,7 @@ Write `passes_release_gate(outcome, gate)`.
 ````text
 I am doing a small Python exercise in the file starter.py ("Cost and the release gate"). Write only Step 2.
 
-Context: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule prices each error type. A release gate sets hard limits: max_misses and max_false_alarms. Step 2 is the hard release gate: 100% recall (0 misses) and at most 1 false alarm.
+Context: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule gives each error type a cost. A release gate sets hard limits: max_misses and max_false_alarms. Step 2 is the hard release gate: 100% recall (0 misses) and at most 1 false alarm.
 
 Fill in this function. Keep the name and the parameters exactly as they are:
 
@@ -146,7 +146,7 @@ Write `select_outcome(outcomes, gate, miss_cost, false_alarm_cost)`.
 ````text
 I am doing a small Python exercise in the file starter.py ("Cost and the release gate"). Write only Step 3.
 
-Context: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule prices each error type. A release gate sets hard limits: max_misses and max_false_alarms. Step 3 selects the outcome to release: the gate decides first, the cost only among passing outcomes.
+Context: Candidate inspection procedures (model, class weight, cutoff) were counted on validation. Each outcome is a dict with the keys name, misses (missed cracks, FN) and false_alarms (FP). A cost rule gives each error type a cost. A release gate sets hard limits: max_misses and max_false_alarms. Step 3 selects the outcome to release: the gate decides first, the cost only among passing outcomes.
 
 The file already has these lines (outside Step 3):
 ```python
@@ -187,7 +187,7 @@ A list comprehension with passes_release_gate keeps the passing outcomes.
 
 <details><summary>Hint 2</summary>
 
-`min(passing, key=lambda o: outcome_cost(...))` gives the cheapest; return its name.
+Among the passing outcomes, find the one with the lowest outcome_cost (Step 1). Return its name, not the dict.
 </details>
 
 ## 3. Prove
@@ -236,7 +236,7 @@ Copilot can write code. Only you can check that you understand it. Answer these 
    </details>
 
 3. May the final test choose the winner among the candidates?
-   - a) Yes, the test is the most honest set.
+   - a) Yes, the test is the most reliable set.
    - b) No. Validation selects the (model, weight, cutoff). Then everything is frozen and the fresh test is used once.
    - c) Yes, if the validation results are tied.
    - d) No, the training set chooses.

@@ -44,7 +44,7 @@ Write `interpolate(a, b, t)`.
 - Return a new list: `a[i] + t * (b[i] - a[i])` for each position i.
 - t = 0 gives a, t = 1 gives b, t = 0.25 gives the point a quarter of the way from a to b.
 - Raise `ValueError` when t is outside 0 ... 1 or when the lengths differ.
-- Expected: A = [0.20, 0.40], B = [0.60, 0.80], t = 0.25 gives `[0.30, 0.50]` (with tiny float digits).
+- Do not round. Expected: A = [0.20, 0.40], B = [0.60, 0.80], t = 0.25 gives `[0.30, 0.50]` (with tiny float digits).
 
 <details><summary>Prompt for Copilot (Step 1)</summary>
 
@@ -67,7 +67,7 @@ Write `interpolate(a, b, t)`.
 - Return a new list: `a[i] + t * (b[i] - a[i])` for each position i.
 - t = 0 gives a, t = 1 gives b, t = 0.25 gives the point a quarter of the way from a to b.
 - Raise `ValueError` when t is outside 0 ... 1 or when the lengths differ.
-- Expected: A = [0.20, 0.40], B = [0.60, 0.80], t = 0.25 gives `[0.30, 0.50]` (with tiny float digits).
+- Do not round. Expected: A = [0.20, 0.40], B = [0.60, 0.80], t = 0.25 gives `[0.30, 0.50]` (with tiny float digits).
 
 Rules:
 - Use only the Python standard library.
@@ -92,7 +92,7 @@ Check t and the lengths first, then one list comprehension.
 ### Step 2. A synthetic record, marked as synthetic
 Write `synthetic_record(rec_a, rec_b, t)`.
 - Both records are dicts with `id`, `x` (a list) and `label`. Both must have label 1 (minority, damaged); else raise `ValueError`.
-- Return a new dict with exactly these keys:
+- Return a new dict with exactly these keys (do not change the two input records):
   `"id"`: `"SYN-" + rec_a id + "-" + rec_b id`, for example `"SYN-A-B"`;
   `"x"`: `interpolate(rec_a["x"], rec_b["x"], t)` (Step 1);
   `"label"`: `1`; `"synthetic"`: `True`; `"sources"`: `[rec_a id, rec_b id]`.
@@ -121,7 +121,7 @@ def synthetic_record(rec_a, rec_b, t):
 Spec for Step 2:
 Write `synthetic_record(rec_a, rec_b, t)`.
 - Both records are dicts with `id`, `x` (a list) and `label`. Both must have label 1 (minority, damaged); else raise `ValueError`.
-- Return a new dict with exactly these keys:
+- Return a new dict with exactly these keys (do not change the two input records):
   `"id"`: `"SYN-" + rec_a id + "-" + rec_b id`, for example `"SYN-A-B"`;
   `"x"`: `interpolate(rec_a["x"], rec_b["x"], t)` (Step 1);
   `"label"`: `1`; `"synthetic"`: `True`; `"sources"`: `[rec_a id, rec_b id]`.
@@ -194,12 +194,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Unpack the two interpolated readings: `s1, s2 = interpolate(...)`.
+First interpolate the two readings lists with Step 1. The result is the new pair (s1, s2).
 </details>
 
 <details><summary>Hint 2</summary>
 
-The last line returns three_features(s1, s2).
+Then compute the features from the new readings with the given three_features.
 </details>
 
 ## 3. Prove

@@ -253,7 +253,7 @@ This is a complete version of the same program, written by an AI assistant. It r
 
 <details><summary>Answer</summary>
 
-Line 60: `return 0.0  # avoid division by zero`. b) With no review, TP + FP = 0 and precision is 0 / 0. Returning 0.0 prints '0.0%', which reads as 'all reviewed panels were false alarms'. The honest output is 'undefined'. The check of Step 3 finds it.
+Line 60: `return 0.0  # avoid division by zero`. b) With no review, TP + FP = 0 and precision is 0 / 0. Returning 0.0 prints '0.0%', which reads as 'all reviewed panels were false alarms'. The correct output is 'undefined'. The check of Step 3 finds it.
 </details>
 
 ## 5. Change one thing and compare

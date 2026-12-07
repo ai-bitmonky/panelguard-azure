@@ -82,12 +82,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`entries = list(minority)` makes a new list with the originals.
+First copy the originals into a new list. Then the input list stays unchanged.
 </details>
 
 <details><summary>Hint 2</summary>
 
-A `while len(entries) < target:` loop appends one random choice at a time.
+A while loop that runs until the list has target entries can append one random choice per pass.
 </details>
 
 ### Step 2. Random undersampling: keep fewer accepted records
@@ -129,7 +129,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-One line: `return rng.sample(majority, size)`.
+One line is enough. The spec names the method of rng that draws without replacement.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -181,7 +181,7 @@ A set keeps each value only once.
 
 <details><summary>Hint 2</summary>
 
-`len({e["id"] for e in entries})`.
+Collect the ids in a set, then count the set.
 </details>
 
 ## 3. Prove
@@ -255,7 +255,7 @@ This is a complete version of the same program, written by an AI assistant. It r
 
 <details><summary>Answer</summary>
 
-Line 39: `return rng.choices(majority, k=size)  # random subset`. b) rng.choices draws with replacement. With 10 draws from 990 records a repeat is rare, so the output often looks fine, but the method is wrong, and the kept records differ from rng.sample. The check of Step 2 finds it.
+Line 39: `return rng.choices(majority, k=size)  # random subset`. b) rng.choices draws with replacement. With 10 draws from 990 records a repeat is rare, so the output often looks correct, but the method is wrong, and the kept records differ from rng.sample. The check of Step 2 finds it.
 </details>
 
 ## 5. Change one thing and compare

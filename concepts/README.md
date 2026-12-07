@@ -13,6 +13,59 @@ There are 60 cards. They follow one investigation of panel inspection in five pa
 5. **Rare defects**: few defects in the data (class imbalance), class weights, cutoffs and costs.
 6. **Tools and agents**: one MCP tool call, from the request to the audit line.
 
+## Start here: how to run a card
+You need one of these: a web browser with internet, or VS Code with Python 3.11, 3.12 or 3.13.
+Do the cards in their order: card 1, card 2, and so on. Each card uses the numbers of the card before it.
+
+**In the browser (nothing to install)**
+1. Open the page `concepts/cards.html` (see "Work in the browser" below for the ways to open it).
+2. The page opens on the first card that you have not finished. The stages of the card are at the top:
+   Predict, Build, Prove, Review, Find the bug, Change, Explain, Finish.
+3. Answer the prediction question. Then the code editor opens.
+4. Write Step 1 in the highlighted `STEP 1` part of the editor. Press **Run checks** (Ctrl+Enter).
+5. When the check passes, press **Next step**. When all steps pass, follow the buttons to the end of the card.
+
+**In VS Code**
+1. Open the repository folder in VS Code.
+2. Open the card's folder, for example `concepts/04_training_record/`, and open its `README.md` (right-click,
+   **Open Preview**). The README is the whole card.
+3. Write your prediction and your steps into `starter.py`.
+4. Open a terminal in the card folder and run `python checks.py` after each step (on Windows: `py checks.py` when
+   `python` is not found).
+5. When all steps pass, run `python starter.py` and go on with the parts "Review", "Find the bug", "Change" and
+   "Explain" in the README.
+
+**How long it takes.** One card takes 6 to 12 minutes; the time is at the top of each card. All 60 cards take about
+7 to 8.5 hours. The part "One feature" alone has 31 cards (about 3.5 to 4.5 hours), so do it in several sittings.
+
+**When you are stuck**
+1. Read the message of the failed check. It says what is wrong. It does not show the code.
+2. Open Hint 1, then Hint 2.
+3. Ask Copilot with the ready prompt of the step, or ask the Concept Coach (see "Ask Copilot" below).
+4. In the browser you can go on to the next step and come back later. In "Review", after two wrong clicks, the
+   button **Show me the line** shows the answer. In "Find the bug", after two wrong tries, **Show me the answer**
+   shows it.
+5. Ask the trainer. Open `solutions/` only after you finish the card.
+
+**Where your work is saved**
+- In the browser: in this browser on this computer, for each card. It stays when you close the page or reload it.
+  It is lost when you clear the browser data, and when you close a private (incognito) window. Another browser or
+  another computer does not see it. The page opened with a double-click, the page on a small web server and the
+  page on GitHub Pages count as three different pages: each keeps its own work.
+- In VS Code: in the file `starter.py` of the card. Save the file (Ctrl+S).
+- **Reset this card** (click it two times) deletes your work for this card in the browser and starts it again.
+
+**From the browser to VS Code.** Press **Download my file**. The browser saves your code as `starter.py` (in your
+Downloads folder; the name can become `starter (1).py` when a file with that name is there). Copy it into the card
+folder, for example `concepts/04_training_record/starter.py`, in place of the old file. Then run `python checks.py`.
+
+**From VS Code to the browser.** The page cannot open a file. Open the card in the page, answer the prediction, click
+into the editor, select all (Ctrl+A) and paste the content of your `starter.py` (Ctrl+V). Then press Run checks.
+
+**Without internet.** The browser page needs the internet, because the code editor and Python come from the
+internet. Without internet, use VS Code: the cards need only Python. The Testing panel also needs the package
+`pytest`. A trainer can also prepare the page for a room without internet (see the trainer notes at the end).
+
 ## The parts of a card
 | Part | What you do |
 |---|---|
@@ -25,27 +78,63 @@ There are 60 cards. They follow one investigation of panel inspection in five pa
 
 ## Work in VS Code
 Open the repository folder in VS Code. Each card is one folder, for example `concepts/04_training_record/`.
+The commands below use `python`. On Windows, use `py` instead when `python` is not found (for example `py checks.py`).
+On macOS and Linux, use `python3` when `python` is not found.
 
 1. Open the card's `README.md` (right-click, **Open Preview**). It has the whole card: the prediction question, the
    spec of each step, the prompts for Copilot, the hints and the answers (folded).
 2. Write your prediction into `starter.py`: `MY_PREDICTION = "..."`.
 3. Write each step inside its `# STEP n` ... `# END STEP n` part of `starter.py`.
 4. Check your steps. Use one of these two ways:
-   - The **Testing** panel (the flask icon on the left). Each step of each card is one test: Step 1, Step 2, ...
-     A red test shows the message of the check. It says what is wrong. It does not show the code.
-   - A terminal:
+   - A terminal. Open it with **Terminal > New Terminal**. It starts in the repository folder. Then:
      ```bash
      cd concepts/04_training_record
-     python checks.py       # checks every step and says what is wrong
-     python starter.py      # runs the program; it says which step is not written yet
+     python checks.py
+     python starter.py
      ```
+     `python checks.py` checks every step and says what is wrong. `python starter.py` runs the program; it says
+     which step is not written yet. The same commands work in PowerShell.
+   - The **Testing** panel (the flask icon on the left). See "The Testing panel" below.
 5. For the part "Find the bug", open `buggy.py`. Confirm your answer with `python checks.py buggy.py`.
-6. For the part "Change", compare the two outputs with `code --diff before.txt after.txt`.
+6. For the part "Change", save the output before and after the change into two files, then compare them:
+   1. Before the change, in the card folder: `python starter.py > before.txt`
+   2. Make the change in `starter.py` and save the file.
+   3. After the change: `python starter.py > after.txt`
+   4. Compare: `code --diff before.txt after.txt`
+
+   `>` writes the output of the program into the file. `code --diff` shows the two files side by side in VS Code.
+   When the command `code` is not found (often on macOS), do this instead: in the Explorer, right-click
+   `before.txt`, choose **Select for Compare**, then right-click `after.txt` and choose **Compare with Selected**.
+   Put the old value back at the end. You can delete the two `.txt` files.
+
+### The Testing panel
+- The Testing panel needs the Python extension of VS Code and the package `pytest`. Install it once in a terminal:
+  `python -m pip install pytest` (Windows: `py -m pip install pytest`). Choose the same Python in VS Code:
+  **Ctrl+Shift+P**, then **Python: Select Interpreter**.
+- The panel shows a tree. Open `concepts`, then the card folder, then `test_steps.py`. Each step is one test, for
+  example `test_step_1_feature` for Step 1. Press the run button next to the card folder.
+- A red test shows the message of the check. It says what is wrong. It does not show the code. A step that you
+  have not written yet is red too, with the message "Step n is not written yet".
+- The panel also lists the tests of the rest of the repository (folders `labs` and `tests`). Some of them can show
+  an error when the packages of the labs are not installed. This does not change the tests of the cards.
+- The folder `tests/concepts` has the checks for the authors of the cards. The Testing panel does not show them.
+  When you run `python -m pytest` in the repository folder, they run too: they expect that every `starter.py` is
+  still empty, so they fail when you have written steps. This is normal.
+- To run the checks of a card on another file (for example `buggy.py`) with pytest, set `CARD_FILE`.
+  On macOS and Linux:
+  ```bash
+  CARD_FILE=buggy.py python -m pytest concepts/04_training_record
+  ```
+  In PowerShell on Windows:
+  ```powershell
+  $env:CARD_FILE = "buggy.py"; py -m pytest concepts/04_training_record; Remove-Item Env:CARD_FILE
+  ```
 
 ### Ask Copilot
 - **The prompt of a step.** Each step in the card's `README.md` has a folded "Prompt for Copilot". Open Copilot Chat
-  (Ctrl+Alt+I), paste the prompt, and read the code before you put it into `starter.py`. The prompt works in plain
-  Copilot Chat. It asks Copilot to write only this step, to explain each line, and to ask you one question.
+  (Ctrl+Alt+I; on macOS Ctrl+Cmd+I), paste the prompt, and read the code before you put it into `starter.py`. The
+  prompt works in plain Copilot Chat. It asks Copilot to write only this step, to explain each line, and to ask you
+  one question.
 - **The Concept Coach.** In Copilot Chat, choose the agent **concept-coach** (file
   `.github/agents/concept-coach.agent.md`). The coach asks for your prediction first, gives a hint before code, writes
   only the step that you ask for, explains each line, never changes `checks.py`, and asks you one question about the
@@ -59,27 +148,37 @@ Good habits with Copilot:
 
 ## Work in the browser
 The page `concepts/cards.html` has all cards. The card list on the left shows the parts, your progress and a search
-box. The page opens on the first card that you have not finished. The button at the top left hides the list, so the
-code editor gets more room. The page needs the internet: the code editor (Monaco, the editor of VS Code) and Python
-(Pyodide) come from the jsDelivr CDN. Without the editor CDN the page uses a plain text box; everything else works the
-same. Your work is kept in this browser. Use **Download my file** to go on in VS Code.
+box. Click the name of a part to fold or unfold its cards. The page opens on the first card that you have not
+finished. **Previous card** and **Next card** are at the top. The button at the top left hides the list, so the code
+editor gets more room. The address of a card ends with its folder name, for example `cards.html#21_probe_the_slope`:
+you can save it as a bookmark or send it.
+
+The page needs the internet: the code editor (Monaco, the editor of VS Code) and Python (Pyodide) come from the
+jsDelivr CDN. The first start takes a few seconds; the chips at the top right say "Python ready" when Python can run.
+Without the editor CDN the page uses a plain text box; everything else works the same. In the plain text box, Tab
+writes 4 spaces; to leave the box with the keyboard, press Esc, then Tab. Use **Download my file** to go on in
+VS Code.
 
 Ways to open the page:
-- **A double-click** on `concepts/cards.html`. Python then runs on the page itself.
+- **A double-click** on `concepts/cards.html`. Python then runs on the page itself. When your code runs in an endless
+  loop, the page stops reacting: close the tab and open the page again. Your work is kept.
 - **A small web server** (Python runs in the background, and the Stop button works). In the repository folder:
   ```bash
   python -m http.server --directory concepts 8000
   ```
-  Then open `http://localhost:8000/cards.html`.
+  (Windows: `py -m http.server --directory concepts 8000`.) Then open `http://localhost:8000/cards.html`. Stop the
+  server with Ctrl+C in the terminal.
 - **GitHub Pages**, when it is turned on for the repository:
   `https://ai-bitmonky.github.io/panelguard-azure/concepts/cards.html`
+
+The page does not know `input()`: there is no keyboard input in the browser. Use the given numbers of the card.
 
 ## Work in GitHub Codespaces
 Codespaces gives you real VS Code with Copilot in the browser, with nothing to install. On GitHub: **Code** →
 **Codespaces** → **...** → **New with options**, then choose the dev container configuration
-**Concept build cards (Python 3.12, GitHub Copilot)** (`.devcontainer/concepts/devcontainer.json`). Then work as in
-"Work in VS Code" above. To use the browser page in Codespaces, run the web server command above; VS Code offers to
-open port 8000.
+**Concept build cards (Python 3.12, GitHub Copilot)** (`.devcontainer/concepts/devcontainer.json`). The first start
+installs the packages and takes a few minutes. Then work as in "Work in VS Code" above. To use the browser page in
+Codespaces, run the web server command above; VS Code offers to open port 8000.
 
 ## All cards
 <!-- cards:start (generated by concepts/build_cards.py) -->
@@ -99,7 +198,7 @@ open port 8000.
 | 9 | Separate probability, label and action: the label does not decide | 7 to 9 min | [`12_probability_label_action`](12_probability_label_action/README.md) |
 | 10 | How the weight and the bias move the score: change of z = f * change of w + change of b | 7 to 9 min | [`13_weight_and_bias_move_the_score`](13_weight_and_bias_move_the_score/README.md) |
 | 11 | A probability describes a label: p for damaged, 1 - p for accepted | 6 to 8 min | [`15_probability_describes_a_label`](15_probability_describes_a_label/README.md) |
-| 12 | Does a probability of 0.68 mean what it says? Calibration checks groups of predictions | 7 to 9 min | [`16_calibration_on_groups`](16_calibration_on_groups/README.md) |
+| 12 | A probability of 0.68 is checked on a group: calibration compares predictions with observed labels | 7 to 9 min | [`16_calibration_on_groups`](16_calibration_on_groups/README.md) |
 | 13 | The recorded label chooses q: two missed defects get the same action but different losses | 7 to 9 min | [`17_same_action_different_loss`](17_same_action_different_loss/README.md) |
 | 14 | A small trial shows a useful direction: change b a little, compare the mean loss, read the slope | 6 to 8 min | [`20_small_trial_direction`](20_small_trial_direction/README.md) |
 | 15 | Probe the slope before an update: forward and central differences, then reset the weight | 7 to 9 min | [`21_probe_the_slope`](21_probe_the_slope/README.md) |
@@ -137,7 +236,7 @@ open port 8000.
 | 37 | Separate the effect of better features from better training coverage | 8 to 9 min | [`51_features_vs_coverage`](51_features_vs_coverage/README.md) |
 | 38 | Three features pass the revised validation gate: choose the cutoff by a declared rule | 7 to 9 min | [`52_three_features_pass_gate`](52_three_features_pass_gate/README.md) |
 | 39 | The three-feature model misses defects outside its view: the frozen test fails | 6 to 8 min | [`53_frozen_test_fails`](53_frozen_test_fails/README.md) |
-| 40 | A new formula cannot reveal an unobserved defect: identical inputs give identical predictions | 6 to 8 min | [`54_identical_inputs_unseen_defect`](54_identical_inputs_unseen_defect/README.md) |
+| 40 | A new formula cannot show an unobserved defect: identical inputs give identical predictions | 6 to 8 min | [`54_identical_inputs_unseen_defect`](54_identical_inputs_unseen_defect/README.md) |
 
 ### Whole surface
 
@@ -176,14 +275,36 @@ open port 8000.
 
 <!-- cards:end -->
 
-## For trainers and card authors
+## For trainers
+This part is for the trainer. The cards do not show it to the students.
+
+**How to use the cards in class**
+1. Before the session: open `concepts/cards.html` on the projector and check that the chips at the top right say
+   "Editor: VS Code editor" and "Python ready". Check that the room network allows `cdn.jsdelivr.net`. If it does not,
+   prepare the local copy of Python (below) or use VS Code only.
+2. Give one part per session, or 4 to 6 cards for one hour. Say the card numbers that everyone does.
+3. The first time, do card 1 together on the projector: predict, Step 1 typed, Step 2 with the Copilot prompt, then
+   Review and Find the bug. This shows both ways to write a step.
+4. Let the students work alone or in pairs. Walk around and ask about the Review questions, not about the code.
+5. After each card, ask two or three students to read their Explain sentence aloud. There is no automatic grade for
+   it. Compare it with the model answer together.
+6. The Finish screen shows how each step was written (typed or Copilot), how many hints were used and the Review
+   result. Ask the students to show it to you, because the page sends nothing to a server: the trainer cannot see
+   the progress of a student from another computer.
+7. On a shared computer, the next student uses **Reset this card**, or clears the data of the site in the browser.
+
+**A room without internet.** Put the Pyodide 314.0.8 files into `concepts/pyodide/` (the files `pyodide.mjs`,
+`pyodide.asm.mjs`, `pyodide.asm.wasm`, `python_stdlib.zip` and `pyodide-lock.json`, from the Pyodide 314.0.8 release
+or the npm package `pyodide@314.0.8`). Serve the folder over http, as above. Python then loads from the local copy,
+and the editor uses the plain text box.
+
+## For card authors
 - `card.json` in each card folder is the single source of the card text. `python concepts/build_cards.py` writes each
   card's `README.md`, the card table above, and the page `concepts/cards.html`. `python concepts/build_cards.py --check`
   says if they are out of date.
 - `card.json` has `"part"` (one of the six parts above) and `"order"` (a number): the card list and the table use them.
 - The page template is `concepts/_cards_template.html`.
-- A room without internet: put the Pyodide 314.0.8 files into `concepts/pyodide/` and serve the folder over http, as
-  above. Python then loads from the local copy, and the editor uses the plain text box.
 - Check a card: `python checks.py solutions/solution.py` passes every step; `python checks.py buggy.py` fails exactly
-  one step; `python -m pytest tests/concepts` runs these checks for all cards.
+  one step; `python -m pytest tests/concepts` runs these checks for all cards. Run it on a clean copy of the
+  repository: these tests expect that every `starter.py` is unchanged.
 - `concepts/_archive/` keeps a retired card. It is not on the page, not in the table and not in the tests.

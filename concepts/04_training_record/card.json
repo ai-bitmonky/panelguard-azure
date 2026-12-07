@@ -48,7 +48,7 @@
       "spec": "Write `make_record(panel_id, readings, label)`.\n- Return a dict with exactly three keys: `\"panel\"`, `\"f\"` and `\"y\"`.\n- `\"panel\"`: the parameter `panel_id`.\n- `\"f\"`: the feature of `readings`. Call `feature` from Step 1.\n- `\"y\"`: the parameter `label`, unchanged. Do not compute y from f: a panel with a high f can have the label 0.\n- Expected: `make_record(\"P101\", (1, 3), 0)` returns `{\"panel\": \"P101\", \"f\": 2.0, \"y\": 0}`.",
       "hints": [
         "The record keeps the label exactly as the inspector recorded it. Only f is computed.",
-        "One `return` with a dict literal is enough: `{\"panel\": ..., \"f\": ..., \"y\": ...}`."
+        "One return statement with a dict literal is enough. It has the three keys panel, f and y."
       ],
       "check": "check_2",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"One training record\"). Write only Step 2.\n\nContext: Two logs describe the same panels. The sensor log has the panel id and the readings. The inspector log has the panel id and the label (0 = accepted, 1 = damaged), in the inspector's own order. A training record pairs the feature, computed from the readings, with the label recorded by the inspector. Step 2 builds one training record from a panel id, its readings and its recorded label.\n\nThe file already has these lines (outside Step 2):\n```python\ndef feature(readings): ...  # Step 1: returns the mean of the readings\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef make_record(panel_id, readings, label):\n    \"\"\"Return one training record: {\"panel\": panel_id, \"f\": the feature, \"y\": the label}.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `make_record(panel_id, readings, label)`.\n- Return a dict with exactly three keys: `\"panel\"`, `\"f\"` and `\"y\"`.\n- `\"panel\"`: the parameter `panel_id`.\n- `\"f\"`: the feature of `readings`. Call `feature` from Step 1.\n- `\"y\"`: the parameter `label`, unchanged. Do not compute y from f: a panel with a high f can have the label 0.\n- Expected: `make_record(\"P101\", (1, 3), 0)` returns `{\"panel\": \"P101\", \"f\": 2.0, \"y\": 0}`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -59,7 +59,7 @@
       "title": "Step 3. Join the two logs by the panel id",
       "spec": "Write `make_records(sensor_log, inspector_log)`.\n- `sensor_log`: a list of `(panel_id, readings)` pairs. `inspector_log`: a list of `(panel_id, label)` pairs. The two lists can have different orders and different lengths.\n- For each panel in `sensor_log`, find its label in `inspector_log` by the panel id. Do not use the position in the list.\n- A panel without a label in `inspector_log` gets no record. A label for a panel that is not in `sensor_log` is not used.\n- Return a list of records made with `make_record` from Step 2, in the order of `sensor_log`.\n- Expected with the given logs: 3 records, P101 (f 2.0, y 0), P102 (f 3.0, y 0), P103 (f 4.0, y 1). P104 gets no record.",
       "hints": [
-        "`dict(inspector_log)` gives a dict from panel id to label. Then the order of the inspector log does not matter.",
+        "Turn the inspector log into a dict from panel id to label: `dict()` makes one from a list of pairs. Then the order of the inspector log does not matter.",
         "Loop over `sensor_log`. Use `in` to test if the panel id has a label before you make the record."
       ],
       "check": "check_3",
@@ -71,9 +71,9 @@
     {
       "type": "line",
       "step": 3,
-      "pattern": "label",
+      "pattern": "\\w\\[|\\.get\\(|==",
       "question": "Click the line in your code that finds the label of a panel.",
-      "wrong": "Not this line. Look in Step 3 for the line that uses the panel id to get the label.",
+      "wrong": "Not this line. Look in Step 3 for the line that looks up the label with the panel id.",
       "explain": "The panel id is the key. The label is found by the panel id, so the order of the inspector log does not matter."
     },
     {

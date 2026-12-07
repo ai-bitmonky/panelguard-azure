@@ -96,6 +96,7 @@ The result is negative: a higher score lowers the loss of this damaged panel.
 ### Step 2. Predict the change of the loss
 Write `predicted_loss_change(p, dz)`.
 - Return the predicted change of the loss for a small score change `dz`: `(dL/dz) * dz`. Use your `chain_slope` from Step 1.
+- Do not round.
 - Expected: p = 0.68 and dz = 0.001 give `-0.00032`.
 
 <details><summary>Prompt for Copilot (Step 2)</summary>
@@ -126,6 +127,7 @@ def predicted_loss_change(p, dz):
 Spec for Step 2:
 Write `predicted_loss_change(p, dz)`.
 - Return the predicted change of the loss for a small score change `dz`: `(dL/dz) * dz`. Use your `chain_slope` from Step 1.
+- Do not round.
 - Expected: p = 0.68 and dz = 0.001 give `-0.00032`.
 
 Rules:
@@ -151,6 +153,7 @@ Use the whole chain z -> p -> L, not only the last link.
 ### Step 3. The predicted loss after the change
 Write `loss_after(p, dz)`.
 - Return the baseline loss `-ln(p)` plus the predicted change from Step 2. Use `math.log`.
+- Do not round.
 - Expected: p = 0.68 and dz = 0.001 give `0.385342` (0.385662 - 0.000320).
 
 <details><summary>Prompt for Copilot (Step 3)</summary>
@@ -177,6 +180,7 @@ def loss_after(p, dz):
 Spec for Step 3:
 Write `loss_after(p, dz)`.
 - Return the baseline loss `-ln(p)` plus the predicted change from Step 2. Use `math.log`.
+- Do not round.
 - Expected: p = 0.68 and dz = 0.001 give `0.385342` (0.385662 - 0.000320).
 
 Rules:

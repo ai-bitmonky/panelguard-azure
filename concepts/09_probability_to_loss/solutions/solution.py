@@ -57,6 +57,7 @@ def main():
     print()
     print("Part 2. Records: the recorded label chooses q")
     print("   p  y     q   loss")
+    q_for_label(*CASES[0])  # Step 2 on its own first: a missing Step 2 is named before Step 3
     rows = loss_rows(CASES)  # Steps 2 and 3
     for row in rows:
         print(f"{row['p']:.2f}  {row['y']}  {row['q']:.2f}  {row['loss']:.3f}")

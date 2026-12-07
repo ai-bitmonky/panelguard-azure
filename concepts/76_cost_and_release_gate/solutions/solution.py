@@ -26,7 +26,7 @@ GATE = {"max_misses": 0, "max_false_alarms": 1}  # the release gate: 100% recall
 # STEP 1 -------------------------------------------------------------------------------
 def outcome_cost(misses, false_alarms, miss_cost, false_alarm_cost):
     """Return misses * miss_cost + false_alarms * false_alarm_cost."""
-    return misses * miss_cost + false_alarms * false_alarm_cost  # each error type has its own price
+    return misses * miss_cost + false_alarms * false_alarm_cost  # each error type has its own cost
 # END STEP 1 ---------------------------------------------------------------------------
 
 

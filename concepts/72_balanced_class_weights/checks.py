@@ -9,6 +9,7 @@ Do not change this file. When a check fails, its message says what is wrong. It 
 import json
 import math
 import numbers
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -26,19 +27,27 @@ class Fail(Exception):
 
 def load(path):
     """Run the file without starting main() and return its names (functions and given values)."""
-    source = Path(path).read_text(encoding="utf-8")
+    source = Path(path).read_text(encoding="utf-8-sig")  # utf-8-sig: also a file saved with a BOM
     names = {"__name__": "checked_file", "__file__": str(path)}
     exec(compile(source, str(path), "exec"), names)
     return names
 
 
-def show(value):
-    """Short text for a value in a message: floats with at most 4 decimals."""
+def show(value, other=None, digits=4):
+    """Short text for a value in a message: floats with at most 4 decimals.
+
+    other: the value it is compared with. When the two would print the same, more decimals are shown.
+    """
+    if other is not None:
+        for more in range(digits, 18):
+            if show(value, digits=more) != show(other, digits=more):
+                return show(value, digits=more)
     if isinstance(value, float):
-        text = f"{value:.4f}".rstrip("0")
-        return text + "0" if text.endswith(".") else text
+        text = f"{value:.{digits}f}".rstrip("0")
+        text = text + "0" if text.endswith(".") else text
+        return "0.0" if text == "-0.0" else text  # a tiny negative number is shown as 0.0, not -0.0
     if isinstance(value, tuple):
-        return "(" + ", ".join(show(v) for v in value) + ("," if len(value) == 1 else "") + ")"
+        return "(" + ", ".join(show(v, digits=digits) for v in value) + ("," if len(value) == 1 else "") + ")"
     return repr(value)
 
 
@@ -51,6 +60,10 @@ def call(names, func_name, *args):
         return func(*args)
     except NotImplementedError:
         raise
+    except SystemExit:  # exit() or sys.exit() inside the function would end the checks without a word
+        shown = ", ".join(show(a) for a in args)
+        raise Fail(f"{func_name}({shown}) called exit() or sys.exit(). A step function returns its result; "
+                   "it does not end the program.") from None
     except Exception as error:  # the student's code crashed: report it, do not crash the checks
         shown = ", ".join(show(a) for a in args)
         raise Fail(f"{func_name}({shown}) stopped with {type(error).__name__}: {error}") from None
@@ -89,7 +102,10 @@ def check_1(names):
         if close(got[0], n0 / (2 * n)) and close(got[1], n1 / (2 * n)):
             raise Fail(f"{start} The fraction is upside down. a_k = N / (2 * n_k): the smaller class gets the "
                        "larger weight.")
-        if close(got[0], round(want[0], 2)) or close(got[0], round(want[0], 4)):
+        if (n0, n1) != (990, 10) and close(got[0], 1000 / 1980) and close(got[1], 50.0):
+            raise Fail(f"{start} Your function uses N0 and N1 from the top of the file. Use the parameters n0 and "
+                       "n1: the checks call the function with other counts.")
+        if any(close(got[0], round(want[0], k)) for k in (2, 3, 4, 5)):
             raise Fail(f"{start} The weight is rounded. Return the full value.")
         raise Fail(f"{start} a_k = N / (2 * n_k), with N = n0 + n1.")
 
@@ -103,7 +119,7 @@ def check_2(names):
         got = call(names, "weighted_mean_loss", p, n0, n1, a0, a1)
         if close(got, want):
             continue
-        start = f"{shown} returned {show(got)}, expected {show(want)}."
+        start = f"{shown} returned {show(got, want)}, expected {show(want, got)}."
         if not is_number(got):
             raise Fail(f"{shown} returned {show(got)}. Return one number.")
         l0, l1 = -math.log(1 - p), -math.log(p)
@@ -125,13 +141,27 @@ def check_2(names):
 def check_3(names):
     grid = [k / 100 for k in range(1, 100)]
     cases = [((990, 10, 1000 / 1980, 50.0), 0.5), ((990, 10, 1.0, 1.0), 0.01), ((990, 10, 1.0, 5.0), 0.05),
-             ((95, 5, 1.0, 19.0), 0.5)]
+             ((95, 5, 1.0, 19.0), 0.5), ((1, 1, 1.0, 1.0), 0.25)]
     for (n0, n1, a0, a1), want in cases:
-        shown = f"best_weighted_constant({n0}, {n1}, {show(a0)}, {show(a1)}, grid 0.01 ... 0.99)"
-        got = call(names, "best_weighted_constant", n0, n1, a0, a1, list(grid))
+        cand = [0.25, 0.75] if want == 0.25 else grid
+        shown = (f"best_weighted_constant({n0}, {n1}, {show(a0)}, {show(a1)}, "
+                 + ("[0.25, 0.75])" if want == 0.25 else "grid 0.01 ... 0.99)"))
+        got = call(names, "best_weighted_constant", n0, n1, a0, a1, list(cand))
         if is_number(got) and close(got, want):
             continue
-        start = f"{shown} returned {show(got)}, expected {show(want)}."
+        start = f"{shown} returned {show(got, want)}, expected {show(want, got)}."
+        if want == 0.25 and is_number(got) and close(got, 0.75):
+            try:  # when your own arithmetic breaks the tie by a rounding error, 0.75 is right for your code
+                if call(names, "weighted_mean_loss", 0.75, 1, 1, 1.0, 1.0) < \
+                        call(names, "weighted_mean_loss", 0.25, 1, 1, 1.0, 1.0):
+                    continue
+            except (Fail, TypeError):
+                pass
+            raise Fail(f"{start} 0.25 and 0.75 have exactly the same weighted mean loss here. On a tie, return the "
+                       "first candidate: a new best needs a strictly smaller loss.")
+        if is_number(got) and close(got, max(cand, key=lambda c: _wm(c, n0, n1, a0, a1))) and \
+                not close(got, n1 / (n0 + n1)):
+            raise Fail(f"{start} This candidate has the LARGEST weighted mean loss. Return the one with the smallest.")
         if is_number(got) and any(close(got, _wm(c, n0, n1, a0, a1)) for c in grid):
             raise Fail(f"{start} This is a loss value. Return the candidate p with the smallest weighted mean loss.")
         if is_number(got) and close(got, n1 / (n0 + n1)):
@@ -141,6 +171,16 @@ def check_3(names):
 
 
 # ---- Runner (the same in every card) -------------------------------------------------------------
+def tidy(message):
+    """Last touches on a message: no "-0.0", and a note when "returned X, expected X" look the same."""
+    message = re.sub(r"(?<![\w.])-(0\.0+)(?![0-9])", r"\1", message)
+    same = re.search(r"(?:returned|is|gave) (.+?)[,;] expected (.+?)(?:[.;:](?:\s|$)|$)", message)
+    if same and same.group(1) == same.group(2):
+        message += (" The two values differ only after the printed digits. The usual cause is rounding: round(), "
+                    "or a rounded number such as 2.718 for e where the exact value is needed.")
+    return message
+
+
 def run_checks(path):
     """Return one result per step: {"step", "name", "status": "pass" | "fail" | "todo", "message"}."""
     path = Path(path)
@@ -148,6 +188,10 @@ def run_checks(path):
         names = load(path)
     except SyntaxError as error:
         message = f"{path.name} does not run: SyntaxError on line {error.lineno}: {error.msg}."
+        return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
+    except SystemExit:  # exit() or sys.exit() outside main(): say so, do not end the checks without a word
+        message = (f"{path.name} stops while it loads: it calls exit() or sys.exit() outside main(). "
+                   "Remove that line, or move it into main().")
         return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
     except Exception as error:
         message = f"{path.name} does not run: {type(error).__name__}: {error}"
@@ -163,7 +207,12 @@ def run_checks(path):
             else:
                 status, message = "fail", f"This step uses {missing}, which is not written yet. Write {missing} first."
         except Fail as problem:
-            status, message = "fail", str(problem)
+            status, message = "fail", tidy(str(problem))
+        except SystemExit:
+            status, message = "fail", "Your code called exit() or sys.exit() during this check. Remove that call."
+        except Exception as error:  # a value of a kind the check did not expect: report it, do not crash
+            status, message = "fail", (f"The check could not use what your code returned ({type(error).__name__}: "
+                                       f"{error}). Compare the type and shape of your result with the spec.")
         results.append({"step": n, "name": name, "status": status, "message": message})
     failed = {r["step"] for r in results if r["status"] != "pass"}
     for r in results:  # a step that uses a failing earlier step: say so first

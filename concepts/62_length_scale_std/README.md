@@ -88,7 +88,7 @@ Two loops: over the groups, and `count` times inside.
 Write `sum_squared_deviations(values)`.
 - mu = the mean of the values (sum / N).
 - Return the sum of `(value - mu) ** 2` over all values. Do not divide by N here.
-- Expected for the 32 training lengths: mu = 1.2625 and the sum is `183.635` mm². Example: the 12 values 0.2 give 12 x (0.2 - 1.2625)² = 13.546875.
+- Expected for the 32 training lengths: mu = 1.2625 and the sum is `183.635` mm^2. Example: the 12 values 0.2 give 12 x (0.2 - 1.2625)² = 13.546875.
 
 <details><summary>Prompt for Copilot (Step 2)</summary>
 
@@ -101,7 +101,7 @@ Fill in this function. Keep the name and the parameters exactly as they are:
 
 ```python
 def sum_squared_deviations(values):
-    """Return the sum of (value - mu)² over all values, where mu is the mean of the values."""
+    """Return the sum of (value - mu)^2 over all values, where mu is the mean of the values."""
     raise NotImplementedError("Step 2")
 ```
 
@@ -109,7 +109,7 @@ Spec for Step 2:
 Write `sum_squared_deviations(values)`.
 - mu = the mean of the values (sum / N).
 - Return the sum of `(value - mu) ** 2` over all values. Do not divide by N here.
-- Expected for the 32 training lengths: mu = 1.2625 and the sum is `183.635` mm². Example: the 12 values 0.2 give 12 x (0.2 - 1.2625)² = 13.546875.
+- Expected for the 32 training lengths: mu = 1.2625 and the sum is `183.635` mm^2. Example: the 12 values 0.2 give 12 x (0.2 - 1.2625)² = 13.546875.
 
 Rules:
 - Use only the Python standard library.
@@ -135,7 +135,7 @@ Squaring makes every deviation positive: without it, the deviations add up to 0.
 Write `std_population(values)`.
 - variance = `sum_squared_deviations(values) / N`, with N = len(values). Divide by N, not N - 1.
 - Return sigma = the square root of the variance (`math.sqrt`).
-- Expected for the 32 training lengths: variance 5.73859375 mm², sigma about `2.395536` mm.
+- Expected for the 32 training lengths: variance 5.73859375 mm^2, sigma about `2.395536` mm.
 
 <details><summary>Prompt for Copilot (Step 3)</summary>
 
@@ -149,7 +149,7 @@ The file already has these lines (outside Step 3):
 import math
 
 def sum_squared_deviations(values):
-    """Return the sum of (value - mu)² over all values, where mu is the mean of the values."""
+    """Return the sum of (value - mu)^2 over all values, where mu is the mean of the values."""
 ```
 
 Fill in this function. Keep the name and the parameters exactly as they are:
@@ -164,7 +164,7 @@ Spec for Step 3:
 Write `std_population(values)`.
 - variance = `sum_squared_deviations(values) / N`, with N = len(values). Divide by N, not N - 1.
 - Return sigma = the square root of the variance (`math.sqrt`).
-- Expected for the 32 training lengths: variance 5.73859375 mm², sigma about `2.395536` mm.
+- Expected for the 32 training lengths: variance 5.73859375 mm^2, sigma about `2.395536` mm.
 
 Rules:
 - Use only the Python standard library.
@@ -197,7 +197,7 @@ Length scale from the training records
 Part 1. N = 32 training records, total length = 40.4 mm, mean mu = 1.2625 mm
 
 Part 2. Squared deviations by group
-  L (mm)  count  (L - mu)²     count x (L - mu)²
+  L (mm)  count  (L - mu)^2     count x (L - mu)^2
      0.2     12   1.12890625     13.546875
      0.4      8   0.74390625      5.951250
      0.6      8   0.43890625      3.511250
@@ -205,9 +205,9 @@ Part 2. Squared deviations by group
        7      1  32.91890625     32.918906
        8      1  45.39390625     45.393906
        9      1  59.86890625     59.868906
-  sum of all 32 squared deviations = 183.635 mm²
+  sum of all 32 squared deviations = 183.635 mm^2
 
-Part 3. variance = 183.635 / 32 = 5.73859375 mm²;  sigma = 2.395536 mm
+Part 3. variance = 183.635 / 32 = 5.73859375 mm^2;  sigma = 2.395536 mm
   Next: a length L becomes (L - 1.2625) / 2.395536, with this saved mean and spread.
 
 Your prediction: (not written)

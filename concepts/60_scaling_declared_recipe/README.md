@@ -48,7 +48,7 @@ Write `scaled(value, reference)`.
 ````text
 I am doing a small Python exercise in the file starter.py ("Scaling with a declared recipe"). Write only Step 1.
 
-Context: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm²) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}. Scaling does not clip and keeps the sign. Step 1 divides one measurement by its reference size.
+Context: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm^2) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}. Scaling does not clip and keeps the sign. Step 1 divides one measurement by its reference size.
 
 Fill in this function. Keep the name and the parameters exactly as they are:
 
@@ -96,7 +96,7 @@ Write `scale_record(record, recipe)`.
 ````text
 I am doing a small Python exercise in the file starter.py ("Scaling with a declared recipe"). Write only Step 2.
 
-Context: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm²) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}. Scaling does not clip and keeps the sign. Step 2 applies the declared divisors to every feature. It may use scaled from Step 1, which is already in the file.
+Context: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm^2) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}. Scaling does not clip and keeps the sign. Step 2 applies the declared divisors to every feature. It may use scaled from Step 1, which is already in the file.
 
 The file already has these lines (outside Step 2):
 ```python
@@ -150,7 +150,7 @@ Write `outside_unit_range(values)`.
 ````text
 I am doing a small Python exercise in the file starter.py ("Scaling with a declared recipe"). Write only Step 3.
 
-Context: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm²) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}. Scaling does not clip and keeps the sign. Step 3 shows that scaling without clipping can give values outside -1 to 1.
+Context: The saved model uses six features of a panel: f, h, d (brightness units), L (mm), A (mm^2) and T. Before the model uses them, each is divided by the divisor of a declared recipe: {"f": 5, "h": 5, "d": 5, "L": 10, "A": 5, "T": 1}. Scaling does not clip and keeps the sign. Step 3 shows that scaling without clipping can give values outside -1 to 1.
 
 Fill in this function. Keep the name and the parameters exactly as they are:
 

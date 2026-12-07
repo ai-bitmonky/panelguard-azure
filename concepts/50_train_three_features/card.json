@@ -35,7 +35,7 @@
       "title": "Step 1. The score for any number of features",
       "spec": "Write `score(x, weights, bias)`.\n- Inputs: `x`, a tuple of feature values, `weights`, a list with one weight per feature, and `bias`.\n- Return `z = weights[0] * x[0] + weights[1] * x[1] + ... + bias`. The bias is added once.\n- It must work for any number of features (1, 3, 4, ...).\n- Expected: x = (3.0, 2, -2), weights [1.724, 1.929, 0.802], bias -7.805 gives about `-0.379`.",
       "hints": [
-        "`zip(weights, x)` gives the pairs (weight, feature value).",
+        "Pair each weight with the feature value in the same position (`zip()` does this) and multiply each pair.",
         "Add the products with `sum(...)`, then add the bias once."
       ],
       "check": "check_1",

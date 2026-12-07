@@ -210,7 +210,7 @@ b +0.10                 3      0.10        0.10
 b +0.10                 4      0.10        0.10
 
 Your prediction: (not written)
-Result: Δz = 2
+Result: dz = 2
 ```
 Read Parts 1 to 3 of the output. Part 1: each step of 0.5 in w moves z by 1, because f = 2. Part 2: each step of 1 in b moves z by 1, and at f = 0 the score would be z = b. Part 3: the weight change moves the three panels by different amounts (2, 3, 4), the bias change moves them all by 0.10.
 

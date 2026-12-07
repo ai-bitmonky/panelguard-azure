@@ -1,4 +1,4 @@
-# A new formula cannot reveal an unobserved defect: identical inputs give identical predictions
+# A new formula cannot show an unobserved defect: identical inputs give identical predictions
 
 On the test, three damaged panels have exactly the same readings as accepted panels: P306 = P302, P304 = P303, P308 = P305. You find these pairs, compute the highest cutoff that still catches every damaged panel, and count the false alarms at that cutoff. The model cannot see the defects, so no cutoff helps: fresh evidence from the whole surface is needed.
 
@@ -202,7 +202,7 @@ Part 2. Lower the cutoff until P304, P306, P307, P308 get REVIEW
   highest cutoff that catches them: c = 0.0669877346
   caught: P304, P306, P307, P308 (4 of 4)
   false alarms at this cutoff: FP = 3
-  gate (recall 100% AND FP <= 1): FAIL
+  gate (recall 100% AND FP <= 1): recall 4/4, FP 3: FAIL
 
 Part 3. The inspector sees differences outside the spots. The model never receives them.
   Fresh evidence is needed: the whole surface, the edges, the local texture.

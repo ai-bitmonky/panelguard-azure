@@ -9,6 +9,7 @@ Do not change this file. When a check fails, its message says what is wrong. It 
 import json
 import math
 import numbers
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -26,19 +27,27 @@ class Fail(Exception):
 
 def load(path):
     """Run the file without starting main() and return its names (functions and given values)."""
-    source = Path(path).read_text(encoding="utf-8")
+    source = Path(path).read_text(encoding="utf-8-sig")  # utf-8-sig: also a file saved with a BOM
     names = {"__name__": "checked_file", "__file__": str(path)}
     exec(compile(source, str(path), "exec"), names)
     return names
 
 
-def show(value):
-    """Short text for a value in a message: floats with at most 4 decimals."""
+def show(value, other=None, digits=4):
+    """Short text for a value in a message: floats with at most 4 decimals.
+
+    other: the value it is compared with. When the two would print the same, more decimals are shown.
+    """
+    if other is not None:
+        for more in range(digits, 18):
+            if show(value, digits=more) != show(other, digits=more):
+                return show(value, digits=more)
     if isinstance(value, float):
-        text = f"{value:.4f}".rstrip("0")
-        return text + "0" if text.endswith(".") else text
+        text = f"{value:.{digits}f}".rstrip("0")
+        text = text + "0" if text.endswith(".") else text
+        return "0.0" if text == "-0.0" else text  # a tiny negative number is shown as 0.0, not -0.0
     if isinstance(value, tuple):
-        return "(" + ", ".join(show(v) for v in value) + ("," if len(value) == 1 else "") + ")"
+        return "(" + ", ".join(show(v, digits=digits) for v in value) + ("," if len(value) == 1 else "") + ")"
     return repr(value)
 
 
@@ -51,6 +60,10 @@ def call(names, func_name, *args):
         return func(*args)
     except NotImplementedError:
         raise
+    except SystemExit:  # exit() or sys.exit() inside the function would end the checks without a word
+        shown = ", ".join(show(a) for a in args)
+        raise Fail(f"{func_name}({shown}) called exit() or sys.exit(). A step function returns its result; "
+                   "it does not end the program.") from None
     except Exception as error:  # the student's code crashed: report it, do not crash the checks
         shown = ", ".join(show(a) for a in args)
         raise Fail(f"{func_name}({shown}) stopped with {type(error).__name__}: {error}") from None
@@ -76,7 +89,7 @@ def check_1(names):
         if close(got, want):
             continue
         args = f"standardize({show(value)}, {show(mean)}, {show(spread)})"
-        start = f"{args} returned {show(got)}, expected {show(want)}."
+        start = f"{args} returned {show(got, want)}, expected {show(want, got)}."
         if not is_number(got):
             raise Fail(f"{args} returned {show(got)}. Return one number.")
         given_m, given_s = names.get("SAVED_MEAN"), names.get("SAVED_SPREAD")
@@ -118,17 +131,18 @@ def check_1(names):
 def check_2(names):
     import statistics
 
-    batches = [[0.4, 0.8, 0.3, 8.0], [0.4, 0.8, 0.3, 0.5], [8.0], [MU, MU + SIGMA]]
-    for values in batches:
+    batches = [([0.4, 0.8, 0.3, 8.0], MU, SIGMA), ([0.4, 0.8, 0.3, 0.5], MU, SIGMA), ([8.0], MU, SIGMA),
+               ([MU, MU + SIGMA], MU, SIGMA), ([1.0, 5.0, 3.0], 3.0, 2.0)]
+    for values, mean, spread in batches:
         before = list(values)
-        got = call(names, "standardize_batch", values, MU, SIGMA)
-        shown = "standardize_batch([" + ", ".join(show(v) for v in before) + "], 1.2625, 2.3955)"
+        got = call(names, "standardize_batch", values, mean, spread)
+        shown = f"standardize_batch([{', '.join(show(v) for v in before)}], {show(mean)}, {show(spread)})"
         if values != before:
             raise Fail(f"{shown} changed the input list. Return a new list and leave the input unchanged.")
         if not isinstance(got, list):
             raise Fail(f"{shown} returned {type(got).__name__}, not a list. Return a list "
                        "(for example with a list comprehension in square brackets).")
-        want = [(v - MU) / SIGMA for v in before]
+        want = [(v - mean) / spread for v in before]
         if len(got) != len(want):
             raise Fail(f"{shown} returned {len(got)} values for {len(want)} inputs. Return one value per input.")
         if all(close(g, w) for g, w in zip(got, want)):
@@ -140,6 +154,10 @@ def check_2(names):
                     raise Fail(f"{shown} gave {[show(g) for g in got]}. Your function calculates a new mean and "
                                "spread from the values it gets. Use the saved mean and spread from the parameters: "
                                "a new batch must never change the ruler.")
+        if (mean, spread) != (MU, SIGMA) and all(close(g, (v - MU) / SIGMA) for g, v in zip(got, before)):
+            raise Fail(f"{shown} gave {[show(g) for g in got]}, expected {[show(w) for w in want]}. Your function "
+                       "uses SAVED_MEAN and SAVED_SPREAD from the top of the file. Use the parameters mean and "
+                       "spread: the checks call the function with other numbers.")
         raise Fail(f"{shown} gave {[show(g) for g in got]}, expected {[show(w) for w in want]}. "
                    "Standardize each value with standardize(value, mean, spread) from Step 1.")
 
@@ -164,18 +182,18 @@ def check_3(names):
         if not is_number(got):
             raise Fail(f"{shown} returned {show(got)}. Return one number: the model input.")
         if recipe["kind"] == "fixed" and close(got, (value - MU) / SIGMA):
-            raise Fail(f"{shown} returned {show(got)}, expected {show(want)}. For the kind \"fixed\", "
+            raise Fail(f"{shown} returned {show(got, want)}, expected {show(want, got)}. For the kind \"fixed\", "
                        "divide by the reference. Here you standardized.")
         if recipe["kind"] == "standardized" and close(got, value / 10.0):
-            raise Fail(f"{shown} returned {show(got)}, expected {show(want)}. For the kind \"standardized\", "
+            raise Fail(f"{shown} returned {show(got, want)}, expected {show(want, got)}. For the kind \"standardized\", "
                        "use the mean and the spread of the recipe. Here you divided by 10.")
         if recipe["kind"] == "fixed" and close(got, value / 10.0):
-            raise Fail(f"{shown} returned {show(got)}, expected {show(want)}. Your function divides by 10 always. "
+            raise Fail(f"{shown} returned {show(got, want)}, expected {show(want, got)}. Your function divides by 10 always. "
                        "Use the reference stored in the recipe dict.")
         if recipe["kind"] == "standardized" and close(got, (value - MU) / SIGMA):
-            raise Fail(f"{shown} returned {show(got)}, expected {show(want)}. Your function uses the saved values "
+            raise Fail(f"{shown} returned {show(got, want)}, expected {show(want, got)}. Your function uses the saved values "
                        "from the top of the file. Use the mean and the spread stored in the recipe dict.")
-        raise Fail(f"{shown} returned {show(got)}, expected {show(want)}. Fixed: value / reference. "
+        raise Fail(f"{shown} returned {show(got, want)}, expected {show(want, got)}. Fixed: value / reference. "
                    "Standardized: (value - mean) / spread.")
     func = names.get("apply_recipe")
     try:
@@ -192,6 +210,16 @@ def check_3(names):
 
 
 # ---- Runner (the same in every card) -------------------------------------------------------------
+def tidy(message):
+    """Last touches on a message: no "-0.0", and a note when "returned X, expected X" look the same."""
+    message = re.sub(r"(?<![\w.])-(0\.0+)(?![0-9])", r"\1", message)
+    same = re.search(r"(?:returned|is|gave) (.+?)[,;] expected (.+?)(?:[.;:](?:\s|$)|$)", message)
+    if same and same.group(1) == same.group(2):
+        message += (" The two values differ only after the printed digits. The usual cause is rounding: round(), "
+                    "or a rounded number such as 2.718 for e where the exact value is needed.")
+    return message
+
+
 def run_checks(path):
     """Return one result per step: {"step", "name", "status": "pass" | "fail" | "todo", "message"}."""
     path = Path(path)
@@ -199,6 +227,10 @@ def run_checks(path):
         names = load(path)
     except SyntaxError as error:
         message = f"{path.name} does not run: SyntaxError on line {error.lineno}: {error.msg}."
+        return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
+    except SystemExit:  # exit() or sys.exit() outside main(): say so, do not end the checks without a word
+        message = (f"{path.name} stops while it loads: it calls exit() or sys.exit() outside main(). "
+                   "Remove that line, or move it into main().")
         return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
     except Exception as error:
         message = f"{path.name} does not run: {type(error).__name__}: {error}"
@@ -214,7 +246,12 @@ def run_checks(path):
             else:
                 status, message = "fail", f"This step uses {missing}, which is not written yet. Write {missing} first."
         except Fail as problem:
-            status, message = "fail", str(problem)
+            status, message = "fail", tidy(str(problem))
+        except SystemExit:
+            status, message = "fail", "Your code called exit() or sys.exit() during this check. Remove that call."
+        except Exception as error:  # a value of a kind the check did not expect: report it, do not crash
+            status, message = "fail", (f"The check could not use what your code returned ({type(error).__name__}: "
+                                       f"{error}). Compare the type and shape of your result with the spec.")
         results.append({"step": n, "name": name, "status": status, "message": message})
     failed = {r["step"] for r in results if r["status"] != "pass"}
     for r in results:  # a step that uses a failing earlier step: say so first

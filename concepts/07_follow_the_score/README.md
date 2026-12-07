@@ -86,7 +86,7 @@ The weight multiplies the feature. Nothing is added in this step.
 
 <details><summary>Hint 2</summary>
 
-One line: `return w * f`.
+The function needs one line: return the product of the two parameters. Do not use W from the top of the file.
 </details>
 
 ### Step 2. Raw score: z = wf + b
@@ -194,7 +194,7 @@ Compute f first. Then use f for both wf and z.
 
 <details><summary>Hint 2</summary>
 
-Return a list literal: `[("f", f), ("wf", wf), ("z", z)]`.
+Each pair is a tuple: the name as a text, then the value. The list has the three pairs in the order f, wf, z.
 </details>
 
 ## 3. Prove

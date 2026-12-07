@@ -1,6 +1,6 @@
 {
   "id": "54_identical_inputs_unseen_defect",
-  "title": "A new formula cannot reveal an unobserved defect: identical inputs give identical predictions",
+  "title": "A new formula cannot show an unobserved defect: identical inputs give identical predictions",
   "short": "Identical inputs, unseen defect",
   "minutes": "6 to 8",
   "part": "Three features",

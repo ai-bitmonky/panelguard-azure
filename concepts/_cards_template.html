@@ -203,6 +203,7 @@ label.chk input{margin-top:3px;accent-color:var(--gr);width:15px;height:15px;fle
 .vl.good{background:rgba(61,220,151,.13);border-left-color:var(--gr)}
 .vl.bad{background:rgba(255,93,115,.12);border-left-color:var(--rd)}
 .viewer.static .vl{cursor:text}
+.viewer.plain .vl .tx{white-space:pre-wrap;overflow-wrap:anywhere}
 .viewer.static .vl:hover{background:transparent}
 .viewer.plain .vl .tx{color:var(--ink2)}
 .viewer.plain{font-size:12.5px;line-height:19px}
@@ -244,10 +245,13 @@ label.chk input{margin-top:3px;accent-color:var(--gr);width:15px;height:15px;fle
 .notice{white-space:normal;font:13px/1.55 var(--sans);color:var(--ink);border:1px solid rgba(255,93,115,.4);background:var(--rdBg);border-radius:9px;padding:10px 12px;margin:4px}
 .notice b{color:var(--rd)}
 .notice code{font:12px var(--mono);background:var(--panel2);padding:1px 5px;border-radius:4px}
+.skip{position:fixed;left:8px;top:-60px;z-index:60;background:var(--panel2);color:var(--ink);border:1px solid var(--cy);border-radius:8px;padding:7px 12px;font-size:13px;text-decoration:none}
+.skip:focus{top:8px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:7px 14px;font-size:13px;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
+<a class="skip" id="skip" href="#title">Skip the card list: go to the card</a>
 <header class="top">
   <button class="tog" id="listTog" type="button" aria-controls="cardList" aria-expanded="true" title="Show or hide the card list"><i></i><i></i><i></i></button>
   <div class="brand"><b>PANEL</b>GUARD<span>Concept build cards</span></div>
@@ -271,7 +275,7 @@ label.chk input{margin-top:3px;accent-color:var(--gr);width:15px;height:15px;fle
   <section class="card" aria-label="Card">
     <div class="card-head">
       <div class="eyebrow" id="eyebrow"></div>
-      <h1 id="title"></h1>
+      <h1 id="title" tabindex="-1"></h1>
       <div class="rail" id="rail" role="list"></div>
     </div>
     <div class="card-body" id="body"></div>
@@ -434,8 +438,11 @@ function useFallback(reason) {
   ta.addEventListener("paste", function (e) { var t = (e.clipboardData && e.clipboardData.getData("text")) || ""; onPaste(t.split("\n").length); });
   ta.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runChecks(); return; }
-    if (e.key === "Tab") { e.preventDefault(); var s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); onEdit(); }
+    if (e.key === "Escape") { ta.dataset.esc = "1"; return; }
+    if (e.key === "Tab" && ta.dataset.esc !== "1") { e.preventDefault(); var s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); onEdit(); }
+    ta.dataset.esc = "";
   });
+  ta.title = "Tab puts 4 spaces. To leave the box with the keyboard, press Esc, then Tab.";
   edChip("ok", "Editor: plain text box");
   $("edChip").title = "The code editor could not be loaded from the internet (" + reason + "). This plain text box works the same for the card.";
   if (S) { edSet(S.code); edReadOnly(!S.predict); marks(); }
@@ -596,6 +603,9 @@ function tidyError(t) {
     if (skip && /^\s{4}/.test(l)) return;
     skip = false; keep.push(l.replace('File "/card/', 'File "'));
   });
+  var lines = keep.filter(function (l) { return l.trim(); });
+  // Only the page's own frames were left: show the message alone, not an empty traceback.
+  if (lines.length === 2 && /^Traceback/.test(lines[0])) return lines[1].replace(/^RuntimeError: /, "");
   return keep.join("\n");
 }
 function noPythonNotice(where) {
@@ -615,15 +625,21 @@ function cardFiles(extra) {
   var f = { "/card/checks.py": C.files.checks, "/card/starter.py": edGet(), "/card/buggy.py": C.files.buggy };
   return Object.assign(f, extra || {});
 }
-var CHECK_DRIVER = [
+// input() has no keyboard on this page: it stops with a clear message instead of an I/O error.
+var NO_INPUT = "import builtins\ndef _no_input(prompt=''):\n    raise RuntimeError('input() does not work on this page because there is no keyboard input here. Use the given numbers.')\nbuiltins.input = _no_input\n";
+var CHECK_DRIVER = NO_INPUT + [
   "import json, os",
   "os.chdir('/card')",
   "_ns = {'__name__': 'card_checks', '__file__': '/card/checks.py'}",
   "exec(compile(open('/card/checks.py', encoding='utf-8').read(), '/card/checks.py', 'exec'), _ns)",
   "print('\\n@@CHECKS@@' + json.dumps(_ns['run_checks']('/card/' + TARGET)))"].join("\n");
 function runDriver(target) {
-  return ["import os", "os.chdir('/card')", "_name = " + JSON.stringify(target),
-    "exec(compile(open('/card/' + _name, encoding='utf-8').read(), _name, 'exec'), {'__name__': '__main__', '__file__': '/card/' + _name})"].join("\n");
+  return NO_INPUT + ["import os", "os.chdir('/card')", "_name = " + JSON.stringify(target),
+    "try:",
+    "    exec(compile(open('/card/' + _name, encoding='utf-8-sig').read(), _name, 'exec'), {'__name__': '__main__', '__file__': '/card/' + _name})",
+    "except SystemExit as _stop:  # exit() or sys.exit(): end quietly for 0, say it clearly otherwise",
+    "    if _stop.code not in (None, 0):",
+    "        raise RuntimeError('The program stopped: it called exit() or sys.exit() with ' + repr(_stop.code) + '.') from None"].join("\n");
 }
 var busy = false;
 function setBusy(on, text) { busy = on; Array.prototype.forEach.call(document.querySelectorAll("[data-run]"), function (b) { b.disabled = on; }); if (on) verdict("", text || "Running…"); }
@@ -632,6 +648,7 @@ function runChecks(target) {
   target = target || "starter.py";
   if (busy || !C) return Promise.resolve(null);
   if (target === "starter.py" && !S.predict) { toast("Answer the prediction first."); return Promise.resolve(null); }
+  saveNow();   // an endless loop on a page without a worker freezes the tab: keep the code first
   setBusy(true, PY.state === "ok" ? "Checking…" : "Waiting for Python…");
   showTab("checks");
   var card = C;
@@ -640,7 +657,14 @@ function runChecks(target) {
     if (card !== C) return null;
     if (r.nopython) { verdict("no", "No Python"); var b = $("checks"); b.textContent = ""; b.appendChild(noPythonNotice("checks")); return null; }
     var mark = r.out.lastIndexOf("@@CHECKS@@");
-    if (mark < 0) { verdict("no", "The checks did not run"); renderChecksError(r.error || r.err || "No result."); return null; }
+    if (mark < 0) {
+      verdict("no", "The checks did not run"); renderChecksError(r.error || r.err || "No result.");
+      if (target === "starter.py" && !r.busy) {   // do not leave an old message in the step box
+        C.steps.forEach(function (s) { S.checks[s.id] = { status: "fail", message: "The checks could not run on your file. The Checks tab below the editor shows why." }; });
+        save(); renderRail(); renderStage(); showTab("checks");
+      }
+      return null;
+    }
     var res = JSON.parse(r.out.slice(mark + 10).trim());
     if (target === "starter.py") {
       res.forEach(function (x) {
@@ -660,6 +684,7 @@ function runChecks(target) {
 function runProgram(target, cb) {
   target = target || "starter.py";
   if (busy || !C) return;
+  saveNow();
   setBusy(true, PY.state === "ok" ? "Running " + target + "…" : "Waiting for Python…");
   showTab("out");
   var o = $("out"); o.textContent = "";
@@ -1424,7 +1449,13 @@ function openCard(id) {
   renderAll(); scrollListToCurrent();
   if (S.stage === "build") revealStep();
 }
-window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (h && (!C || h !== C.id)) openCard(h); });
+window.addEventListener("pagehide", function () { if (C && S) saveNow(); });
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && C && S) saveNow(); });
+$("skip").addEventListener("click", function (e) { e.preventDefault(); $("title").focus(); });
+window.addEventListener("hashchange", function () {
+  var h = location.hash.slice(1);
+  if (h && (!C || h !== C.id) && CARDS.some(function (c) { return c.id === h; })) openCard(h);
+});
 
 /* ---------- start ---------- */
 // Test hook: lets an automatic browser test read the state. It changes nothing.

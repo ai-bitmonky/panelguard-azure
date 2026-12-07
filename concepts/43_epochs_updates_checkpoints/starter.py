@@ -67,9 +67,9 @@ def main():
     done, into = position(CHECKPOINT_AT, per_epoch)  # Step 3
     print(f"Part 3. The checkpoint after update {CHECKPOINT_AT}")
     if into:
-        print(f"  {done} complete epochs + {into} of {per_epoch} batches of epoch {done + 1}")
+        print(f"  {done} complete epoch{'' if done == 1 else 's'} + {into} of {per_epoch} batches of epoch {done + 1}")
     else:
-        print(f"  {done} complete epochs. The next update starts epoch {done + 1}.")
+        print(f"  {done} complete epoch{'' if done == 1 else 's'}. The next update starts epoch {done + 1}.")
     print("  To predict only: keep the weights and the bias.")
     print("  To resume training exactly: also keep the optimizer state, the counters,")
     print("  and the data order and random state.")

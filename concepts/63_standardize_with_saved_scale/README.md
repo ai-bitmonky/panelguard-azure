@@ -44,7 +44,7 @@ Write `standardize(value, mean, spread)`.
 - Return `(value - mean) / spread`, as a float. Do not round it.
 - Use the parameters `mean` and `spread`, not `SAVED_MEAN` and `SAVED_SPREAD` from the top of the file. The checks call the function with other numbers.
 - Constant-feature rule: when `spread` is 0, return `0.0`. Never divide by 0. (A spread of 0 means that the column had the same value in every training record.)
-- Expected with mean 1.2625 and spread 2.395536: L = 8 gives `2.8125` (about 2.81); L = mean gives `0.0`; L = mean + spread gives `1.0`.
+- Expected with mean 1.2625 and spread 2.395536: L = 8 gives `2.812523` (about 2.81); L = mean gives `0.0`; L = mean + spread gives `1.0`.
 
 <details><summary>Prompt for Copilot (Step 1)</summary>
 
@@ -66,7 +66,7 @@ Write `standardize(value, mean, spread)`.
 - Return `(value - mean) / spread`, as a float. Do not round it.
 - Use the parameters `mean` and `spread`, not `SAVED_MEAN` and `SAVED_SPREAD` from the top of the file. The checks call the function with other numbers.
 - Constant-feature rule: when `spread` is 0, return `0.0`. Never divide by 0. (A spread of 0 means that the column had the same value in every training record.)
-- Expected with mean 1.2625 and spread 2.395536: L = 8 gives `2.8125` (about 2.81); L = mean gives `0.0`; L = mean + spread gives `1.0`.
+- Expected with mean 1.2625 and spread 2.395536: L = 8 gives `2.812523` (about 2.81); L = mean gives `0.0`; L = mean + spread gives `1.0`.
 
 Rules:
 - Use only the Python standard library.
@@ -194,7 +194,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Use `if recipe["kind"] == "fixed":` and a second `if` for "standardized".
+Compare the value of the key "kind" with "fixed" first, then with "standardized".
 </details>
 
 <details><summary>Hint 2</summary>

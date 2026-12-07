@@ -39,8 +39,8 @@
       "title": "Step 1. Align the observed image with the reference",
       "spec": "Write `align(observed, dx)`.\n- Input: the observed image (a list of strings) and `dx`, the number of columns that it lies too far to the right.\n- Return a new list: each row without its first `dx` characters, followed by `dx` '.' characters. Every row keeps its length.\n- Expected: `align([\"..##..\"], 2)` gives `[\"##....\"]`.",
       "hints": [
-        "`row[dx:]` drops the first dx characters.",
-        "`\".\" * dx` is a string of dx dots."
+        "A slice that starts at index dx drops the first dx characters of a row.",
+        "Multiplying a string by a number repeats it. Add dx dots at the end, so that every row keeps its length."
       ],
       "check": "check_1",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chip area from the intact outline\"). Write only Step 1.\n\nContext: Two images of the same size, each a list of strings: the intact reference outline of the design and the camera image of panel P304. '#' = material, '.' = no material (outside the plate or a design hole). The observed image was captured 2 columns too far to the right. The calibration is 0.1 mm per pixel. Step 1 registers the observed image with the reference by a shift of whole columns.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef align(observed, dx):\n    \"\"\"Return the image shifted dx columns to the left: each row loses its first dx characters\n    and gets dx '.' at the end, so the length stays the same.\"\"\"\n    raise NotImplementedError(\"Step 1\")\n```\n\nSpec for Step 1:\nWrite `align(observed, dx)`.\n- Input: the observed image (a list of strings) and `dx`, the number of columns that it lies too far to the right.\n- Return a new list: each row without its first `dx` characters, followed by `dx` '.' characters. Every row keeps its length.\n- Expected: `align([\"..##..\"], 2)` gives `[\"##....\"]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -67,10 +67,10 @@
         "A length uses mm_per_pixel once. An area uses it twice."
       ],
       "check": "check_3",
-      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chip area from the intact outline\"). Write only Step 3.\n\nContext: Two images of the same size, each a list of strings: the intact reference outline of the design and the camera image of panel P304. '#' = material, '.' = no material (outside the plate or a design hole). The observed image was captured 2 columns too far to the right. The calibration is 0.1 mm per pixel. Step 3 converts the pixel count into a projected area.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef area_mm2(pixels, mm_per_pixel):\n    \"\"\"Return the area in mm²: pixels x (mm_per_pixel)², because one pixel is mm_per_pixel by mm_per_pixel.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `area_mm2(pixels, mm_per_pixel)`.\n- One pixel is mm_per_pixel wide and mm_per_pixel high, so its area is `mm_per_pixel ** 2`.\n- Return `pixels * mm_per_pixel ** 2`.\n- Expected: `area_mm2(320, 0.1)` gives `3.2` (in floating point about 3.2000000000000006).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
+      "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Chip area from the intact outline\"). Write only Step 3.\n\nContext: Two images of the same size, each a list of strings: the intact reference outline of the design and the camera image of panel P304. '#' = material, '.' = no material (outside the plate or a design hole). The observed image was captured 2 columns too far to the right. The calibration is 0.1 mm per pixel. Step 3 converts the pixel count into a projected area.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef area_mm2(pixels, mm_per_pixel):\n    \"\"\"Return the area in mm^2: pixels x (mm_per_pixel)^2, because one pixel is mm_per_pixel by mm_per_pixel.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `area_mm2(pixels, mm_per_pixel)`.\n- One pixel is mm_per_pixel wide and mm_per_pixel high, so its area is `mm_per_pixel ** 2`.\n- Return `pixels * mm_per_pixel ** 2`.\n- Expected: `area_mm2(320, 0.1)` gives `3.2` (in floating point about 3.2000000000000006).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
     }
   ],
-  "prove": "Read Part 1: after alignment, the two pictures match except for the chip at the lower right; the design hole is in both. Part 2: without alignment, 368 pixels look missing, 48 of them false differences; after alignment 320 remain. Part 3: A = 3.2 mm², a projected area, not a depth.",
+  "prove": "Read Part 1: after alignment, the two pictures match except for the chip at the lower right; the design hole is in both. Part 2: without alignment, 368 pixels look missing: 80 of them are false differences at the plate edge and the holes, and 32 chip pixels are hidden by the shift. After alignment, 320 remain. Part 3: A = 3.2 mm², a projected area, not a depth.",
   "review": [
     {
       "type": "line",
@@ -94,7 +94,7 @@
     },
     {
       "type": "choice",
-      "question": "Without alignment the count is 368, not 320. What do the 48 extra pixels show?",
+      "question": "Without alignment the count is 368, not 320. What does this difference show?",
       "options": [
         "The chip is larger than 3.2 mm².",
         "Camera alignment (and normal tolerances) create false differences. Register the images first, and calibrate tolerances on training and validation data.",
@@ -102,7 +102,7 @@
         "The calibration is wrong."
       ],
       "answer": 1,
-      "explain": "A shift of 2 pixels moves the left edge of the plate and the edges of the holes. Those pixels are not damage."
+      "explain": "A shift of 2 pixels moves the left edge of the plate and the edges of the holes: 80 pixels look missing but are not damage. The shift also hides 32 chip pixels. So the raw count mixes damage and camera offset."
     }
   ],
   "bug": {

@@ -4,7 +4,7 @@ A chip is material that is missing from the edge. To measure it, the observed pa
 with an intact reference of the same design:
 1. Align the observed image with the reference.
 2. The design holes are '.' in the reference, so they are never counted.
-3. Count the missing pixels and convert them to an area in mm². This is a projected area, not a depth.
+3. Count the missing pixels and convert them to an area in mm^2. This is a projected area, not a depth.
 
 Run the program:    python starter.py
 Check your steps:   python checks.py
@@ -66,8 +66,8 @@ def missing_pixels(reference, observed):
 
 # STEP 3 -------------------------------------------------------------------------------
 def area_mm2(pixels, mm_per_pixel):
-    """Return the area in mm²: pixels x (mm_per_pixel)², because one pixel is mm_per_pixel by mm_per_pixel."""
-    return pixels * mm_per_pixel ** 2  # one pixel covers 0.1 mm x 0.1 mm = 0.01 mm²
+    """Return the area in mm^2: pixels x (mm_per_pixel)^2, because one pixel is mm_per_pixel by mm_per_pixel."""
+    return pixels * mm_per_pixel ** 2  # one pixel covers 0.1 mm x 0.1 mm = 0.01 mm^2
 # END STEP 3 ---------------------------------------------------------------------------
 
 
@@ -87,7 +87,7 @@ def main():
     print(f"  after alignment:   {missing}")
     a = area_mm2(missing, MM_PER_PIXEL)  # Step 3
     print()
-    print(f"Part 3. A = {missing} x ({MM_PER_PIXEL} mm)² = {missing} x {MM_PER_PIXEL ** 2:.2f} mm² = {a:.1f} mm²")
+    print(f"Part 3. A = {missing} x ({MM_PER_PIXEL} mm)^2 = {missing} x {MM_PER_PIXEL ** 2:.2f} mm^2 = {a:.1f} mm^2")
     print("  This is the projected missing area, not the depth of the chip.")
     print()
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")

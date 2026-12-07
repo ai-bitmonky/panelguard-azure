@@ -125,12 +125,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`sum(a * g for a, g in zip(weights, gradients))` is the numerator.
+The numerator multiplies each gradient by the weight in the same position, then adds the products.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The denominator is `sum(weights)`.
+The denominator is the sum of all record weights, not the number of records.
 </details>
 
 ### Step 3. One weighted update of w

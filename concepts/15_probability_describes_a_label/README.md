@@ -135,7 +135,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-One dict per score: `{"z": z, "p": p, "percent": 100 * p}`.
+One dict per score, with the three keys. percent is p multiplied by 100.
 </details>
 
 <details><summary>Hint 2</summary>

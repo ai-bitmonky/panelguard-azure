@@ -44,7 +44,7 @@ Write `trial_row(w, b, delta)`.
 - `b_new = b + delta`. w stays the same.
 - `L_old = mean_loss(w, b)`, `L_new = mean_loss(w, b_new)` (given function).
 - Return a dict with exactly the keys `"delta"`, `"b_new"`, `"L_new"`, `"dL"` (= L_new - L_old) and `"rate"` (= dL / delta). Do not round.
-- Expected for δ = 0.01: b_new `-1.24`, L_new `0.59852571`, dL `0.00227576`, rate `0.227576` (about).
+- Expected for delta = 0.01: b_new `-1.24`, L_new `0.59852571`, dL `0.00227576`, rate `0.227576` (about).
 
 <details><summary>Prompt for Copilot (Step 1)</summary>
 
@@ -71,7 +71,7 @@ Write `trial_row(w, b, delta)`.
 - `b_new = b + delta`. w stays the same.
 - `L_old = mean_loss(w, b)`, `L_new = mean_loss(w, b_new)` (given function).
 - Return a dict with exactly the keys `"delta"`, `"b_new"`, `"L_new"`, `"dL"` (= L_new - L_old) and `"rate"` (= dL / delta). Do not round.
-- Expected for δ = 0.01: b_new `-1.24`, L_new `0.59852571`, dL `0.00227576`, rate `0.227576` (about).
+- Expected for delta = 0.01: b_new `-1.24`, L_new `0.59852571`, dL `0.00227576`, rate `0.227576` (about).
 
 Rules:
 - Use only the Python standard library.

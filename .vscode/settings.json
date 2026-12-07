@@ -11,7 +11,8 @@
   "python.testing.pytestArgs": [
     "labs",
     "tests",
-    "concepts"
+    "concepts",
+    "--ignore=tests/concepts"
   ],
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",

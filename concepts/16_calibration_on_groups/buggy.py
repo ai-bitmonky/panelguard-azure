@@ -1,4 +1,4 @@
-"""Does a probability of 0.68 mean what it says? Calibration checks groups of predictions.
+"""A probability of 0.68 is checked on a group: calibration compares predictions with observed labels.
 
 Each prediction is a pair (p, y): the model's probability of damaged, and the label of the independent inspector.
 In a calibrated group, the average predicted probability is close to the observed fraction of damaged labels.
@@ -72,7 +72,7 @@ def main():
               f"{row['gap']:+.2f}")
     print()
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")
-    print("Result: no. One label is 0 or 1; a group shows 0.70.")
+    print(f"Result: no. One label is 0 or 1; a group shows {observed:.2f}.")
 
 
 if __name__ == "__main__":

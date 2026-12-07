@@ -178,7 +178,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`sorted(set(probs))` gives each distinct p once, from small to large.
+Each distinct p is a candidate cutoff, once each, from small to large: a set removes the repeats, and `sorted()` puts them in order.
 </details>
 
 <details><summary>Hint 2</summary>

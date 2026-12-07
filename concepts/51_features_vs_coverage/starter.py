@@ -86,7 +86,7 @@ def changed_settings(run_a, run_b):
 
 # ---- Given program: uses your three functions ----------------------------------------
 def main():
-    print("Better features or better coverage?")
+    print("Better features versus better coverage")
     print(f"Same settings in every run: rate {LEARNING_RATE}, {UPDATES} updates, cutoff {CUTOFF:.2f}, "
           "validation P201-P206")
     pair = [VALIDATION[0], VALIDATION[4]]

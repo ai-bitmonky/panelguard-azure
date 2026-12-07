@@ -55,7 +55,7 @@
       "title": "Step 2. Patches that cover the whole panel",
       "spec": "Write `patch_starts(length, patch, stride)`.\n- Return the list of start positions of the patches along one side of the image.\n- Starts are 0, stride, 2 * stride, ... as long as `start + patch <= length` (the patch lies inside the image).\n- If the last of these patches ends before the edge, add one more start at `length - patch`, so that the whole length is covered.\n- Expected: `patch_starts(640, 32, 16)` gives 39 starts, 0 to 608. `patch_starts(100, 32, 16)` gives `[0, 16, 32, 48, 64, 68]`.",
       "hints": [
-        "`range(0, length - patch + 1, stride)` gives every start whose patch fits. Note the + 1.",
+        "The last start whose patch still fits is length - patch. `range()` stops before its end value, so its end must be one more than that.",
         "Then test: does the last patch end at the edge (start + patch == length)? If not, add length - patch."
       ],
       "check": "check_2",

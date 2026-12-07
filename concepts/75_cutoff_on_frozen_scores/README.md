@@ -80,7 +80,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`sum(n for score, n in damaged if score >= cutoff)` counts the reviewed damaged panels.
+Each pair is (score, n). For TP, add n over the damaged groups whose score is >= cutoff.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -131,7 +131,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`min(score for score, n in damaged)`.
+Take the smallest score among the damaged groups. The counts n do not matter here.
 </details>
 
 <details><summary>Hint 2</summary>

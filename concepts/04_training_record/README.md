@@ -139,7 +139,7 @@ The record keeps the label exactly as the inspector recorded it. Only f is compu
 
 <details><summary>Hint 2</summary>
 
-One `return` with a dict literal is enough: `{"panel": ..., "f": ..., "y": ...}`.
+One return statement with a dict literal is enough. It has the three keys panel, f and y.
 </details>
 
 ### Step 3. Join the two logs by the panel id
@@ -190,7 +190,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`dict(inspector_log)` gives a dict from panel id to label. Then the order of the inspector log does not matter.
+Turn the inspector log into a dict from panel id to label: `dict()` makes one from a list of pairs. Then the order of the inspector log does not matter.
 </details>
 
 <details><summary>Hint 2</summary>

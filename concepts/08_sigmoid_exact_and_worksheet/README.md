@@ -228,7 +228,7 @@ P103   0.75    0.6792          0.68
 Your prediction: (not written)
 Result for P101: p = 0.4378 (worksheet 0.44)
 ```
-Read Parts 1 to 3 of the output. Part 1: z = 0 gives p = 0.5000. Part 2 is the worksheet for P101: 1.28, then 2.28, then 0.44. Part 3 shows both values for each panel: the exact p differs from the worksheet p in the third decimal, because the worksheet rounds every operation.
+Read Parts 1 to 3 of the output. Part 1: z = 0 gives p = 0.5000. Part 2 is the worksheet for P101: 1.28, then 2.28, then 0.44. Part 3 shows both values for each panel: the exact p and the worksheet p differ by less than 0.003, because the worksheet rounds every operation.
 
 Your prediction and the result: A. exp(0.25) = 1.284, so p = 1 / 2.284 = 0.4378 (the worksheet gives 0.44). A score below 0 gives a probability below 0.50. A probability is never negative.
 

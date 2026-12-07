@@ -9,6 +9,7 @@ Do not change this file. When a check fails, its message says what is wrong. It 
 import json
 import math
 import numbers
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -16,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TITLE = "Scaling with a declared recipe"
 STEPS = [(1, 'scaled'), (2, 'scale_record'), (3, 'outside_unit_range')]
-NEEDS = {}  # step -> earlier steps whose functions it may use
+NEEDS = {2: [(1, "scaled")]}  # step -> earlier steps whose functions it may use
 
 
 
@@ -28,19 +29,27 @@ class Fail(Exception):
 
 def load(path):
     """Run the file without starting main() and return its names (functions and given values)."""
-    source = Path(path).read_text(encoding="utf-8")
+    source = Path(path).read_text(encoding="utf-8-sig")  # utf-8-sig: also a file saved with a BOM
     names = {"__name__": "checked_file", "__file__": str(path)}
     exec(compile(source, str(path), "exec"), names)
     return names
 
 
-def show(value):
-    """Short text for a value in a message: floats with at most 4 decimals."""
+def show(value, other=None, digits=4):
+    """Short text for a value in a message: floats with at most 4 decimals.
+
+    other: the value it is compared with. When the two would print the same, more decimals are shown.
+    """
+    if other is not None:
+        for more in range(digits, 18):
+            if show(value, digits=more) != show(other, digits=more):
+                return show(value, digits=more)
     if isinstance(value, float):
-        text = f"{value:.4f}".rstrip("0")
-        return text + "0" if text.endswith(".") else text
+        text = f"{value:.{digits}f}".rstrip("0")
+        text = text + "0" if text.endswith(".") else text
+        return "0.0" if text == "-0.0" else text  # a tiny negative number is shown as 0.0, not -0.0
     if isinstance(value, tuple):
-        return "(" + ", ".join(show(v) for v in value) + ("," if len(value) == 1 else "") + ")"
+        return "(" + ", ".join(show(v, digits=digits) for v in value) + ("," if len(value) == 1 else "") + ")"
     return repr(value)
 
 
@@ -53,6 +62,10 @@ def call(names, func_name, *args):
         return func(*args)
     except NotImplementedError:
         raise
+    except SystemExit:  # exit() or sys.exit() inside the function would end the checks without a word
+        shown = ", ".join(show(a) for a in args)
+        raise Fail(f"{func_name}({shown}) called exit() or sys.exit(). A step function returns its result; "
+                   "it does not end the program.") from None
     except Exception as error:  # the student's code crashed: report it, do not crash the checks
         shown = ", ".join(show(a) for a in args)
         raise Fail(f"{func_name}({shown}) stopped with {type(error).__name__}: {error}") from None
@@ -75,7 +88,7 @@ def check_1(names):
         got = call(names, "scaled", v, ref)
         if close(got, want):
             continue
-        start = f"scaled({show(v)}, {show(ref)}) returned {show(got)}, expected {show(want)}."
+        start = f"scaled({show(v)}, {show(ref)}) returned {show(got, want)}, expected {show(want, got)}."
         if not is_number(got):
             raise Fail(f"scaled returned {show(got)}. Return one number.")
         if want > 1 and close(got, 1.0):
@@ -104,7 +117,11 @@ def check_2(names):
     for record, rec in [({"f": 4.0, "h": 6, "d": -6, "L": 8.0, "A": 3.2, "T": 0.8, "id": "X"}, recipe),
                         ({"a": 3, "b": 9}, {"b": 3})]:
         want = {k: record[k] / d for k, d in rec.items()}
-        got = call(names, "scale_record", dict(record), dict(rec))
+        given = dict(record)
+        got = call(names, "scale_record", given, dict(rec))
+        if given != record:
+            raise Fail(f"scale_record({record}, {rec}) changed the record that it received. Return a NEW dict: "
+                       "the program still prints the original values.")
         if isinstance(got, dict) and set(got) == set(want) and all(close(got[k], want[k]) for k in want):
             continue
         start = f"scale_record({record}, {rec}) returned {show(got)}, expected {want}."
@@ -130,6 +147,8 @@ def check_3(names):
         start = f"outside_unit_range({values}) returned {show(got)}, expected {want}."
         if not isinstance(got, list):
             raise Fail(f"outside_unit_range returned {show(got)}. Return a list of feature names.")
+        if any(not isinstance(g, str) for g in got):
+            raise Fail(f"{start} Return the feature NAMES, not the values.")
         if sorted(got) == want:
             raise Fail(f"{start} Sort the names.")
         if "d" in want and "d" not in got or "a" in want and "a" not in got:
@@ -140,6 +159,16 @@ def check_3(names):
 
 
 # ---- Runner (the same in every card) -------------------------------------------------------------
+def tidy(message):
+    """Last touches on a message: no "-0.0", and a note when "returned X, expected X" look the same."""
+    message = re.sub(r"(?<![\w.])-(0\.0+)(?![0-9])", r"\1", message)
+    same = re.search(r"(?:returned|is|gave) (.+?)[,;] expected (.+?)(?:[.;:](?:\s|$)|$)", message)
+    if same and same.group(1) == same.group(2):
+        message += (" The two values differ only after the printed digits. The usual cause is rounding: round(), "
+                    "or a rounded number such as 2.718 for e where the exact value is needed.")
+    return message
+
+
 def run_checks(path):
     """Return one result per step: {"step", "name", "status": "pass" | "fail" | "todo", "message"}."""
     path = Path(path)
@@ -147,6 +176,10 @@ def run_checks(path):
         names = load(path)
     except SyntaxError as error:
         message = f"{path.name} does not run: SyntaxError on line {error.lineno}: {error.msg}."
+        return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
+    except SystemExit:  # exit() or sys.exit() outside main(): say so, do not end the checks without a word
+        message = (f"{path.name} stops while it loads: it calls exit() or sys.exit() outside main(). "
+                   "Remove that line, or move it into main().")
         return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
     except Exception as error:
         message = f"{path.name} does not run: {type(error).__name__}: {error}"
@@ -162,7 +195,12 @@ def run_checks(path):
             else:
                 status, message = "fail", f"This step uses {missing}, which is not written yet. Write {missing} first."
         except Fail as problem:
-            status, message = "fail", str(problem)
+            status, message = "fail", tidy(str(problem))
+        except SystemExit:
+            status, message = "fail", "Your code called exit() or sys.exit() during this check. Remove that call."
+        except Exception as error:  # a value of a kind the check did not expect: report it, do not crash
+            status, message = "fail", (f"The check could not use what your code returned ({type(error).__name__}: "
+                                       f"{error}). Compare the type and shape of your result with the spec.")
         results.append({"step": n, "name": name, "status": status, "message": message})
     failed = {r["step"] for r in results if r["status"] != "pass"}
     for r in results:  # a step that uses a failing earlier step: say so first

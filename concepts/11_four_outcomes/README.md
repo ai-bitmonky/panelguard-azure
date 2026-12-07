@@ -130,12 +130,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Start with `{"TP": 0, "FP": 0, "FN": 0, "TN": 0}`. Then add 1 for each pair.
+Start with a dict that has all four outcomes as keys, each with the count 0, so that an outcome that never happens still shows 0.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Unpack each pair in the loop: `for action, label in ledger:`.
+Unpack each pair into the action and the label in the loop header. outcome from Step 1 gives the key to add 1 to.
 </details>
 
 ### Step 3. Recall, precision and accuracy

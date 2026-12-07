@@ -131,7 +131,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 2</summary>
 
-`math.ceil(n / batch)` rounds up (add `import math`). Without math: `(n + batch - 1) // batch`.
+`math.ceil` rounds a division up (add `import math`). Without math: think of what you must add to n so that the whole-number division `//` rounds up.
 </details>
 
 ### Step 3. Where the checkpoint stands

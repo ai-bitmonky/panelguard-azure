@@ -132,7 +132,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`values + values` makes a new list with every value twice. `values * 2` does the same.
+Make a new list in which every value appears twice: join the list with itself. This gives a new list and leaves the input as it is.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -143,7 +143,7 @@ Do not use `values.extend(values)` or `+=` on the input: that changes the caller
 ### Step 3. One mean per batch; the last batch can be shorter
 Write `batch_means(values, batch_size)`.
 - Split the values into batches in their order: the first `batch_size` values, then the next `batch_size` values, and so on. The last batch has the values that are left; it can be shorter.
-- Return a list with the mean of each batch. Divide by the actual number of values in that batch (use `mean_reduction`).
+- Return a list with the mean of each batch. Divide by the actual number of values in that batch (use `mean_reduction`). Do not round.
 - Expected: `[0.58, 0.82, 0.39, 0.20, 0.60]` with batch_size 3 gives `[0.596667, 0.40]`.
 
 <details><summary>Prompt for Copilot (Step 3)</summary>
@@ -170,7 +170,7 @@ def batch_means(values, batch_size):
 Spec for Step 3:
 Write `batch_means(values, batch_size)`.
 - Split the values into batches in their order: the first `batch_size` values, then the next `batch_size` values, and so on. The last batch has the values that are left; it can be shorter.
-- Return a list with the mean of each batch. Divide by the actual number of values in that batch (use `mean_reduction`).
+- Return a list with the mean of each batch. Divide by the actual number of values in that batch (use `mean_reduction`). Do not round.
 - Expected: `[0.58, 0.82, 0.39, 0.20, 0.60]` with batch_size 3 gives `[0.596667, 0.40]`.
 
 Rules:
@@ -185,7 +185,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`range(0, len(values), batch_size)` gives the start index of each batch. A slice `values[a:a + batch_size]` stops at the end of the list without an error.
+Loop over the start index of each batch: from 0 to the end of the list, in steps of batch_size. A slice stops at the end of the list without an error, so the last batch can be shorter.
 </details>
 
 <details><summary>Hint 2</summary>

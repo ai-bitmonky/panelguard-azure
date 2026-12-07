@@ -68,13 +68,13 @@ def main():
     g = weight_gradient(0.50, y, f)  # Step 1
     print(f"g_w = (p - y) * f = (0.50 - {y}) * {f:.1f} = {g:.2f}")
     print()
+    zero = start_report(RECORD, 0.0, 0.0)  # Step 2 (computed here: a missing Step 2 is named before Step 3)
     print("Part 2. Two declared starts, the same fixed record")
     print("start     w      b      z      p     g_w")
     for k, report in enumerate(compare_starts(RECORD, STARTS)):  # Steps 2 and 3
         print(f"{'AB'[k]}      {report['w']:5.2f}  {report['b']:5.2f}  {report['z']:5.2f}  {report['p']:5.3f}  "
               f"{report['g_w']:5.2f}")
     print()
-    zero = start_report(RECORD, 0.0, 0.0)
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")
     print(f"Result: at w = 0 the gradient of w is {zero['g_w']:.2f}, so training "
           + ("can begin: the answer is no." if zero["g_w"] != 0 else "cannot begin: the answer is yes."))

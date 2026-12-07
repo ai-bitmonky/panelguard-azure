@@ -87,7 +87,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Unpack the three values: `f, h, d = three_features(...)`.
+three_features returns three values. Unpack them into f, h and d in one assignment.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -143,7 +143,7 @@ Compare `len(raw)` and `len(divisors)` first.
 
 <details><summary>Hint 2</summary>
 
-Then one list comprehension with `zip(raw, divisors)`.
+Then divide each raw value by the divisor in the same position. `zip()` pairs them; a list comprehension collects the results.
 </details>
 
 ### Step 3. Multiply each input by the weight in the same slot, then add the bias
@@ -187,7 +187,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`sum(w * v for w, v in zip(weights, x))` gives the sum of the products.
+`zip(weights, x)` gives the pairs (weight, input). Multiply each pair, then add the products with `sum()`.
 </details>
 
 <details><summary>Hint 2</summary>

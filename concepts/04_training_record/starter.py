@@ -62,6 +62,7 @@ def main():
     print()
     print("Part 2. Training records: feature f + label y recorded by the inspector.")
     print("panel     f  y")
+    make_record(*SENSOR_LOG[0], 0)  # Step 2 on its own first: a missing Step 2 is named before Step 3
     records = make_records(SENSOR_LOG, INSPECTOR_LOG)  # Steps 2 and 3
     for record in records:
         print(f"{record['panel']}   {record['f']:4.1f}  {record['y']}")

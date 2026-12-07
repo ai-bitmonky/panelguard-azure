@@ -1,4 +1,4 @@
-# Does a probability of 0.68 mean what it says? Calibration checks groups of predictions
+# A probability of 0.68 is checked on a group: calibration compares predictions with observed labels
 
 One panel is damaged or not: it cannot show if 0.68 is right. Calibration takes a group of independent panels with similar probabilities and compares their average predicted probability with the observed fraction of damaged labels. You compute both and build a small calibration table for three score ranges.
 
@@ -77,7 +77,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Use only the first value of each pair: `for p, y in group`.
+Use only the first value of each pair, p, and add these values.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -124,7 +124,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`sum(y for p, y in group)` counts the labels 1.
+Each label is 0 or 1, so the sum of the labels is the number of damaged panels.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -179,7 +179,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-For one range: `part = [(p, y) for p, y in predictions if lo < p <= hi]`.
+For one range, keep only the pairs whose p is inside it: lo < p <= hi. A list comprehension with an `if` does this.
 </details>
 
 <details><summary>Hint 2</summary>

@@ -181,7 +181,7 @@ For each pair: first q, then the loss of q.
 
 <details><summary>Hint 2</summary>
 
-Unpack each pair in the loop: `for p, y in cases:`.
+Unpack each pair into p and y in the loop header.
 </details>
 
 ## 3. Prove

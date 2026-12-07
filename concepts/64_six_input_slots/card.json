@@ -43,7 +43,7 @@
       "title": "Step 1. Put the six raw features in the slot order",
       "spec": "Write `raw_features(record)`.\n- `record` is a dict with the keys `s1`, `s2`, `length_mm`, `area_mm2` and `texture`.\n- Get f, h and d with the given function `three_features(record[\"s1\"], record[\"s2\"])`.\n- Return a list of six numbers in this fixed order: `[f, h, d, L, A, T]`. L is `length_mm`, A is `area_mm2`, T is `texture`.\n- Do not divide anything here. Step 2 scales.\n- Expected for R606: `[2.8, 1.0, -1.0, 8.0, 0.08, 0.14]` (f, h and d may show tiny float digits).",
       "hints": [
-        "Unpack the three values: `f, h, d = three_features(...)`.",
+        "three_features returns three values. Unpack them into f, h and d in one assignment.",
         "The order of the list is the order of SLOTS at the top of the file."
       ],
       "check": "check_1",
@@ -56,7 +56,7 @@
       "spec": "Write `scale_inputs(raw, divisors)`.\n- Inputs: the list of six raw features and the list of six divisors, in the same slot order.\n- Return a new list: position by position, raw feature divided by divisor.\n- When the two lists have different lengths, raise `ValueError`. (`zip()` alone would drop the extra slot without a word.)\n- Do not change the input lists.\n- Expected for R606 with DIVISORS `[5, 5, 5, 10, 5, 1]`: `[0.56, 0.2, -0.2, 0.8, 0.016, 0.14]`.",
       "hints": [
         "Compare `len(raw)` and `len(divisors)` first.",
-        "Then one list comprehension with `zip(raw, divisors)`."
+        "Then divide each raw value by the divisor in the same position. `zip()` pairs them; a list comprehension collects the results."
       ],
       "check": "check_2",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Six input slots\"). Write only Step 2.\n\nContext: A saved logistic-regression model for metal panel inspection has six input slots in a fixed order: f (mean brightness), h (contrast), d (direction), L (crack line length), A (missing area), T (texture). Each raw feature is divided by its own fixed divisor, then multiplied by its own saved weight. The bias is added once. Step 2 applies the saved scaling recipe: each slot has its own fixed divisor.\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef scale_inputs(raw, divisors):\n    \"\"\"Return a new list: each raw feature divided by the divisor in the same position.\"\"\"\n    raise NotImplementedError(\"Step 2\")\n```\n\nSpec for Step 2:\nWrite `scale_inputs(raw, divisors)`.\n- Inputs: the list of six raw features and the list of six divisors, in the same slot order.\n- Return a new list: position by position, raw feature divided by divisor.\n- When the two lists have different lengths, raise `ValueError`. (`zip()` alone would drop the extra slot without a word.)\n- Do not change the input lists.\n- Expected for R606 with DIVISORS `[5, 5, 5, 10, 5, 1]`: `[0.56, 0.2, -0.2, 0.8, 0.016, 0.14]`.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -67,7 +67,7 @@
       "title": "Step 3. Multiply each input by the weight in the same slot, then add the bias",
       "spec": "Write `score(x, weights, bias)`.\n- Return `z = w1*x1 + w2*x2 + ... + w6*x6 + bias`, as a float. Each weight multiplies the input in the same position. Add the bias once.\n- When `x` and `weights` have different lengths, raise `ValueError`.\n- Use the parameters, not WEIGHTS and BIAS from the top of the file.\n- Expected for R606: about `4.3764684`. Then p = sigmoid(z) is about 0.9876.",
       "hints": [
-        "`sum(w * v for w, v in zip(weights, x))` gives the sum of the products.",
+        "`zip(weights, x)` gives the pairs (weight, input). Multiply each pair, then add the products with `sum()`.",
         "Check the lengths before the sum, and add the bias after it."
       ],
       "check": "check_3",

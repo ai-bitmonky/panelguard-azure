@@ -136,7 +136,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Get the counts so far for f with `counts.get(f, (0, 0))`, add 1 to one of them, store the pair.
+Get the counts so far for f, with (0, 0) when f is new (`.get()` of a dict takes a default value). Add 1 to one of the two, then store the pair again.
 </details>
 
 <details><summary>Hint 2</summary>

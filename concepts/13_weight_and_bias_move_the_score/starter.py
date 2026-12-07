@@ -7,7 +7,7 @@ Run the program:    python starter.py
 Check your steps:   python checks.py
 """
 
-# Your prediction, before you write code: Δz when w goes from -0.5 to 0.5 with f = 2: "0.5", "1", "2" or "4".
+# Your prediction, before you write code: dz (change of z) when w goes from -0.5 to 0.5 with f = 2: "0.5", "1", "2" or "4".
 MY_PREDICTION = ""
 
 # ---- Given numbers -------------------------------------------------------------------
@@ -67,7 +67,7 @@ def main():
             print(f"{name:<23} {f:.0f}     {real:5.2f}       {predicted_change(f, dw, db):5.2f}")  # Step 3
     print()
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")
-    print(f"Result: Δz = {predicted_change(2.0, 1.0, 0.0):.0f}")
+    print(f"Result: dz = {predicted_change(2.0, 1.0, 0.0):.0f}")
 
 
 if __name__ == "__main__":

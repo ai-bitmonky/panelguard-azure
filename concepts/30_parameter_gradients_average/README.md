@@ -90,7 +90,7 @@ Only the weight branch has the factor f.
 ### Step 2. Average each column
 Write `average_gradients(contributions)`.
 - Input: a list of tuples `(g_w, g_b)`, one per panel.
-- Return the tuple `(G_w, G_b)`: the mean of all g_w values and the mean of all g_b values. Divide by the number of tuples in the list.
+- Return the tuple `(G_w, G_b)`: the mean of all g_w values and the mean of all g_b values. Divide by the number of tuples in the list. Do not round.
 - Expected for the three panels: `(0.426667, 0.226667)` (1.28 / 3 and 0.68 / 3).
 
 <details><summary>Prompt for Copilot (Step 2)</summary>
@@ -111,7 +111,7 @@ def average_gradients(contributions):
 Spec for Step 2:
 Write `average_gradients(contributions)`.
 - Input: a list of tuples `(g_w, g_b)`, one per panel.
-- Return the tuple `(G_w, G_b)`: the mean of all g_w values and the mean of all g_b values. Divide by the number of tuples in the list.
+- Return the tuple `(G_w, G_b)`: the mean of all g_w values and the mean of all g_b values. Divide by the number of tuples in the list. Do not round.
 - Expected for the three panels: `(0.426667, 0.226667)` (1.28 / 3 and 0.68 / 3).
 
 Rules:

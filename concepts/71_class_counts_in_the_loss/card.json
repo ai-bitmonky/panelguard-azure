@@ -50,7 +50,7 @@
       "title": "Step 2. The mean loss over all records",
       "spec": "Write `mean_loss(p, n0, n1)`.\n- Get the two totals with `class_totals` from Step 1.\n- Return `(accepted total + damaged total) / (n0 + n1)`: the mean over all records.\n- Every record counts once. Do not divide by the number of classes.\n- Expected for 990 / 10: p = 0.01 gives about `0.0560`; p = 0.50 gives about `0.6931`.",
       "hints": [
-        "Unpack the pair: `a, d = class_totals(p, n0, n1)`.",
+        "class_totals returns a pair. Unpack it into the two class totals.",
         "The denominator is the number of records, n0 + n1."
       ],
       "check": "check_2",
@@ -62,8 +62,8 @@
       "title": "Step 3. The constant p with the smallest mean loss",
       "spec": "Write `best_constant(n0, n1, candidates)`.\n- `candidates` is a list of probabilities, for example 0.01, 0.02, ..., 0.99.\n- Return the candidate with the smallest `mean_loss(candidate, n0, n1)`. On a tie, return the first one.\n- Return the probability, not the loss. Return only a value from `candidates`.\n- Expected for 990 / 10 on the grid 0.01 ... 0.99: `0.01` (which is 10 / 1000).",
       "hints": [
-        "`min(candidates, key=...)` returns the item with the smallest key, and the first one on a tie.",
-        "The key is a function of one candidate p: `lambda p: mean_loss(p, n0, n1)`."
+        "`min()` with a `key` function returns the item with the smallest key, and the first one on a tie.",
+        "The key is the mean loss of one candidate p, from Step 2."
       ],
       "check": "check_3",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Class counts in the loss\"). Write only Step 3.\n\nContext: A training pool has n0 accepted records (label y = 0) and n1 damaged records (y = 1), for example 990 and 10. A deliberately limited constant predictor gives every record the same damage probability p. The training loss is the mean binary cross-entropy over all records. Step 3 finds which constant probability the plain (unweighted) loss prefers.\n\nThe file already has these lines (outside Step 3):\n```python\ndef mean_loss(p, n0, n1): ...  # Step 2: mean loss over all n0 + n1 records\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef best_constant(n0, n1, candidates):\n    \"\"\"Return the candidate p with the smallest mean loss (the first one on a tie).\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `best_constant(n0, n1, candidates)`.\n- `candidates` is a list of probabilities, for example 0.01, 0.02, ..., 0.99.\n- Return the candidate with the smallest `mean_loss(candidate, n0, n1)`. On a tie, return the first one.\n- Return the probability, not the loss. Return only a value from `candidates`.\n- Expected for 990 / 10 on the grid 0.01 ... 0.99: `0.01` (which is 10 / 1000).\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."

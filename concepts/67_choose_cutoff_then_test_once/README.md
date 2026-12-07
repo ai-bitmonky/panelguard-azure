@@ -92,7 +92,7 @@ Three conditions joined with `and`.
 ### Step 2. Choose the cutoff with the rule declared in advance
 Write `choose_cutoff(table, max_fp=1)`.
 - `table` is a list of pairs `(cutoff, counts)`, one for each candidate cutoff on validation.
-- Rule 1: keep only the cutoffs whose counts pass the gate (`passes_gate` from Step 1).
+- Rule 1: keep only the cutoffs whose counts pass the gate (`passes_gate` from Step 1, with the parameter `max_fp`).
 - If none passes, return `None`.
 - Rule 2: of these, keep the cutoffs with the fewest FP.
 - Rule 3: of these, return the cutoff closest to 0.50. If two are equally close, return the higher one.
@@ -121,7 +121,7 @@ def choose_cutoff(table, max_fp=1):
 Spec for Step 2:
 Write `choose_cutoff(table, max_fp=1)`.
 - `table` is a list of pairs `(cutoff, counts)`, one for each candidate cutoff on validation.
-- Rule 1: keep only the cutoffs whose counts pass the gate (`passes_gate` from Step 1).
+- Rule 1: keep only the cutoffs whose counts pass the gate (`passes_gate` from Step 1, with the parameter `max_fp`).
 - If none passes, return `None`.
 - Rule 2: of these, keep the cutoffs with the fewest FP.
 - Rule 3: of these, return the cutoff closest to 0.50. If two are equally close, return the higher one.
@@ -144,14 +144,14 @@ First a list of the passing pairs. Then the smallest FP among them. Then the clo
 
 <details><summary>Hint 2</summary>
 
-`min(cutoffs, key=lambda c: (abs(c - 0.50), -c))` gives the closest one, and the higher one on a tie.
+A key function for min() can return a pair: first the distance to 0.50, then the cutoff with a minus sign. min() compares the first values, and on a tie the second.
 </details>
 
 ### Step 3. Test once with the frozen cutoff
 Write `final_test(ps, labels, cutoff, max_fp=1)`.
 - If `cutoff` is `None` (validation froze no cutoff), raise `ValueError`.
 - Count the outcomes with the given `outcome_counts(ps, labels, cutoff)`.
-- Return a pair `(counts, verdict)`. The verdict is `"PASS"` when the counts pass the gate of Step 1, else `"HOLD"`.
+- Return a pair `(counts, verdict)`. The verdict is `"PASS"` when the counts pass the gate of Step 1 (with the parameter `max_fp`), else `"HOLD"`.
 - Use the cutoff you get. Do not try other cutoffs on the test records: the test only judges.
 - Expected on the fresh test with the cutoff 0.50: TP 4, FN 0, FP 0, TN 4 and `"PASS"`.
 
@@ -180,7 +180,7 @@ Spec for Step 3:
 Write `final_test(ps, labels, cutoff, max_fp=1)`.
 - If `cutoff` is `None` (validation froze no cutoff), raise `ValueError`.
 - Count the outcomes with the given `outcome_counts(ps, labels, cutoff)`.
-- Return a pair `(counts, verdict)`. The verdict is `"PASS"` when the counts pass the gate of Step 1, else `"HOLD"`.
+- Return a pair `(counts, verdict)`. The verdict is `"PASS"` when the counts pass the gate of Step 1 (with the parameter `max_fp`), else `"HOLD"`.
 - Use the cutoff you get. Do not try other cutoffs on the test records: the test only judges.
 - Expected on the fresh test with the cutoff 0.50: TP 4, FN 0, FP 0, TN 4 and `"PASS"`.
 
@@ -278,7 +278,7 @@ This is a complete version of the same program, written by an AI assistant. It r
 
 <details><summary>Answer</summary>
 
-Line 78: `return min(passing, key=lambda row: row[1]["FP"])[0]`. b) min() with only the FP as key keeps the first of the equal rows. The frozen cutoff becomes 0.3, only because 0.30 is listed first. The test still passes here, so the output looks fine. A declared rule must give the same choice in any order. The check of Step 2 finds it.
+Line 78: `return min(passing, key=lambda row: row[1]["FP"])[0]`. b) min() with only the FP as key keeps the first of the equal rows. The frozen cutoff becomes 0.3, only because 0.30 is listed first. The test still passes here, so the output looks correct. A declared rule must give the same choice in any order. The check of Step 2 finds it.
 </details>
 
 ## 5. Change one thing and compare

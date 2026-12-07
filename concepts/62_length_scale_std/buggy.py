@@ -31,7 +31,7 @@ def expand(groups):
 
 # STEP 2 -------------------------------------------------------------------------------
 def sum_squared_deviations(values):
-    """Return the sum of (value - mu)² over all values, where mu is the mean of the values."""
+    """Return the sum of (value - mu)^2 over all values, where mu is the mean of the values."""
     mu = sum(values) / len(values)  # the mean
     return sum((v - mu) ** 2 for v in values)  # squares are never negative, so nothing cancels
 # END STEP 2 ---------------------------------------------------------------------------
@@ -54,15 +54,15 @@ def main():
     print(f"Part 1. N = {n} training records, total length = {sum(values):.1f} mm, mean mu = {mu:.4f} mm")
     print()
     print("Part 2. Squared deviations by group")
-    print("  L (mm)  count  (L - mu)²     count x (L - mu)²")
+    print("  L (mm)  count  (L - mu)^2     count x (L - mu)^2")
     for value, count in GROUPS:
         sq = (value - mu) ** 2
         print(f"  {value:6g}  {count:5}  {sq:11.8f}  {count * sq:12.6f}")
     ssd = sum_squared_deviations(values)  # Step 2
-    print(f"  sum of all 32 squared deviations = {ssd:.3f} mm²")
+    print(f"  sum of all 32 squared deviations = {ssd:.3f} mm^2")
     print()
     sigma = std_population(values)  # Step 3
-    print(f"Part 3. variance = {ssd:.3f} / {n} = {ssd / n:.8f} mm²;  sigma = {sigma:.6f} mm")
+    print(f"Part 3. variance = {ssd:.3f} / {n} = {ssd / n:.8f} mm^2;  sigma = {sigma:.6f} mm")
     print(f"  Next: a length L becomes (L - {mu:.4f}) / {sigma:.6f}, with this saved mean and spread.")
     print()
     print(f"Your prediction: {MY_PREDICTION or '(not written)'}")

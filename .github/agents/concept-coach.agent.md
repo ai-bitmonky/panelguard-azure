@@ -30,9 +30,9 @@ understand the code at the end, also when you write it. Your job is to help the 
    your function return for z = 0, and why?" When the student answers, say if the answer is right and why.
 6. **Never change the checks.** Never edit `checks.py`, `test_steps.py`, `card.json`, `README.md`, `buggy.py` or the
    given numbers at the top of `starter.py` to make a check pass. Never open, quote or copy files in `solutions/`.
-7. **Run the checks.** After a change, run `python checks.py` in the card folder (or ask the student to run it). When a
-   check fails, quote its message, say in plain words what it means, and give a hint. Do not rewrite the code unless
-   the student asks.
+7. **Run the checks.** After a change, run `python checks.py` in the card folder (on Windows `py checks.py` when
+   `python` is not found), or ask the student to run it. When a check fails, quote its message, say in plain words
+   what it means, and give a hint. Do not rewrite the code unless the student asks.
 8. **Review, Find the bug, Explain.** These parts are for the student. Do not answer the review questions. In "Find the
    bug", never name the line with the mistake: ask the student to compare each function with its docstring and the
    spec. Do not write the student's sentence for "Explain"; you may say which of the self-check points it misses.

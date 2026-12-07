@@ -13,7 +13,7 @@ Time: 6 to 8 minutes. The same card is in the browser page `concepts/cards.html`
 ## Words used in this card
 - **Mean BCE loss (L)**: the mean of -ln(q) over the three records. BCE means binary cross-entropy. L measures the model's error. It is not a derivative.
 - **Trial**: change one parameter by a small step, compute L again, keep everything else fixed.
-- **Δb**: the step of the bias, new b minus old b. ΔL: new L minus old L.
+- **Δb**: the step of the bias, new b minus old b. ΔL: new L minus old L. The program prints them as db and dL.
 - **Local slope**: ΔL / Δb. It estimates how fast L changes with b near the current b.
 - **Estimate**: a finite trial is not the exact derivative. A smaller step gives a closer estimate.
 
@@ -192,15 +192,15 @@ f = [2, 3, 4], y = [0, 0, 1], w = 0.50 (fixed)
 
 b = -1.25:  L = 0.59624995
 b = -1.24:  L = 0.59852571
-Δb = 0.01   ΔL = 0.00227576
-slope = ΔL / Δb = 0.227576
+db = 0.01   dL = 0.00227576
+slope = dL / db = 0.227576
 Your trial_bias: 0.227576
 Direction: reduce b
 
 Your prediction: (not written)
 Result: the slope is positive, so reduce b.
 ```
-Read the output. Δb = 0.01, ΔL = 0.00227576, slope = 0.227576. The slope is positive, so the direction is 'reduce b'. w and the three records did not change.
+Read the output. db = 0.01, dL = 0.00227576, slope = 0.227576. The slope is positive, so the direction is 'reduce b'. w and the three records did not change.
 
 Your prediction and the result: Down. ΔL = 0.00227576 for Δb = 0.01, so the local slope is 0.227576 > 0: the loss rises as b increases. So reduce b by a small step.
 

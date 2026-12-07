@@ -9,6 +9,7 @@ Do not change this file. When a check fails, its message says what is wrong. It 
 import json
 import math
 import numbers
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -16,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TITLE = "Train with three features"
 STEPS = [(1, 'score'), (2, 'mean_gradients'), (3, 'train')]
-NEEDS = {}  # step -> earlier steps whose functions it may use
+NEEDS = {2: [(1, "score")], 3: [(2, "mean_gradients")]}  # step -> earlier steps whose functions it may use
 
 
 
@@ -28,19 +29,27 @@ class Fail(Exception):
 
 def load(path):
     """Run the file without starting main() and return its names (functions and given values)."""
-    source = Path(path).read_text(encoding="utf-8")
+    source = Path(path).read_text(encoding="utf-8-sig")  # utf-8-sig: also a file saved with a BOM
     names = {"__name__": "checked_file", "__file__": str(path)}
     exec(compile(source, str(path), "exec"), names)
     return names
 
 
-def show(value):
-    """Short text for a value in a message: floats with at most 4 decimals."""
+def show(value, other=None, digits=4):
+    """Short text for a value in a message: floats with at most 4 decimals.
+
+    other: the value it is compared with. When the two would print the same, more decimals are shown.
+    """
+    if other is not None:
+        for more in range(digits, 18):
+            if show(value, digits=more) != show(other, digits=more):
+                return show(value, digits=more)
     if isinstance(value, float):
-        text = f"{value:.4f}".rstrip("0")
-        return text + "0" if text.endswith(".") else text
+        text = f"{value:.{digits}f}".rstrip("0")
+        text = text + "0" if text.endswith(".") else text
+        return "0.0" if text == "-0.0" else text  # a tiny negative number is shown as 0.0, not -0.0
     if isinstance(value, tuple):
-        return "(" + ", ".join(show(v) for v in value) + ("," if len(value) == 1 else "") + ")"
+        return "(" + ", ".join(show(v, digits=digits) for v in value) + ("," if len(value) == 1 else "") + ")"
     return repr(value)
 
 
@@ -53,6 +62,10 @@ def call(names, func_name, *args):
         return func(*args)
     except NotImplementedError:
         raise
+    except SystemExit:  # exit() or sys.exit() inside the function would end the checks without a word
+        shown = ", ".join(show(a) for a in args)
+        raise Fail(f"{func_name}({shown}) called exit() or sys.exit(). A step function returns its result; "
+                   "it does not end the program.") from None
     except Exception as error:  # the student's code crashed: report it, do not crash the checks
         shown = ", ".join(show(a) for a in args)
         raise Fail(f"{func_name}({shown}) stopped with {type(error).__name__}: {error}") from None
@@ -124,7 +137,7 @@ def check_1(names):
         got = call(names, "score", tuple(x), list(weights), bias)
         if close(got, want):
             continue
-        start = f"score({show(tuple(x))}, {_vec(weights)}, {show(bias)}) returned {show(got)}, expected {show(want)}."
+        start = f"score({show(tuple(x))}, {_vec(weights)}, {show(bias)}) returned {show(got, want)}, expected {show(want, got)}."
         if not is_number(got):
             raise Fail(f"score(...) returned {show(got)}. Return one number: the score z.")
         if close(got, want - bias):
@@ -191,6 +204,11 @@ def check_3(names):
         w_less, b_less = _ref_train(XX, YY, rate, updates - 1) if updates > 1 else ([0.0] * len(w_want), 0.0)
         if all(close(a, c, 1e-6) for a, c in zip(w, w_less)) and close(b, b_less, 1e-6):
             raise Fail(f"{start} One update is missing. Do exactly `updates` updates.")
+        if rate != 0.05 and all(close(a, c, 1e-6) for a, c in zip(w, _ref_train(XX, YY, 0.05, updates)[0])):
+            raise Fail(f"{start} Your loop uses LEARNING_RATE. Use the parameter learning_rate.")
+        if updates != 4000 and len(XX) == 12 and all(close(a, c, 1e-6)
+                                                     for a, c in zip(w, _ref_train(XX, YY, rate, 4000)[0])):
+            raise Fail(f"{start} Your loop runs UPDATES = 4000 times. Use the parameter updates.")
         if close(b, 0.0) and any(abs(a) > 1e-9 for a in w):
             raise Fail(f"{start} The bias never changes. Update it too: bias = bias - learning_rate x G_b.")
         raise Fail(f"{start} Start at zero. In each update: G, G_b = mean_gradients(X, Y, weights, bias); then "
@@ -198,6 +216,16 @@ def check_3(names):
 
 
 # ---- Runner (the same in every card) -------------------------------------------------------------
+def tidy(message):
+    """Last touches on a message: no "-0.0", and a note when "returned X, expected X" look the same."""
+    message = re.sub(r"(?<![\w.])-(0\.0+)(?![0-9])", r"\1", message)
+    same = re.search(r"(?:returned|is|gave) (.+?)[,;] expected (.+?)(?:[.;:](?:\s|$)|$)", message)
+    if same and same.group(1) == same.group(2):
+        message += (" The two values differ only after the printed digits. The usual cause is rounding: round(), "
+                    "or a rounded number such as 2.718 for e where the exact value is needed.")
+    return message
+
+
 def run_checks(path):
     """Return one result per step: {"step", "name", "status": "pass" | "fail" | "todo", "message"}."""
     path = Path(path)
@@ -205,6 +233,10 @@ def run_checks(path):
         names = load(path)
     except SyntaxError as error:
         message = f"{path.name} does not run: SyntaxError on line {error.lineno}: {error.msg}."
+        return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
+    except SystemExit:  # exit() or sys.exit() outside main(): say so, do not end the checks without a word
+        message = (f"{path.name} stops while it loads: it calls exit() or sys.exit() outside main(). "
+                   "Remove that line, or move it into main().")
         return [{"step": n, "name": name, "status": "fail", "message": message} for n, name in STEPS]
     except Exception as error:
         message = f"{path.name} does not run: {type(error).__name__}: {error}"
@@ -220,7 +252,12 @@ def run_checks(path):
             else:
                 status, message = "fail", f"This step uses {missing}, which is not written yet. Write {missing} first."
         except Fail as problem:
-            status, message = "fail", str(problem)
+            status, message = "fail", tidy(str(problem))
+        except SystemExit:
+            status, message = "fail", "Your code called exit() or sys.exit() during this check. Remove that call."
+        except Exception as error:  # a value of a kind the check did not expect: report it, do not crash
+            status, message = "fail", (f"The check could not use what your code returned ({type(error).__name__}: "
+                                       f"{error}). Compare the type and shape of your result with the spec.")
         results.append({"step": n, "name": name, "status": status, "message": message})
     failed = {r["step"] for r in results if r["status"] != "pass"}
     for r in results:  # a step that uses a failing earlier step: say so first

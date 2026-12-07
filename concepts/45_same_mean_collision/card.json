@@ -46,7 +46,7 @@
       "title": "Step 2. Count the labels in each f group",
       "spec": "Write `label_counts(panels)`.\n- Return a dict. Key: the feature f. Value: a tuple `(accepted, damaged)`: the number of panels with this f and label 0, and the number with this f and label 1.\n- Expected for PANELS: `{3.0: (2, 2), 2.0: (1, 0), 4.0: (0, 1)}`.",
       "hints": [
-        "Get the counts so far for f with `counts.get(f, (0, 0))`, add 1 to one of them, store the pair.",
+        "Get the counts so far for f, with (0, 0) when f is new (`.get()` of a dict takes a default value). Add 1 to one of the two, then store the pair again.",
         "Label 0 = accepted, label 1 = damaged. The first number of the pair is the accepted count."
       ],
       "check": "check_2",
@@ -70,7 +70,7 @@
     {
       "type": "line",
       "step": 3,
-      "pattern": ">\\s*0|>=\\s*1|and",
+      "pattern": ">\\s*0|>=\\s*1|\\band\\b|min\\(",
       "question": "Click the line in your code that decides if an f value is a collision.",
       "wrong": "Not this line. Look in Step 3 for the condition on the two counts.",
       "explain": "An f value is a collision when its group has at least one accepted and at least one damaged panel. Any rule that uses only f must give both panels the same decision, so one of them is wrong."

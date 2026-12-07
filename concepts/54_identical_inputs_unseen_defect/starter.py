@@ -1,4 +1,4 @@
-"""A new formula cannot reveal an unobserved defect.
+"""A new formula cannot show an unobserved defect.
 
 On the test, some damaged panels have the same two readings as accepted panels. The model receives
 only (f, h, d) from these readings, so identical inputs give identical predictions.
@@ -83,7 +83,10 @@ def main():
     print(f"  highest cutoff that catches them: c = {c:.10f}")
     print(f"  caught: {', '.join(caught)} ({len(caught)} of {len(CATCH)})")
     print(f"  false alarms at this cutoff: FP = {fp}")
-    print(f"  gate (recall 100% AND FP <= 1): {'PASS' if len(caught) == len(CATCH) and fp <= 1 else 'FAIL'}")
+    damaged = [p for panel, p in zip(PANELS, probs) if panel["label"] == 1]  # all damaged panels, not only CATCH
+    found = sum(1 for p in damaged if p >= c)
+    print(f"  gate (recall 100% AND FP <= 1): recall {found}/{len(damaged)}, FP {fp}: "
+          f"{'PASS' if found == len(damaged) and fp <= 1 else 'FAIL'}")
     print()
     print("Part 3. The inspector sees differences outside the spots. The model never receives them.")
     print("  Fresh evidence is needed: the whole surface, the edges, the local texture.")

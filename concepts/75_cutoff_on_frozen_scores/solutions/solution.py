@@ -58,7 +58,8 @@ def main():
         precision = k["TP"] / (k["TP"] + k["FP"]) if k["TP"] + k["FP"] else float("nan")
         print(f"{c:.2f}  {k['TP']:3} {k['FN']:3} {k['FP']:4} {k['TN']:5}   {recall:6.1%}  {precision:8.1%}")
     print()
-    c, fp, ok = feasible(DAMAGED, ACCEPTED, MAX_FP)  # Steps 2 and 3
+    full_recall_cutoff(DAMAGED)  # Step 2 (used again inside Step 3)
+    c, fp, ok = feasible(DAMAGED, ACCEPTED, MAX_FP)  # Step 3
     print(f"Highest cutoff with 100% recall: {c:.2f}. False positives there: {fp}.")
     print(f"Target 100% recall AND FP <= {MAX_FP}: {'met' if ok else 'not met by any cutoff'}")
     print()

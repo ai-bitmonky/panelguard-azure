@@ -5,7 +5,7 @@
   "minutes": "7 to 9",
   "part": "One feature",
   "order": 17,
-  "summary": "One probability p gives two different outputs. The action uses p and the cutoff, not the label. The loss uses q, the probability of the label that the inspector recorded. Panels A and B are both damaged and both get NO REVIEW, but B gets a much larger loss, because the model was confident and wrong.",
+  "summary": "One probability p gives two different outputs. The action uses p and the cutoff, not the label. The loss uses q, the probability of the label that the inspector recorded. Panels A and B are both damaged and both get NO REVIEW, but B gets a much larger loss, because the model was confident and wrong. P101 uses the rounded p = 0.44, not the exact 0.4378 from z = -0.25: this card takes p as given, and the rounded value keeps the numbers short.",
   "terms": [
     "p: the model's estimate of damaged, from 0 to 1.",
     "Probability bar: damaged p and accepted 1 - p. The two parts add up to 1.",
@@ -68,7 +68,7 @@
       "spec": "Write `rank_by_loss(panels, cutoff)`.\n- Return a list of `(panel name, loss)` pairs for all panels, sorted by the loss from the largest to the smallest. The loss comes from `panel_result` (Step 1). Do not round.\n- Expected with the given panels: B (4.60517) first, then A (0.71335), then P101.",
       "hints": [
         "Build the list of pairs first. Then sort it.",
-        "`sorted(pairs, key=lambda pair: pair[1], reverse=True)` sorts by the second value, largest first."
+        "`sorted` can sort by the second value of each pair with its `key` argument. `reverse=True` puts the largest first."
       ],
       "check": "check_3",
       "copilot_prompt": "I am doing a small Python exercise in the file starter.py (\"Same action, different loss\"). Write only Step 3.\n\nContext: A panel-inspection model gives p, the probability of damaged. The action is REVIEW if p >= cutoff, else NO REVIEW. The recorded label y (1 = damaged, 0 = accepted) chooses q: p for y = 1, 1 - p for y = 0. The loss is -ln(q). The file already has decide_action(p, cutoff), q_for_label(p, y) and loss(q). Step 3 shows which wrong prediction the loss punishes most.\n\nThe file already has these lines (outside Step 3):\n```python\ndef panel_result(p, y, cutoff): ...  # Step 1\n```\n\nFill in this function. Keep the name and the parameters exactly as they are:\n\n```python\ndef rank_by_loss(panels, cutoff):\n    \"\"\"Return [(name, loss)] for all panels, the largest loss first.\"\"\"\n    raise NotImplementedError(\"Step 3\")\n```\n\nSpec for Step 3:\nWrite `rank_by_loss(panels, cutoff)`.\n- Return a list of `(panel name, loss)` pairs for all panels, sorted by the loss from the largest to the smallest. The loss comes from `panel_result` (Step 1). Do not round.\n- Expected with the given panels: B (4.60517) first, then A (0.71335), then P101.\n\nRules:\n- Use only the Python standard library.\n- Put one short comment on each line that explains the line.\n- Write only this function. Do not repeat lines that the file already has.\n- Do not write code for other steps. Do not change other parts of the file or checks.py.\n- Do not open or copy files from the solutions folder.\nAfter the code, ask me one short question that checks that I understand it."
@@ -91,7 +91,7 @@
     {
       "type": "line",
       "step": 1,
-      "pattern": "q_for_label|\\bq\\b",
+      "pattern": "q_for_label|^q\\s*=(?!=)",
       "question": "Click the line in your code that chooses q.",
       "wrong": "Not this line. Look in Step 1 for the line that uses the label y.",
       "explain": "The label y chooses which side of the bar is judged. The action line does not use y."

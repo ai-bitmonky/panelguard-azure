@@ -86,7 +86,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-`zip(weights, x)` gives the pairs (weight, feature value).
+Pair each weight with the feature value in the same position (`zip()` does this) and multiply each pair.
 </details>
 
 <details><summary>Hint 2</summary>

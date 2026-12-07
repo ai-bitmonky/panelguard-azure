@@ -80,12 +80,12 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-Start with `counts = {0: 0, 1: 0}`.
+Start with a dict that has both keys, 0 and 1, each with the count 0.
 </details>
 
 <details><summary>Hint 2</summary>
 
-In the loop, the label itself is the key: add 1 to `counts[record["label"]]`.
+In the loop, the label of the record is the key: add 1 to the count under that key.
 </details>
 
 ### Step 2. The share of each class
@@ -129,7 +129,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-The total is `counts[0] + counts[1]`.
+The total is the sum of the two counts.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -176,7 +176,7 @@ After the code, ask me one short question that checks that I understand it.
 
 <details><summary>Hint 1</summary>
 
-When a tray is not yet a key of the result, add it with a new `{0: 0, 1: 0}`.
+When a tray is not yet a key of the result, add it with a new dict that has both labels, 0 and 1, each with the count 0.
 </details>
 
 <details><summary>Hint 2</summary>

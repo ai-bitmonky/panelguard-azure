@@ -78,7 +78,7 @@
     {
       "type": "line",
       "step": 2,
-      "pattern": "-",
+      "pattern": "^(?!.*\\babs\\().*-",
       "question": "Click the line in your code that keeps the sign of the difference.",
       "wrong": "Not this line. Look in Step 2 for the subtraction without abs().",
       "explain": "Only d keeps the sign. Without it, (2, 4) and (4, 2) look the same, and P201 (accepted) and P205 (damaged) collide again."

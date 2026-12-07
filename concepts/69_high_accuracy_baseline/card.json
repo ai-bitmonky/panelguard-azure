@@ -121,7 +121,7 @@
       "The baseline is wrong."
     ],
     "answer": 1,
-    "explain": "With no review, TP + FP = 0 and precision is 0 / 0. Returning 0.0 prints '0.0%', which reads as 'all reviewed panels were false alarms'. The honest output is 'undefined'. The check of Step 3 finds it.",
+    "explain": "With no review, TP + FP = 0 and precision is 0 / 0. Returning 0.0 prints '0.0%', which reads as 'all reviewed panels were false alarms'. The correct output is 'undefined'. The check of Step 3 finds it.",
     "failing_step": 3
   },
   "change": {

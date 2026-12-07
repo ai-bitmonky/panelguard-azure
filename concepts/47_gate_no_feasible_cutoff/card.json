@@ -59,7 +59,7 @@
       "title": "Step 3. Try every cutoff that can change an action",
       "spec": "Write `feasible_cutoffs(probs, labels, max_fp)`.\n- Candidates: every distinct value in `probs`, from small to large. A cutoff between two neighbouring p values gives the same actions as the next p value, so these candidates cover every possible set of actions that reviews at least one panel.\n- For each candidate c: count with `confusion(probs, labels, c)` (Step 1) and test with `passes_gate(counts, max_fp)` (Step 2).\n- Return the list of the candidates that pass, from small to large. Do not round them.\n- Expected for the six panels with max_fp = 1: `[]`, an empty list.",
       "hints": [
-        "`sorted(set(probs))` gives each distinct p once, from small to large.",
+        "Each distinct p is a candidate cutoff, once each, from small to large: a set removes the repeats, and `sorted()` puts them in order.",
         "A list comprehension with an `if` keeps only the candidates that pass."
       ],
       "check": "check_3",
