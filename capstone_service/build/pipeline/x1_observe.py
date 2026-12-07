@@ -48,7 +48,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     settings = json.loads((Path(a.from_run) / "result.json").read_text(encoding="utf-8"))["settings"]
     settings["name"] = "traces"
-    print(json.dumps(observe(settings, a.tickets, Path(a.runs) / "traces"), indent=1))
+    out, n = Path(a.runs) / "traces", 2
+    while out.exists():                      # a new folder each time: work orders and checkpoints start empty
+        out, n = Path(a.runs) / f"traces_{n}", n + 1
+    print(json.dumps(observe(settings, a.tickets, out), indent=1))
+    print(f"Files in {out.as_posix()}")
 
 
 if __name__ == "__main__":

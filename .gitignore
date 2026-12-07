@@ -39,3 +39,6 @@ labs/day2/**/my_runs/
 # PDF build helpers (scripts/build_pdfs.py)
 node_modules/
 *.tmp.pdf
+
+# Capstone service: run folders (results are published through capstone_service/results/)
+/runs/

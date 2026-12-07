@@ -88,7 +88,11 @@ def main(argv=None):
     ap.add_argument("--runs", nargs="+", required=True, help="run folders; the first is the reference")
     ap.add_argument("--out", default="capstone_service/results/results.md")
     ap.add_argument("--template", default=str(TEMPLATE))
+    ap.add_argument("--force", action="store_true", help="replace an existing page (your own text in it is lost)")
     a = ap.parse_args(argv)
+    if Path(a.out).exists() and not a.force:
+        raise UserError(f"{show_path(a.out)} exists already. Your own text in it would be lost. Copy your text to "
+                        "another file, then run this again with --force added (the roadmap, section 11.1).")
     values = build_values(a.runs)
     s8 = importlib.import_module("capstone_service.build.pipeline.s08_final")
     try:
