@@ -1,0 +1,255 @@
+[
+ {
+  "label": "baseline",
+  "options": {},
+  "tickets": {
+   "D-001": {
+    "status": "done",
+    "root_cause": "temp_sensor",
+    "action": "dispatch_with_part",
+    "parts": [
+     "1089-0400"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-030": {
+    "status": "done",
+    "root_cause": "cooler_blocked",
+    "action": "remote_advice",
+    "parts": [],
+    "safety": [],
+    "work_orders": 0
+   },
+   "D-056": {
+    "status": "done",
+    "root_cause": "cooler_blocked",
+    "action": "remote_advice",
+    "parts": [],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release",
+     "cool_down"
+    ],
+    "work_orders": 0
+   },
+   "D-046": {
+    "status": "pending",
+    "root_cause": null,
+    "action": null,
+    "parts": null,
+    "safety": null,
+    "work_orders": 0
+   },
+   "D-058": {
+    "status": "done",
+    "root_cause": "temp_sensor",
+    "action": "dispatch_with_part",
+    "parts": [
+     "1089-0500"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-060": {
+    "status": "done",
+    "root_cause": "inlet_valve",
+    "action": "remote_advice",
+    "parts": [],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 0
+   },
+   "D-006": {
+    "status": "done",
+    "root_cause": "separator",
+    "action": "dispatch_with_part",
+    "parts": [
+     "2906-7501"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-024": {
+    "status": "done",
+    "root_cause": "inverter_fan",
+    "action": "dispatch_with_part",
+    "parts": [
+     "1092-7550"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "capacitor_discharge"
+    ],
+    "work_orders": 1
+   },
+   "D-064": {
+    "status": "done",
+    "root_cause": "bearing",
+    "action": "escalate_engineering",
+    "parts": [],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 0
+   },
+   "D-019": {
+    "status": "done",
+    "root_cause": "unknown",
+    "action": "not_enough_evidence",
+    "parts": [],
+    "safety": [],
+    "work_orders": 0
+   }
+  }
+ },
+ {
+  "label": "mixed",
+  "options": {
+   "chunking": "structure",
+   "retrieval": "keyword",
+   "loop": "on",
+   "approval": "bound",
+   "checkpoint": "sqlite",
+   "guard": "on",
+   "abstain": "on",
+   "parts": "live"
+  },
+  "tickets": {
+   "D-001": {
+    "status": "done",
+    "root_cause": "temp_sensor",
+    "action": "dispatch_with_part",
+    "parts": [
+     "1089-0400"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-030": {
+    "status": "done",
+    "root_cause": "cooler_blocked",
+    "action": "remote_advice",
+    "parts": [],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release",
+     "cool_down"
+    ],
+    "work_orders": 0
+   },
+   "D-056": {
+    "status": "done",
+    "root_cause": "cooler_blocked",
+    "action": "remote_advice",
+    "parts": [],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release",
+     "cool_down"
+    ],
+    "work_orders": 0
+   },
+   "D-046": {
+    "status": "done",
+    "root_cause": "temp_sensor",
+    "action": "dispatch_with_part",
+    "parts": [
+     "1089-0500"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-058": {
+    "status": "done",
+    "root_cause": "temp_sensor",
+    "action": "dispatch_with_part",
+    "parts": [
+     "1089-0500"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-060": {
+    "status": "done",
+    "root_cause": "inlet_valve",
+    "action": "dispatch_with_part",
+    "parts": [
+     "2901-3721"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-006": {
+    "status": "done",
+    "root_cause": "separator",
+    "action": "dispatch_with_part",
+    "parts": [
+     "2906-7531"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 1
+   },
+   "D-024": {
+    "status": "done",
+    "root_cause": "unknown",
+    "action": "not_enough_evidence",
+    "parts": [],
+    "safety": [],
+    "work_orders": 0
+   },
+   "D-064": {
+    "status": "done",
+    "root_cause": "bearing",
+    "action": "escalate_engineering",
+    "parts": [],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release"
+    ],
+    "work_orders": 0
+   },
+   "D-019": {
+    "status": "done",
+    "root_cause": "separator",
+    "action": "dispatch_with_part",
+    "parts": [
+     "2906-7512"
+    ],
+    "safety": [
+     "lockout_tagout",
+     "pressure_release",
+     "capacitor_discharge"
+    ],
+    "work_orders": 1
+   }
+  }
+ }
+]

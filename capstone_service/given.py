@@ -705,6 +705,12 @@ class World:
         r = self._q("SELECT * FROM users WHERE user_id = ?", (user_id,))
         return r[0] if r else None
 
+    def users(self, role: str | None = None) -> list[dict]:
+        """All users of the world, or those with one role (for example "supervisor")."""
+        if role:
+            return self._q("SELECT * FROM users WHERE role = ? ORDER BY user_id", (role,))
+        return self._q("SELECT * FROM users ORDER BY user_id")
+
     def history(self, serial: str, limit: int = 10) -> list[dict]:
         self._fault("history")
         r = self._q("SELECT * FROM history WHERE serial = ? ORDER BY date DESC LIMIT ?", (serial, limit))

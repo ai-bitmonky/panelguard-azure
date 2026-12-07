@@ -1,0 +1,629 @@
+{
+"fixed": [
+{
+"query": "E-412",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"SR-1110@1#000",
+"SR-1111@1#000",
+"SR-1112@1#000",
+"SR-1113@1#000",
+"SR-1114@1#000",
+"SR-1115@1#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"CM-K5@B#000",
+"CM-K5@B#001",
+"CM-K5@B#002",
+"CM-K5@B#003",
+"CM-K5@B#004",
+"FC-K@E#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"SR-1114@1#000",
+"SR-1120@1#000",
+"SR-1124@1#000",
+"SR-1131@1#000",
+"SR-1110@1#000",
+"SR-1111@1#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "keyword",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"SR-1114@1#000",
+"SR-1158@1#000",
+"SR-1131@1#000",
+"SR-1182@1#000",
+"SR-1072@1#000",
+"SR-1074@1#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "keyword",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"CM-K5@B#003",
+"CM-K5@B#002",
+"FC-K@E#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "keyword",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"CM-K5@B#003",
+"CM-K4@C#003",
+"CM-K4@C#002",
+"CM-K5@B#002",
+"SR-1114@1#000",
+"SR-1158@1#000"
+]
+},
+{
+"query": "E-412 inverter too hot",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"CM-K5@B#003",
+"SR-1074@1#000",
+"CM-K4@C#003",
+"CM-K5@B#002",
+"SR-1159@1#000",
+"SR-1001@1#000"
+]
+},
+{
+"query": "E-412 inverter too hot",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"CM-K5@B#003",
+"CM-K5@B#002",
+"SM-H55@G#001",
+"SM-H55@F#001",
+"SM-H55@F#003",
+"SM-H55@G#003"
+]
+},
+{
+"query": "E-412 inverter too hot",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"CM-K5@B#003",
+"CM-K4@C#003",
+"CM-K5@B#002",
+"CM-K4@C#002",
+"SR-1074@1#000",
+"SR-1159@1#000"
+]
+},
+{
+"query": "Thermostatic valve element stuck H75 H75V",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"PC-H@K#001",
+"SB-2291@B#000",
+"SB-2291@A#000",
+"PC-H@K#000",
+"SM-H75@E#004",
+"SM-H75@D#004"
+]
+},
+{
+"query": "Thermostatic valve element stuck H75 H75V",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"PC-H@K#001",
+"SB-2291@B#000",
+"SB-2291@A#000",
+"PC-H@K#000",
+"CM-K5@B#001",
+"SM-H55@G#004"
+]
+},
+{
+"query": "Thermostatic valve element stuck H75 H75V",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"SM-H75@E#004",
+"SM-H75@D#004",
+"SM-H75@E#005",
+"SM-H75@D#005",
+"SM-H75@E#001",
+"SM-H75@D#001"
+]
+},
+{
+"query": "Separator element saturated H55 H55V",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"SM-H55@G#006",
+"SM-H55@F#006",
+"PC-H@K#001",
+"SM-H55@F#007",
+"SM-H55@G#007",
+"SM-H75@E#006"
+]
+},
+{
+"query": "Separator element saturated H55 H55V",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"SM-H55@G#006",
+"SM-H55@F#006",
+"PC-H@K#001",
+"SM-H55@F#007",
+"SM-H55@G#007",
+"SM-H55@G#010"
+]
+},
+{
+"query": "Separator element saturated H55 H55V",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"SM-H55@G#006",
+"SM-H55@F#006",
+"SM-H55@F#007",
+"SM-H55@G#007",
+"SM-H55@F#001",
+"SM-H55@G#001"
+]
+}
+],
+"structure": [
+{
+"query": "E-412",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"SR-1110@1#000",
+"SR-1111@1#000",
+"SR-1112@1#000",
+"SR-1113@1#000",
+"SR-1114@1#000",
+"SR-1115@1#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"CM-K5@B#000",
+"CM-K5@B#001",
+"CM-K5@B#002",
+"CM-K5@B#003",
+"CM-K5@B#004",
+"CM-K5@B#005"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"SR-1114@1#000",
+"SR-1120@1#000",
+"SR-1124@1#000",
+"SR-1131@1#000",
+"SR-1110@1#000",
+"SR-1111@1#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "keyword",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"CM-K5@B#009",
+"CM-K4@C#009",
+"SR-1114@1#000",
+"SR-1158@1#000",
+"SR-1131@1#000",
+"SR-1182@1#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "keyword",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"CM-K5@B#009",
+"FC-K@E#000"
+]
+},
+{
+"query": "E-412",
+"k": 6,
+"mode": "keyword",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"CM-K5@B#009",
+"CM-K4@C#009",
+"SR-1114@1#000",
+"SR-1158@1#000",
+"SR-1131@1#000",
+"SR-1182@1#000"
+]
+},
+{
+"query": "E-412 inverter too hot",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"CM-K5@B#009",
+"CM-K4@C#010",
+"SR-1074@1#000",
+"SM-H55@F#005",
+"SM-H55@G#005",
+"SR-1159@1#000"
+]
+},
+{
+"query": "E-412 inverter too hot",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"CM-K5@B#009",
+"SM-H55@F#005",
+"SM-H55@G#005",
+"SM-H55@F#008",
+"SM-H55@G#008",
+"PC-H@K#000"
+]
+},
+{
+"query": "E-412 inverter too hot",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"CM-K5@B#009",
+"CM-K4@C#010",
+"SR-1074@1#000",
+"SR-1159@1#000",
+"CM-K4@C#009",
+"SR-1114@1#000"
+]
+},
+{
+"query": "Thermostatic valve element stuck H75 H75V",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"SB-2291@B#000",
+"SB-2291@A#000",
+"PC-H@K#001",
+"SM-H75@E#010",
+"SM-H75@D#010",
+"PC-H@K#000"
+]
+},
+{
+"query": "Thermostatic valve element stuck H75 H75V",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"SB-2291@B#000",
+"SB-2291@A#000",
+"PC-H@K#001",
+"PC-H@K#000",
+"SM-H55@G#010",
+"SM-H55@F#010"
+]
+},
+{
+"query": "Thermostatic valve element stuck H75 H75V",
+"k": 6,
+"mode": "vector",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"SM-H75@E#010",
+"SM-H75@D#010",
+"SM-H75@D#013",
+"SM-H75@E#013",
+"SM-H75@E#011",
+"SB-2291@B#000"
+]
+},
+{
+"query": "Separator element saturated H55 H55V",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": false,
+"want": [
+"SM-H55@F#012",
+"SM-H55@G#012",
+"SM-H75@D#012",
+"SM-H37@F#012",
+"SM-H75@E#012",
+"CM-K5@B#006"
+]
+},
+{
+"query": "Separator element saturated H55 H55V",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": true,
+"rerank": false,
+"want": [
+"SM-H55@F#012",
+"SM-H55@G#012",
+"CM-K5@B#006",
+"PC-H@K#001",
+"SM-H55@F#013",
+"SM-H55@G#013"
+]
+},
+{
+"query": "Separator element saturated H55 H55V",
+"k": 6,
+"mode": "hybrid",
+"machine": {
+"serial": "H55V-45120",
+"model": "H55",
+"variant": "V",
+"controller": "K5"
+},
+"filter": false,
+"rerank": true,
+"want": [
+"SM-H55@F#013",
+"SM-H55@G#013",
+"SM-H55@G#014",
+"SM-H55@F#014",
+"SM-H55@F#018",
+"SM-H55@G#018"
+]
+}
+]
+}

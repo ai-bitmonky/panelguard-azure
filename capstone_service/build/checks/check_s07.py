@@ -146,7 +146,7 @@ def check_violations(m, ctx):
 
 def check_bootstrap(m, ctx):
     """bootstrap_ci and summarize: the percentile interval of the spec; means without None"""
-    v = [1, 0, 1, 1, 0, 1, 1, 1, 0, 1]
+    v = [round(0.37 * i % 1, 3) for i in range(1, 31)]
     got = call(m, "bootstrap_ci", v, 1000, 7)
     rng = np.random.default_rng(7)
     a = np.asarray(v, float)
