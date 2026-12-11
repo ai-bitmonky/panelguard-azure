@@ -41,7 +41,7 @@ jobs:
       VERSION: ${{ inputs.model_version }}
       REASON: ${{ inputs.reason }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Validate input
         run: |
           [[ "$VERSION" =~ ^[0-9]+$ ]] || { echo "::error::model_version must be a number"; exit 1; }
@@ -74,7 +74,7 @@ jobs:
           } > audit-note.md
           cat audit-note.md >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the audit note
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: release-audit-${{ github.run_id }}
           path: audit-note.md

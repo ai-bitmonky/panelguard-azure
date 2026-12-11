@@ -42,7 +42,7 @@ jobs:
       PIPELINE: ${{ inputs.pipeline_file }}
       WAIT_MIN: ${{ inputs.timeout_minutes }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v3
         with:
@@ -51,7 +51,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Install the Azure ML CLI extension
         run: az extension add --name ml --upgrade --yes
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build the panelguard wheel and register the serving environment
@@ -102,7 +102,7 @@ jobs:
           if [ -n "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; else echo "No evaluation_report.md found." >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Publish evaluation artefacts
         if: always() && steps.submit.outputs.job != ''
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ml-evaluation-${{ github.run_id }}
           path: |
